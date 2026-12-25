@@ -10,10 +10,11 @@ import type { PoseName, Rigged } from './art/species';
  * sculpted look, so a model can be dropped in without code changes and taken out again.
  *
  * The figure plays a clip named after the pose when the file has one (`idle`, `walk`,
- * `happy`, `sleep`...), and otherwise a small procedural motion (breath, walk bob, hop). The
- * look key's colour modifiers (`~egg:`, `~shiny`...) do not repaint a model: its own colours
- * are the art. Nodes named `head`, `armL`, `armR`, `legL` and `legR` become the rig's bones,
- * so hats, the gaze and the photo wave find them. Format note: `docs/sprite-sheets.md`.
+ * `happy`, `sleep`, `attack`, `swim`...), falls back to smart pose aliases with speed tuning,
+ * and otherwise uses a small procedural motion (breath, walk bob, hop). Emissive accents from
+ * the GLB survive toon conversion so eyes, flames, electric cheeks and crystal cores glow.
+ * Nodes named `head`, `armL`, `armR`, `legL` and `legR` become the rig's bones, so hats,
+ * smooth clamped head gaze (`rig.lookAt`) and the photo wave find them.
  */
 
 export interface GlbArt {
@@ -109,7 +110,42 @@ export function glbFor(key: string): State {
   return s;
 }
 
-/** A copy of the model with its own geometry and the toon material (pool rigs are freed one by one). */
+const POSE_ALIAS: Record<string, { clip: string; speed: number }> = {
+  run: { clip: 'walk', speed: 1.45 },
+  love: { clip: 'happy', speed: 1.0 },
+  celebrate: { clip: 'happy', speed: 1.0 },
+  cheer: { clip: 'happy', speed: 1.0 },
+  wave: { clip: 'happy', speed: 1.0 },
+  greet: { clip: 'happy', speed: 1.0 },
+  itemGet: { clip: 'happy', speed: 1.0 },
+  sit: { clip: 'sleep', speed: 0.65 },
+  rest: { clip: 'sleep', speed: 0.65 },
+  nap: { clip: 'sleep', speed: 0.65 },
+  kneel: { clip: 'sleep', speed: 0.65 },
+  swim: { clip: 'walk', speed: 0.8 },
+  attack: { clip: 'happy', speed: 1.45 },
+  strike: { clip: 'happy', speed: 1.45 },
+  cast: { clip: 'happy', speed: 1.45 },
+  throw: { clip: 'happy', speed: 1.45 },
+};
+
+/** Resolve an animation clip and playback speed for any pose name, falling back cleanly. */
+export function resolveGlbClip(
+  clips: THREE.AnimationClip[],
+  pose: string,
+): { clip: THREE.AnimationClip | null; speed: number } {
+  const exact = THREE.AnimationClip.findByName(clips, pose);
+  if (exact) return { clip: exact, speed: 1.0 };
+  const alias = POSE_ALIAS[pose];
+  if (alias) {
+    const mapped = THREE.AnimationClip.findByName(clips, alias.clip);
+    if (mapped) return { clip: mapped, speed: alias.speed };
+  }
+  const idle = THREE.AnimationClip.findByName(clips, 'idle');
+  return { clip: idle ?? null, speed: 1.0 };
+}
+
+/** A copy of the model with its own geometry, emissive accents, and the toon material. */
 function copyModel(src: THREE.Object3D): THREE.Object3D {
   const copy = src.clone(true);
   copy.traverse((o) => {
@@ -122,9 +158,12 @@ function copyModel(src: THREE.Object3D): THREE.Object3D {
       const p = new THREE.MeshPhysicalMaterial({
         color: s.color?.clone() ?? new THREE.Color('#ffffff'),
         map: s.map ?? null,
+        emissive: s.emissive?.clone() ?? new THREE.Color(0x000000),
+        emissiveIntensity: s.emissiveIntensity ?? 1,
+        emissiveMap: s.emissiveMap ?? null,
         vertexColors: !!s.vertexColors,
-        roughness: 1,
-        metalness: 0,
+        roughness: TOON.on ? 1 : (s.roughness ?? 0.85),
+        metalness: TOON.on ? 0 : (s.metalness ?? 0),
         transparent: false,
         side: s.side,
       });
@@ -135,7 +174,11 @@ function copyModel(src: THREE.Object3D): THREE.Object3D {
   return copy;
 }
 
-/** A rig over a model: the pose, the eased turn, the lift and a little procedural motion. */
+const GAZE_YAW_MAX = 0.55;
+const GAZE_PITCH_MAX = 0.32;
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+
+/** A rig over a model: the pose, eased turn, emissive toon copy, head gaze and procedural motion. */
 export function glbRig(art: GlbArt, name: string): Rigged {
   const root = new THREE.Group();
   root.name = name;
@@ -157,10 +200,16 @@ export function glbRig(art: GlbArt, name: string): Rigged {
   let yawTo = 0;
   let turnAt = -1;
   let now = 0;
+  let gazeYaw = 0;
+  let gazePitch = 0;
   const play = (p: PoseName) => {
     if (!mixer) return;
-    const clip = THREE.AnimationClip.findByName(art.clips, p) ?? null;
+    const { clip, speed } = resolveGlbClip(art.clips, p);
     const next = clip ? mixer.clipAction(clip) : null;
+    if (next) {
+      next.timeScale = speed;
+      next.setEffectiveTimeScale(speed);
+    }
     if (next === action) return;
     action?.fadeOut(0.2);
     action = next;
@@ -210,6 +259,31 @@ export function glbRig(art: GlbArt, name: string): Rigged {
         pivot.scale.set(1.04, 0.92, 1.04);
         if (pose === 'sleep') pivot.rotation.z = 0.12;
       } else pivot.scale.y = 1 + Math.sin(t * Math.PI * 0.5) * 0.015;
+      // Smooth clamped head gaze toward rig.lookAt in the rig's local facing space.
+      const head = bones.head;
+      if (head) {
+        let targetYaw = 0;
+        let targetPitch = 0;
+        if (rig.lookAt) {
+          const dx = rig.lookAt.x - root.position.x;
+          const dy = rig.lookAt.y - (root.position.y + 0.6);
+          const dz = rig.lookAt.z - root.position.z;
+          const cy = Math.cos(-root.rotation.y);
+          const sy = Math.sin(-root.rotation.y);
+          const lx = dx * cy - dz * sy;
+          const lz = dx * sy + dz * cy;
+          const horiz = Math.hypot(lx, lz);
+          if (horiz > 1e-4) {
+            targetYaw = clamp(Math.atan2(lx, lz), -GAZE_YAW_MAX, GAZE_YAW_MAX);
+            targetPitch = clamp(-Math.atan2(dy, horiz), -GAZE_PITCH_MAX, GAZE_PITCH_MAX);
+          }
+        }
+        const alpha = Math.min(1, dt * 8);
+        gazeYaw += (targetYaw - gazeYaw) * alpha;
+        gazePitch += (targetPitch - gazePitch) * alpha;
+        head.rotation.y += gazeYaw;
+        head.rotation.x += gazePitch;
+      }
       root.position.y += rig.lift ?? 0;
     },
   };

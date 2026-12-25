@@ -1,6 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { BufferGeometry, Group, type Mesh } from 'three';
+import {
+  AnimationClip,
+  BoxGeometry,
+  BufferGeometry,
+  Color,
+  Group,
+  Mesh,
+  MeshStandardMaterial,
+  NumberKeyframeTrack,
+  Vector3,
+  type MeshPhysicalMaterial,
+} from 'three';
 
 // R0439 (LOOK-71): an `art:<id>` look resolves a .glb first and falls back to the sculpt.
 // The sculpt side is mocked; the model is the tiny fixture from tests/tools/make-test-glb.ts.
@@ -16,6 +27,7 @@ vi.mock('../../src/render3d/looks', () => ({ specForKey: () => ({}), tintMods: (
 vi.mock('../../src/render3d/toon-outline', () => ({ addOutlines: () => {} }));
 
 const glb = await import('../../src/render3d/glb-art');
+const { TOON } = await import('../../src/render3d/art/creatures');
 const { CreaturePool } = await import('../../src/render3d/creature-pool');
 
 function fixture(): ArrayBuffer {
@@ -76,6 +88,82 @@ describe('glb art (R0439)', () => {
       });
     });
     expect(shared).toBe(false);
+  });
+
+  it('preserves emissive color and intensity even when TOON mode is enabled', () => {
+    const scene = new Group();
+    const glowMat = new MeshStandardMaterial({
+      color: new Color('#ff9933'),
+      emissive: new Color('#ff5500'),
+      emissiveIntensity: 0.65,
+    });
+    const mesh = new Mesh(new BoxGeometry(0.2, 0.2, 0.2), glowMat);
+    scene.add(mesh);
+    const prevToon = TOON.on;
+    TOON.on = true;
+    try {
+      const rig = glb.glbRig({ scene, clips: [] }, 'art:embertest');
+      let found: MeshPhysicalMaterial | null = null;
+      rig.group.traverse((o) => {
+        if ((o as Mesh).isMesh) found = (o as Mesh).material as MeshPhysicalMaterial;
+      });
+      expect(found).not.toBeNull();
+      expect(found!.emissive.getHexString()).toBe('ff5500');
+      expect(found!.emissiveIntensity).toBeCloseTo(0.65, 3);
+    } finally {
+      TOON.on = prevToon;
+    }
+  });
+
+  it('rotates the head bone smoothly toward rig.lookAt within clamped bounds', () => {
+    const scene = new Group();
+    const head = new Group();
+    head.name = 'head';
+    scene.add(head);
+    const rig = glb.glbRig({ scene, clips: [] }, 'art:gazetest');
+    rig.animate(0);
+    rig.lookAt = new Vector3(10, 5, 1);
+    for (let t = 0.05; t <= 1.2; t += 0.05) rig.animate(t);
+    const h = rig.bones.head!;
+    expect(h.rotation.y).toBeGreaterThan(0.3);
+    expect(h.rotation.y).toBeLessThanOrEqual(0.551);
+    expect(h.rotation.x).toBeLessThan(-0.1);
+    expect(h.rotation.x).toBeGreaterThanOrEqual(-0.321);
+    // Returning lookAt to null eases the head back toward rest.
+    rig.lookAt = null;
+    const peaked = Math.abs(h.rotation.y);
+    for (let t = 1.25; t <= 2.4; t += 0.05) rig.animate(t);
+    expect(Math.abs(h.rotation.y)).toBeLessThan(peaked * 0.15);
+  });
+
+  it('resolves smart pose aliases and playback speeds without throwing', () => {
+    const dummyTrack = () => new NumberKeyframeTrack('.position[y]', [0, 1], [0, 0.1]);
+    const clips = [
+      new AnimationClip('idle', 1, [dummyTrack()]),
+      new AnimationClip('walk', 1, [dummyTrack()]),
+      new AnimationClip('happy', 1, [dummyTrack()]),
+      new AnimationClip('sleep', 1, [dummyTrack()]),
+    ];
+    expect(glb.resolveGlbClip(clips, 'walk')).toMatchObject({
+      clip: expect.objectContaining({ name: 'walk' }),
+      speed: 1.0,
+    });
+    expect(glb.resolveGlbClip(clips, 'run')).toMatchObject({
+      clip: expect.objectContaining({ name: 'walk' }),
+      speed: 1.45,
+    });
+    expect(glb.resolveGlbClip(clips, 'love')).toMatchObject({
+      clip: expect.objectContaining({ name: 'happy' }),
+      speed: 1.0,
+    });
+    expect(glb.resolveGlbClip(clips, 'sit')).toMatchObject({
+      clip: expect.objectContaining({ name: 'sleep' }),
+      speed: 0.65,
+    });
+    expect(glb.resolveGlbClip(clips, 'mysteryPose')).toMatchObject({
+      clip: expect.objectContaining({ name: 'idle' }),
+      speed: 1.0,
+    });
   });
 
   it('sculpts as before when the manifest does not list the species', async () => {

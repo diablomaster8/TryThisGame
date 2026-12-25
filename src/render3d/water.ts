@@ -103,6 +103,10 @@ const SURFACE_FRAG = /* glsl */ `
     vec3 r = reflect( -v, n );
     float s = pow( max( dot( r, uSunDir ), 0.0 ), 220.0 );
     col += uSunColor * ( step( 0.35, s ) * 1.1 + s * 0.4 );
+    // Painted shallow-water caustic shimmer band (zero extra textures or passes).
+    float shallowMask = 1.0 - smoothstep( 0.05, uDeepAt * 0.65, vDepth );
+    float caustic = smoothstep( 0.56, 0.62, abs( h - 0.5 ) * 2.0 + sin( p.x * 1.9 + uTime * 0.9 ) * 0.12 ) * shallowMask;
+    col += mix( uShallow, uSunColor, 0.55 ) * caustic * 0.14;
     col *= uLight;
     // Foam along the shore: a band over the shallowest water, its edge broken by a moving
     // pattern and breathing in and out a little.
