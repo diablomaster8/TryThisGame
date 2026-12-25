@@ -1,0 +1,17 @@
+# Consistent cross-OS line endings for multi-agent / multi-user parallel work
+* text=auto eol=lf
+
+# Binary assets (never diff-merge as text)
+*.glb binary
+*.gltf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.woff2 binary
+
+# Append-only docs merge cleanly without false line conflicts
+docs/CHANGELOG*.md merge=union
