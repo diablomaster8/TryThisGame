@@ -1,0 +1,154 @@
+{
+  "props": [
+    {
+      "id": "digi_egg_v1",
+      "category": "egg",
+      "file": "digi_egg_v1.glb"
+    },
+    {
+      "id": "digi_egg_v2",
+      "category": "egg",
+      "file": "digi_egg_v2.glb"
+    },
+    {
+      "id": "digi_egg_v3",
+      "category": "egg",
+      "file": "digi_egg_v3.glb"
+    },
+    {
+      "id": "digi_egg_v4",
+      "category": "egg",
+      "file": "digi_egg_v4.glb"
+    },
+    {
+      "id": "digi_egg_v5",
+      "category": "egg",
+      "file": "digi_egg_v5.glb"
+    },
+    {
+      "id": "crest_courage",
+      "category": "crest",
+      "file": "crest_courage.glb"
+    },
+    {
+      "id": "crest_friendship",
+      "category": "crest",
+      "file": "crest_friendship.glb"
+    },
+    {
+      "id": "crest_love",
+      "category": "crest",
+      "file": "crest_love.glb"
+    },
+    {
+      "id": "crest_knowledge",
+      "category": "crest",
+      "file": "crest_knowledge.glb"
+    },
+    {
+      "id": "crest_reliability",
+      "category": "crest",
+      "file": "crest_reliability.glb"
+    },
+    {
+      "id": "crest_sincerity",
+      "category": "crest",
+      "file": "crest_sincerity.glb"
+    },
+    {
+      "id": "crest_hope",
+      "category": "crest",
+      "file": "crest_hope.glb"
+    },
+    {
+      "id": "crest_light",
+      "category": "crest",
+      "file": "crest_light.glb"
+    },
+    {
+      "id": "digivice_classic",
+      "category": "device",
+      "file": "digivice_classic.glb"
+    },
+    {
+      "id": "digivice_vpet_brick",
+      "category": "device",
+      "file": "digivice_vpet_brick.glb"
+    },
+    {
+      "id": "digivice_d3",
+      "category": "device",
+      "file": "digivice_d3.glb"
+    },
+    {
+      "id": "digital_terminal",
+      "category": "device",
+      "file": "digital_terminal.glb"
+    },
+    {
+      "id": "meat_slab",
+      "category": "care",
+      "file": "meat_slab.glb"
+    },
+    {
+      "id": "sirloin_steak",
+      "category": "care",
+      "file": "sirloin_steak.glb"
+    },
+    {
+      "id": "protein_can",
+      "category": "care",
+      "file": "protein_can.glb"
+    },
+    {
+      "id": "vitamin_pill",
+      "category": "care",
+      "file": "vitamin_pill.glb"
+    },
+    {
+      "id": "bandage_kit",
+      "category": "care",
+      "file": "bandage_kit.glb"
+    },
+    {
+      "id": "poop_swirl_prop",
+      "category": "care",
+      "file": "poop_swirl_prop.glb"
+    },
+    {
+      "id": "training_punchbag",
+      "category": "training",
+      "file": "training_punchbag.glb"
+    },
+    {
+      "id": "training_dumbbell",
+      "category": "training",
+      "file": "training_dumbbell.glb"
+    },
+    {
+      "id": "evolution_altar",
+      "category": "world",
+      "file": "evolution_altar.glb"
+    },
+    {
+      "id": "warp_portal_gate",
+      "category": "world",
+      "file": "warp_portal_gate.glb"
+    },
+    {
+      "id": "data_crystal_pillar",
+      "category": "world",
+      "file": "data_crystal_pillar.glb"
+    },
+    {
+      "id": "arena_trophy",
+      "category": "world",
+      "file": "arena_trophy.glb"
+    },
+    {
+      "id": "campfire_beacon",
+      "category": "world",
+      "file": "campfire_beacon.glb"
+    }
+  ]
+}
