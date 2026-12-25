@@ -149,6 +149,156 @@
       "id": "campfire_beacon",
       "category": "world",
       "file": "campfire_beacon.glb"
+    },
+    {
+      "id": "berry_sun",
+      "category": "berry",
+      "file": "berry_sun.glb"
+    },
+    {
+      "id": "berry_moon",
+      "category": "berry",
+      "file": "berry_moon.glb"
+    },
+    {
+      "id": "berry_ember",
+      "category": "berry",
+      "file": "berry_ember.glb"
+    },
+    {
+      "id": "berry_frost",
+      "category": "berry",
+      "file": "berry_frost.glb"
+    },
+    {
+      "id": "berry_spark",
+      "category": "berry",
+      "file": "berry_spark.glb"
+    },
+    {
+      "id": "berry_bloom",
+      "category": "berry",
+      "file": "berry_bloom.glb"
+    },
+    {
+      "id": "honey_jar",
+      "category": "berry",
+      "file": "honey_jar.glb"
+    },
+    {
+      "id": "star_fruit",
+      "category": "berry",
+      "file": "star_fruit.glb"
+    },
+    {
+      "id": "lantern_post",
+      "category": "nature",
+      "file": "lantern_post.glb"
+    },
+    {
+      "id": "moss_boulder",
+      "category": "nature",
+      "file": "moss_boulder.glb"
+    },
+    {
+      "id": "glow_mushroom_cluster",
+      "category": "nature",
+      "file": "glow_mushroom_cluster.glb"
+    },
+    {
+      "id": "cherry_blossom_tree",
+      "category": "nature",
+      "file": "cherry_blossom_tree.glb"
+    },
+    {
+      "id": "crystal_geode",
+      "category": "nature",
+      "file": "crystal_geode.glb"
+    },
+    {
+      "id": "pond_lilypad_bloom",
+      "category": "nature",
+      "file": "pond_lilypad_bloom.glb"
+    },
+    {
+      "id": "wooden_signpost",
+      "category": "nature",
+      "file": "wooden_signpost.glb"
+    },
+    {
+      "id": "stone_bridge_arch",
+      "category": "nature",
+      "file": "stone_bridge_arch.glb"
+    },
+    {
+      "id": "plush_ball",
+      "category": "toy",
+      "file": "plush_ball.glb"
+    },
+    {
+      "id": "music_box",
+      "category": "toy",
+      "file": "music_box.glb"
+    },
+    {
+      "id": "cozy_nest_bed",
+      "category": "toy",
+      "file": "cozy_nest_bed.glb"
+    },
+    {
+      "id": "watering_can",
+      "category": "toy",
+      "file": "watering_can.glb"
+    },
+    {
+      "id": "bubble_wand",
+      "category": "toy",
+      "file": "bubble_wand.glb"
+    },
+    {
+      "id": "ribbon_crown",
+      "category": "toy",
+      "file": "ribbon_crown.glb"
+    },
+    {
+      "id": "picnic_basket",
+      "category": "toy",
+      "file": "picnic_basket.glb"
+    },
+    {
+      "id": "wind_chime",
+      "category": "toy",
+      "file": "wind_chime.glb"
+    },
+    {
+      "id": "sun_obelisk",
+      "category": "landmark",
+      "file": "sun_obelisk.glb"
+    },
+    {
+      "id": "moon_obelisk",
+      "category": "landmark",
+      "file": "moon_obelisk.glb"
+    },
+    {
+      "id": "keeper_bell",
+      "category": "landmark",
+      "file": "keeper_bell.glb"
+    },
+    {
+      "id": "ancient_bookshelf",
+      "category": "landmark",
+      "file": "ancient_bookshelf.glb"
+    },
+    {
+      "id": "star_telescope",
+      "category": "landmark",
+      "file": "star_telescope.glb"
+    },
+    {
+      "id": "friendship_fountain",
+      "category": "landmark",
+      "file": "friendship_fountain.glb"
     }
   ]
 }

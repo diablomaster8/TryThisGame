@@ -31,6 +31,9 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 SPEC_PATH = ''
 REPO_DIR = ''
 ONLY_IDS = None
+CHUNK_IDX = 0
+CHUNK_TOTAL = 1
+WRITE_MANIFESTS_ONLY = False
 i = 0
 while i < len(argv):
     if argv[i] == '--specs' and i + 1 < len(argv):
@@ -39,12 +42,19 @@ while i < len(argv):
         REPO_DIR = argv[i + 1]; i += 2
     elif argv[i] == '--only' and i + 1 < len(argv):
         ONLY_IDS = set(x.strip() for x in argv[i + 1].split(',') if x.strip()); i += 2
+    elif argv[i] == '--chunk' and i + 1 < len(argv):
+        parts = argv[i + 1].split('/')
+        CHUNK_IDX = int(parts[0])
+        CHUNK_TOTAL = max(1, int(parts[1]))
+        i += 2
+    elif argv[i] == '--write-manifests-only':
+        WRITE_MANIFESTS_ONLY = True; i += 1
     else:
         i += 1
 
 MODELS_DIR = os.path.join(REPO_DIR, 'public', 'models')
 SPRITES_DIR = os.path.join(REPO_DIR, 'public', 'sprites')
-TMP_FRAME = os.path.join(os.path.dirname(SPEC_PATH), '_tmp_frame_v2.png')
+TMP_FRAME = os.path.join(os.path.dirname(SPEC_PATH) or '.', f'_tmp_frame_v3_{os.getpid()}.png')
 os.makedirs(MODELS_DIR, exist_ok=True)
 os.makedirs(SPRITES_DIR, exist_ok=True)
 
@@ -89,6 +99,8 @@ def reset_scene():
     scene.display.shading.show_specular_highlight = True
     scene.display.shading.show_cavity = True
     scene.display.shading.cavity_type = 'BOTH'
+    scene.display.shading.cavity_ridge_factor = 1.35
+    scene.display.shading.cavity_valley_factor = 1.15
     scene.render.film_transparent = True
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGBA'
@@ -101,9 +113,9 @@ def reset_scene():
 mat_cache = {}
 
 
-def get_mat(name, hex_col, metallic=0.0, rough=0.78):
+def get_mat(name, hex_col, metallic=0.0, rough=0.78, emissive=0.0):
     col = hex_col or '#ffffff'
-    key = (name, col, round(metallic, 2), round(rough, 2))
+    key = (name, col, round(metallic, 2), round(rough, 2), round(emissive, 2))
     if key in mat_cache and mat_cache[key].name in bpy.data.materials:
         return mat_cache[key]
     m = bpy.data.materials.new(name=name)
@@ -117,6 +129,9 @@ def get_mat(name, hex_col, metallic=0.0, rough=0.78):
         bsdf.inputs['Base Color'].default_value = rgba
         bsdf.inputs['Roughness'].default_value = rough
         bsdf.inputs['Metallic'].default_value = metallic
+        if emissive > 0.0 and 'Emission Color' in bsdf.inputs:
+            bsdf.inputs['Emission Color'].default_value = rgba
+            bsdf.inputs['Emission Strength'].default_value = emissive
     mat_cache[key] = m
     return m
 
@@ -187,9 +202,11 @@ def build_creature(sp):
     m_iris = get_mat('iris', sp.get('irisColor') or col['accent2'])
     m_white = get_mat('white', '#ffffff', rough=0.5)
     m_blush = get_mat('blush', '#f472b6', rough=0.9)
-    m_gold = get_mat('gold', '#facc15', metallic=0.65, rough=0.30)
+    m_gold = get_mat('gold', '#facc15', metallic=0.65, rough=0.30, emissive=0.45)
     m_metal = get_mat('metal', '#cbd5e1', metallic=0.76, rough=0.28)
     m_ink = get_mat('ink', '#14111f', rough=0.9)
+    m_glint = get_mat('glint', '#ffffff', rough=0.25, emissive=0.45)
+    m_glow_acc = get_mat('glow_acc', col['accent'], rough=0.38, emissive=0.62)
 
     plan = sp.get('plan', 'biped')
     sz = float(sp.get('size', 1.0))
@@ -309,9 +326,18 @@ def build_creature(sp):
                 add_part('sphere', f'seg_b_{k}', m_belly, (0, by - rad * 0.18, bz - rad * 0.24), (rad * 0.7, rad * 0.85, rad * 0.55), parent=body)
             if spiky and k % 2 == 0:
                 add_part('cone', f'seg_sp_{k}', m_acc, (0, by, bz + rad * 0.58), (0.10, 0.10, 0.26), parent=body)
-        head_loc = (0, -0.26, 0.86 + rise * 0.05)
+        seg0_z = 0.40 + 0.06 * rise - 0.16
+        head_loc = (0, -0.24, 0.72 + rise * 0.055)
+        # v3 seamless 2-segment curved neck bridge + collar (zero floating gap!)
+        for ni, nt in enumerate((0.36, 0.72)):
+            ny = -0.14 + (-0.24 - (-0.14)) * nt
+            nz = (seg0_z - 0.40) + ((head_loc[2] - 0.40) - (seg0_z - 0.40)) * nt
+            nmat = m_metal if (plated and ni == 1) else m_body
+            add_part('sphere', f'neck_{ni}', nmat, (0, ny, nz), (0.34 - 0.04 * ni, 0.36 - 0.03 * ni, 0.34), parent=body, segs=14)
+        collar_z = (seg0_z - 0.40) + ((head_loc[2] - 0.40) - (seg0_z - 0.40)) * 0.80
+        add_part('torus', 'neck_collar', m_metal if plated else m_acc, (0, -0.22, collar_z), (0.42, 0.42, 0.28), (0.18, 0, 0), parent=body)
         head_scale = (0.48, 0.58, 0.44)
-        arm_z, arm_x = 0.62, 0.28
+        arm_z, arm_x = 0.60, 0.28
         leg_z = 0.1
     elif plan == 'bird':
         body.location = (0, 0, 0.52)
@@ -539,6 +565,10 @@ def build_creature(sp):
         if 'dinoSnout' in extras or plan in ('biped', 'quad', 'serpent'):
             if plan != 'chao':
                 add_part('sphere', f'snout{suffix}', m_body, (0, -hs[1] * 0.50, -hs[2] * 0.10), (hs[0] * 0.60, hs[1] * 0.62, hs[2] * 0.44), parent=parent_node, segs=16)
+        if plan == 'serpent' and serp.get('jaw'):
+            add_part('cube', f'jaw_plate{suffix}', m_metal, (0, -hs[1] * 0.56, -hs[2] * 0.34), (hs[0] * 0.64, hs[1] * 0.66, hs[2] * 0.24), (0.12, 0, 0), parent=parent_node)
+            for sx in (-1, 1):
+                add_part('cone', f'jaw_fang_{sx}{suffix}', m_white, (sx * hs[0] * 0.22, -hs[1] * 0.78, -hs[2] * 0.14), (0.06, 0.06, 0.18), (0.15, 0, 0), parent=parent_node)
         if 'beak' in extras or plan == 'bird' or any(a.get('kind') in ('beak', 'longBeak', 'bill') for a in addons) or 'beak' in gen1b:
             b_len = hs[1] * (0.78 if any(a.get('kind') == 'longBeak' for a in addons) else 0.48)
             add_part('cone', f'beak{suffix}', m_acc, (0, -hs[1] * 0.66, -hs[2] * 0.06), (hs[0] * 0.30, hs[0] * 0.26, b_len), (-math.pi / 2, 0, 0), parent=parent_node)
@@ -607,7 +637,7 @@ def build_creature(sp):
         elif 'monoEye' in extras or 'cyclops' in gen1b:
             add_part('sphere', f'mono_w{suffix}', m_white, (0, ey, ez), (0.20, 0.12, 0.20), parent=parent_node)
             add_part('sphere', f'mono_p{suffix}', m_eye, (0, ey - 0.05, ez), (0.10, 0.08, 0.10), parent=parent_node)
-            add_part('sphere', f'mono_gl{suffix}', m_white, (0.03, ey - 0.08, ez + 0.03), (0.04, 0.03, 0.04), parent=parent_node)
+            add_part('sphere', f'mono_gl{suffix}', m_glint, (0.03, ey - 0.08, ez + 0.03), (0.04, 0.03, 0.04), parent=parent_node)
         elif eyes == 'stalk':
             for sx in (-1, 1):
                 add_part('cyl', f'stalk_{sx}{suffix}', m_body, (sx * 0.16, ey * 0.5, hs[2] * 0.58), (0.07, 0.07, 0.34), (0.2, sx * -0.2, 0), parent=parent_node)
@@ -620,7 +650,7 @@ def build_creature(sp):
                 add_part('sphere', f'eye_w_{sx}{suffix}', m_white, (ex_x, ey, ez), (e_sz, e_sz * 0.65, e_sz * 1.08), parent=parent_node)
                 add_part('sphere', f'eye_p_{sx}{suffix}', m_iris if sp.get('irisColor') else m_eye, (ex_x, ey - e_sz * 0.32, ez), (e_sz * 0.58, e_sz * 0.46, e_sz * 0.64), parent=parent_node)
                 # v2 crisp specular catchlight!
-                add_part('sphere', f'eye_gl_{sx}{suffix}', m_white, (ex_x + sx * 0.02, ey - e_sz * 0.48, ez + e_sz * 0.18), (e_sz * 0.24, e_sz * 0.16, e_sz * 0.24), parent=parent_node)
+                add_part('sphere', f'eye_gl_{sx}{suffix}', m_glint, (ex_x + sx * 0.02, ey - e_sz * 0.48, ez + e_sz * 0.18), (e_sz * 0.24, e_sz * 0.16, e_sz * 0.24), parent=parent_node)
                 if eyes == 'angry':
                     add_part('cube', f'brow_{sx}{suffix}', m_shade, (ex_x, ey - 0.04, ez + e_sz * 0.52), (e_sz * 1.12, 0.06, 0.045), (0, sx * 0.30, 0), parent=parent_node)
                 if 'cheeks' in marks or eyes == 'cute':
@@ -646,7 +676,7 @@ def build_creature(sp):
                 add_part('cone', f'crest_th_{sx}{suffix}', m_acc, (sx * hs[0] * 0.34, 0.0, hs[2] * 0.52), (0.12, 0.12, 0.36), (0.1, sx * -0.4, 0), parent=parent_node)
         elif crest == 'flame':
             for k in range(3):
-                add_part('cone', f'crest_fl_{k}{suffix}', m_acc, ((k - 1) * 0.12, 0.04, hs[2] * 0.56), (0.16, 0.16, 0.38), (0.2, (k - 1) * -0.25, 0), parent=parent_node)
+                add_part('cone', f'crest_fl_{k}{suffix}', m_glow_acc, ((k - 1) * 0.12, 0.04, hs[2] * 0.56), (0.16, 0.16, 0.38), (0.2, (k - 1) * -0.25, 0), parent=parent_node)
         elif crest == 'helmet':
             add_part('sphere', f'crest_helm{suffix}', m_metal, (0, -0.02, hs[2] * 0.18), (hs[0] * 1.08, hs[1] * 1.08, hs[2] * 0.72), parent=parent_node)
         elif crest == 'spikesTop':
@@ -728,31 +758,48 @@ def build_creature(sp):
 
 
 def add_animations(nodes):
-    """Creates 4 embedded glTF animation clips: idle, walk, happy, sleep via NLA tracks."""
+    """Creates 6 embedded glTF animation clips: idle, walk, happy, sleep, attack, swim."""
     rest = {k: (n.location.copy(), n.rotation_euler.copy()) for k, n in nodes.items()}
     clips = [
         ('idle', 24, lambda f: {
-            'body': ((0, 0, 0.025 * math.sin(2 * math.pi * f / 24)), (0, 0, 0)),
-            'head': ((0, 0, 0.03 * math.sin(2 * math.pi * f / 24)), (0.05 * math.sin(2 * math.pi * f / 24), 0, 0)),
-            'armL': ((0, 0, 0), (0, 0.08 * math.sin(2 * math.pi * f / 24), 0)),
-            'armR': ((0, 0, 0), (0, -0.08 * math.sin(2 * math.pi * f / 24), 0)),
+            'body': ((0, 0, 0.032 * math.sin(2 * math.pi * f / 24)), (0.02 * math.sin(2 * math.pi * f / 24), 0, 0)),
+            'head': ((0, 0, 0.038 * math.sin(2 * math.pi * f / 24)), (0.06 * math.sin(2 * math.pi * f / 24), 0, 0.03 * math.sin(2 * math.pi * f / 24))),
+            'armL': ((0, 0, 0), (0, 0.11 * math.sin(2 * math.pi * f / 24), 0)),
+            'armR': ((0, 0, 0), (0, -0.11 * math.sin(2 * math.pi * f / 24), 0)),
         }),
         ('walk', 24, lambda f: {
-            'body': ((0, 0, abs(0.05 * math.sin(2 * math.pi * f / 24))), (0.06, 0, 0.08 * math.sin(2 * math.pi * f / 24))),
-            'armL': ((0, 0, 0), (0.45 * math.sin(2 * math.pi * f / 24), 0, 0)),
-            'armR': ((0, 0, 0), (-0.45 * math.sin(2 * math.pi * f / 24), 0, 0)),
-            'legL': ((0, 0, 0), (-0.50 * math.sin(2 * math.pi * f / 24), 0, 0)),
-            'legR': ((0, 0, 0), (0.50 * math.sin(2 * math.pi * f / 24), 0, 0)),
+            'body': ((0, 0, abs(0.065 * math.sin(2 * math.pi * f / 24))), (0.08, 0, 0.10 * math.sin(2 * math.pi * f / 24))),
+            'head': ((0, 0, abs(0.04 * math.sin(2 * math.pi * f / 24))), (-0.04, 0, -0.05 * math.sin(2 * math.pi * f / 24))),
+            'armL': ((0, 0, 0), (0.52 * math.sin(2 * math.pi * f / 24), 0, 0)),
+            'armR': ((0, 0, 0), (-0.52 * math.sin(2 * math.pi * f / 24), 0, 0)),
+            'legL': ((0, 0, 0), (-0.58 * math.sin(2 * math.pi * f / 24), 0, 0)),
+            'legR': ((0, 0, 0), (0.58 * math.sin(2 * math.pi * f / 24), 0, 0)),
         }),
         ('happy', 16, lambda f: {
-            'body': ((0, 0, max(0.0, 0.18 * math.sin(math.pi * f / 8))), (0, 0, 0)),
-            'head': ((0, 0, max(0.0, 0.20 * math.sin(math.pi * f / 8))), (-0.12, 0, 0.15 * math.sin(2 * math.pi * f / 16))),
-            'armL': ((0, 0, 0), (0, -0.65, 0)),
-            'armR': ((0, 0, 0), (0, 0.65, 0)),
+            'body': ((0, 0, max(0.0, 0.22 * math.sin(math.pi * f / 8))), (-0.05 * math.sin(math.pi * f / 8), 0, 0)),
+            'head': ((0, 0, max(0.0, 0.24 * math.sin(math.pi * f / 8))), (-0.14, 0, 0.18 * math.sin(2 * math.pi * f / 16))),
+            'armL': ((0, 0, 0), (0, -0.78 - 0.18 * math.sin(math.pi * f / 8), 0)),
+            'armR': ((0, 0, 0), (0, 0.78 + 0.18 * math.sin(math.pi * f / 8), 0)),
         }),
         ('sleep', 24, lambda f: {
-            'body': ((0, 0, -0.08 + 0.02 * math.sin(2 * math.pi * f / 24)), (0.28, 0, 0)),
-            'head': ((0, -0.04, -0.10), (0.38, 0, 0.10)),
+            'body': ((0, 0, -0.08 + 0.028 * math.sin(2 * math.pi * f / 24)), (0.30, 0, 0)),
+            'head': ((0, -0.04, -0.10 + 0.02 * math.sin(2 * math.pi * f / 24)), (0.40, 0, 0.12)),
+        }),
+        ('attack', 16, lambda f: {
+            'body': ((0, -0.14 * math.sin(2 * math.pi * f / 16), 0.04 * abs(math.sin(math.pi * f / 8))), (-0.24 * math.sin(2 * math.pi * f / 16), 0, 0)),
+            'head': ((0, -0.18 * math.sin(2 * math.pi * f / 16), 0.05), (0.18 * math.sin(2 * math.pi * f / 16), 0, 0)),
+            'armL': ((0, 0, 0), (-0.85 * math.sin(2 * math.pi * f / 16), -0.30, 0)),
+            'armR': ((0, 0, 0), (0.65 * math.sin(2 * math.pi * f / 16), 0.25, 0)),
+            'legL': ((0, 0, 0), (0.30 * math.sin(2 * math.pi * f / 16), 0, 0)),
+            'legR': ((0, 0, 0), (-0.30 * math.sin(2 * math.pi * f / 16), 0, 0)),
+        }),
+        ('swim', 24, lambda f: {
+            'body': ((0, 0, 0.06 + 0.05 * math.sin(2 * math.pi * f / 24)), (0.42, 0, 0.08 * math.sin(2 * math.pi * f / 24))),
+            'head': ((0, -0.04, 0.08 + 0.04 * math.sin(2 * math.pi * f / 24)), (-0.22, 0, 0)),
+            'armL': ((0, 0, 0), (0.35, -0.65 * math.sin(2 * math.pi * f / 24), 0.25)),
+            'armR': ((0, 0, 0), (0.35, 0.65 * math.sin(2 * math.pi * f / 24), -0.25)),
+            'legL': ((0, 0, 0), (-0.62 * math.sin(2 * math.pi * f / 24), 0, 0)),
+            'legR': ((0, 0, 0), (0.62 * math.sin(2 * math.pi * f / 24), 0, 0)),
         }),
     ]
     for cname, length, pose_fn in clips:
@@ -890,9 +937,21 @@ def render_spritesheet(sp, root, nodes, rest, out_png, out_json):
 
 def main():
     with open(SPEC_PATH, 'r', encoding='utf-8') as f:
-        specs = json.load(f)
-    if ONLY_IDS:
-        specs = [s for s in specs if s['id'] in ONLY_IDS]
+        all_specs = json.load(f)
+    if WRITE_MANIFESTS_ONLY:
+        all_ids = [s['id'] for s in all_specs]
+        with open(os.path.join(MODELS_DIR, 'manifest.json'), 'w', encoding='utf-8') as f:
+            json.dump({'species': all_ids}, f, indent=2)
+            f.write('\n')
+        with open(os.path.join(SPRITES_DIR, 'manifest.json'), 'w', encoding='utf-8') as f:
+            json.dump({'species': all_ids}, f, indent=2)
+            f.write('\n')
+        print(f"Updated manifests with ALL {len(all_ids)} v3 species!", flush=True)
+        return
+    specs = [s for s in all_specs if s['id'] in ONLY_IDS] if ONLY_IDS else all_specs
+    if CHUNK_TOTAL > 1:
+        specs = [s for idx, s in enumerate(specs) if idx % CHUNK_TOTAL == CHUNK_IDX]
+        print(f"[Chunk {CHUNK_IDX}/{CHUNK_TOTAL}] Processing {len(specs)} species...", flush=True)
 
     done_ids = []
     for idx, sp in enumerate(specs, 1):
@@ -925,7 +984,7 @@ def main():
         except OSError:
             pass
 
-    if not ONLY_IDS:
+    if not ONLY_IDS and CHUNK_TOTAL == 1:
         with open(os.path.join(MODELS_DIR, 'manifest.json'), 'w', encoding='utf-8') as f:
             json.dump({'species': done_ids}, f, indent=2)
             f.write('\n')
