@@ -1,0 +1,154 @@
+{
+  "sfx": [
+    {
+      "id": "egg_wobble",
+      "file": "egg_wobble.wav",
+      "duration_s": 0.25
+    },
+    {
+      "id": "egg_hatch",
+      "file": "egg_hatch.wav",
+      "duration_s": 0.64
+    },
+    {
+      "id": "care_call",
+      "file": "care_call.wav",
+      "duration_s": 0.4
+    },
+    {
+      "id": "feed_crunch",
+      "file": "feed_crunch.wav",
+      "duration_s": 0.19
+    },
+    {
+      "id": "feed_full",
+      "file": "feed_full.wav",
+      "duration_s": 0.28
+    },
+    {
+      "id": "sleep_chime",
+      "file": "sleep_chime.wav",
+      "duration_s": 0.58
+    },
+    {
+      "id": "wake_chirp",
+      "file": "wake_chirp.wav",
+      "duration_s": 0.32
+    },
+    {
+      "id": "clean_sparkle",
+      "file": "clean_sparkle.wav",
+      "duration_s": 0.31
+    },
+    {
+      "id": "heal_chime",
+      "file": "heal_chime.wav",
+      "duration_s": 0.54
+    },
+    {
+      "id": "happy_trill",
+      "file": "happy_trill.wav",
+      "duration_s": 0.36
+    },
+    {
+      "id": "train_swing",
+      "file": "train_swing.wav",
+      "duration_s": 0.16
+    },
+    {
+      "id": "train_hit",
+      "file": "train_hit.wav",
+      "duration_s": 0.14
+    },
+    {
+      "id": "train_perfect",
+      "file": "train_perfect.wav",
+      "duration_s": 0.46
+    },
+    {
+      "id": "digivolve_charge",
+      "file": "digivolve_charge.wav",
+      "duration_s": 0.65
+    },
+    {
+      "id": "digivolve_rookie",
+      "file": "digivolve_rookie.wav",
+      "duration_s": 0.59
+    },
+    {
+      "id": "digivolve_champion",
+      "file": "digivolve_champion.wav",
+      "duration_s": 0.72
+    },
+    {
+      "id": "digivolve_ultimate",
+      "file": "digivolve_ultimate.wav",
+      "duration_s": 1.0
+    },
+    {
+      "id": "level_up",
+      "file": "level_up.wav",
+      "duration_s": 0.44
+    },
+    {
+      "id": "atk_claw",
+      "file": "atk_claw.wav",
+      "duration_s": 0.15
+    },
+    {
+      "id": "atk_fire",
+      "file": "atk_fire.wav",
+      "duration_s": 0.36
+    },
+    {
+      "id": "atk_ice",
+      "file": "atk_ice.wav",
+      "duration_s": 0.32
+    },
+    {
+      "id": "atk_thunder",
+      "file": "atk_thunder.wav",
+      "duration_s": 0.28
+    },
+    {
+      "id": "atk_water",
+      "file": "atk_water.wav",
+      "duration_s": 0.32
+    },
+    {
+      "id": "atk_wind",
+      "file": "atk_wind.wav",
+      "duration_s": 0.4
+    },
+    {
+      "id": "atk_dark",
+      "file": "atk_dark.wav",
+      "duration_s": 0.36
+    },
+    {
+      "id": "atk_holy",
+      "file": "atk_holy.wav",
+      "duration_s": 0.59
+    },
+    {
+      "id": "atk_metal",
+      "file": "atk_metal.wav",
+      "duration_s": 0.22
+    },
+    {
+      "id": "atk_poison",
+      "file": "atk_poison.wav",
+      "duration_s": 0.28
+    },
+    {
+      "id": "battle_victory",
+      "file": "battle_victory.wav",
+      "duration_s": 0.78
+    },
+    {
+      "id": "portal_warp",
+      "file": "portal_warp.wav",
+      "duration_s": 0.42
+    }
+  ]
+}
