@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /* global console, process */
 /**
- * Validates all 200 Digimon game assets in TryThisGame:
- *  - 70 rigged/animated 3D creature GLBs (public/models/<id>.glb)
- *  - 70 multi-angle 2D sprite sheets + JSON descriptors (public/sprites/<id>.{png,json})
+ * Validates all 562 v2 media assets in TryThisGame (100% of all 251 species!):
+ *  - 251 rigged/animated 3D creature GLBs (public/models/<id>.glb)
+ *  - 251 multi-angle 2D sprite sheets + JSON descriptors (public/sprites/<id>.{png,json})
  *  - 30 3D Digimon props (public/models/props/<id>.glb)
  *  - 30 synthesized Digimon SFX clips (public/audio/digi-sfx/<id>.wav)
  */
@@ -27,7 +27,7 @@ function parseGlbJson(buf) {
 const errors = [];
 let totalBytes = 0;
 
-// 1. Creature GLBs
+// 1. Creature GLBs (251/251 species)
 const modelManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/models/manifest.json'), 'utf8'));
 const creatureIds = Array.isArray(modelManifest)
   ? modelManifest
@@ -62,7 +62,7 @@ for (const id of creatureIds) {
 }
 totalBytes += creatureBytes;
 
-// 2. Sprite PNGs + JSONs
+// 2. Sprite PNGs + JSONs (251/251 species)
 const spriteManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/sprites/manifest.json'), 'utf8'));
 const spriteIds = Array.isArray(spriteManifest)
   ? spriteManifest
@@ -99,7 +99,7 @@ for (const id of spriteIds) {
 }
 totalBytes += spriteBytes;
 
-// 3. Props GLBs
+// 3. Props GLBs (30)
 const propManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/models/props/manifest.json'), 'utf8'));
 const propItems = Array.isArray(propManifest)
   ? propManifest
@@ -125,7 +125,7 @@ for (const entry of propItems) {
 }
 totalBytes += propBytes;
 
-// 4. SFX WAVs
+// 4. SFX WAVs (30)
 const sfxManifest = JSON.parse(fs.readFileSync(path.join(root, 'public/audio/digi-sfx/manifest.json'), 'utf8'));
 const sfxItems = Array.isArray(sfxManifest)
   ? sfxManifest
@@ -145,10 +145,11 @@ for (const entry of sfxItems) {
   if (buf.subarray(0, 4).toString('ascii') !== 'RIFF' || buf.subarray(8, 12).toString('ascii') !== 'WAVE') {
     errors.push(`${id}.wav invalid RIFF/WAVE header`);
   }
-  if (buf.length < 1000) errors.push(`${id}.wav suspiciously small (${buf.length} bytes)`);
+  if (buf.length < 1000) errors.push(`${id}.wav suspiciously short (${buf.length} bytes)`);
 }
 totalBytes += sfxBytes;
 
+const totalMediaAssets = glbFiles.length + pngFiles.length + propGlbFiles.length + wavFiles.length;
 const summary = {
   counts: {
     creatureGlbs: glbFiles.length,
@@ -160,7 +161,7 @@ const summary = {
     manifestProps: propItems.length,
     sfxWavs: wavFiles.length,
     manifestSfx: sfxItems.length,
-    totalMediaAssets: glbFiles.length + pngFiles.length + propGlbFiles.length + wavFiles.length,
+    totalMediaAssets,
   },
   sizesMB: {
     creatureGlbs: +(creatureBytes / 1048576).toFixed(2),
@@ -174,6 +175,11 @@ const summary = {
 };
 
 console.log(JSON.stringify(summary, null, 2));
-if (errors.length > 0 || summary.counts.totalMediaAssets !== 200) {
+if (
+  errors.length > 0 ||
+  glbFiles.length !== creatureIds.length ||
+  pngFiles.length !== spriteIds.length ||
+  totalMediaAssets < 562
+) {
   process.exit(1);
 }
