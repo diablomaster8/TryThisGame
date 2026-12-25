@@ -108,9 +108,38 @@ function read(): Registry {
   }
 }
 
-function write(reg: Registry): boolean {
+/** Pure CAS merge so concurrent profile additions in another tab are never silently clobbered. */
+export function mergeRegistries(current: Registry, incoming: Registry): Registry {
+  const deletedMap = new Map<string, DeletedProfile>();
+  for (const d of [...current.deleted, ...incoming.deleted]) {
+    deletedMap.set(d.profile.id, d);
+  }
+  const incomingIds = new Set(incoming.profiles.map((p) => p.id));
+  const mergedProfiles: Profile[] = [];
+  const seen = new Set<string>();
+  const add = (p: Profile): void => {
+    if (seen.has(p.id)) return;
+    if (!FIXED_PROFILES.includes(p.id) && deletedMap.has(p.id) && !incomingIds.has(p.id)) return;
+    if (mergedProfiles.length >= PROFILES.max && !FIXED_PROFILES.includes(p.id)) return;
+    seen.add(p.id);
+    mergedProfiles.push(p);
+  };
+  for (const p of incoming.profiles) add(p);
+  for (const p of current.profiles) add(p);
+  const fixedList = fixed();
+  for (const fp of fixedList) {
+    if (!seen.has(fp.id)) mergedProfiles.unshift(fp);
+  }
+  const finalDeleted = [...deletedMap.values()].filter(
+    (d) => !mergedProfiles.some((p) => p.id === d.profile.id),
+  );
+  return { profiles: mergedProfiles, deleted: finalDeleted };
+}
+
+function write(reg: Registry, replace = false): boolean {
   try {
-    localStorage.setItem(PROFILES_KEY, JSON.stringify(reg));
+    const next = replace ? reg : mergeRegistries(read(), reg);
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(next));
     return true;
   } catch {
     return false;
@@ -243,7 +272,7 @@ export async function purgeDeleted(nowWallMs: number): Promise<number> {
   if (old.length === 0) return 0;
   for (const d of old) await delPrefix('archive', `profile:${d.profile.id}/`);
   reg.deleted = reg.deleted.filter((d) => !old.includes(d));
-  write(reg);
+  write(reg, true);
   return old.length;
 }
 

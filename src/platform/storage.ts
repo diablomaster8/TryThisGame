@@ -40,6 +40,12 @@ import {
   writeKey,
 } from './unified-keys';
 import { lastProfile } from './profiles';
+import {
+  canWriteSlot,
+  claimSlotLease,
+  noteSlotWrite,
+  releaseSlotLease,
+} from './multi-tab-guard';
 
 export type SaveMode = 'free' | 'campaign' | 'edu' | StorylineMode;
 
@@ -555,7 +561,10 @@ export function storylineFinished(mode: SaveMode, id: string): boolean {
 
 export function readSave(): string | null {
   try {
-    return getSlotJson(saveKey());
+    const key = saveKey();
+    const json = getSlotJson(key);
+    claimSlotLease(key);
+    return json;
   } catch {
     return null;
   }
@@ -574,7 +583,11 @@ export function writeSave(json: string, file?: SavedFile): boolean {
   try {
     // R0669: a visit never writes the Grove it looks at.
     if (visiting) return false;
-    if (!putSlotJson(writeSlotKey(current), json)) return false;
+    const key = writeSlotKey(current);
+    // Multi-tab write fence: refuse stale autosaves if another tab saved a newer revision.
+    if (!canWriteSlot(key)) return false;
+    if (!putSlotJson(key, json)) return false;
+    noteSlotWrite(key);
     mirrorWrite(mirrorKey(current), json, file?.savedAtWallMs);
     indexWritten(current, json, true, file);
     backupOnWrite(mirrorKey(current), json, Date.now());
@@ -587,6 +600,7 @@ export function writeSave(json: string, file?: SavedFile): boolean {
 export function clearSave(): boolean {
   if (visiting) return false;
   const SAVE_KEY = saveKey();
+  releaseSlotLease(SAVE_KEY);
   mirrorDelete(mirrorKey(current));
   dropLive(SAVE_KEY);
   // A reset keeps the backups (a mis-tap can be undone) but its chapters start over.
