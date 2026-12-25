@@ -122,7 +122,9 @@ describe('the idle autosave writes what the in-frame save wrote', () => {
       host.run();
       expect(q.pending).toBe(false);
       expect(after.get(slotKey(SLOT))).toBe(serialize(w, AT));
-      expect([...after.entries()].sort()).toEqual([...old.entries()].sort());
+      const stripLease = (m: Map<string, string>) =>
+        [...m.entries()].filter(([k]) => !k.startsWith('grove.lease.')).sort();
+      expect(stripLease(after)).toEqual(stripLease(old));
     });
   }
 

@@ -136,10 +136,10 @@ export function mergeRegistries(current: Registry, incoming: Registry): Registry
   return { profiles: mergedProfiles, deleted: finalDeleted };
 }
 
-function write(reg: Registry): boolean {
+function write(reg: Registry, replace = false): boolean {
   try {
-    const merged = mergeRegistries(read(), reg);
-    localStorage.setItem(PROFILES_KEY, JSON.stringify(merged));
+    const next = replace ? reg : mergeRegistries(read(), reg);
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(next));
     return true;
   } catch {
     return false;
@@ -272,7 +272,7 @@ export async function purgeDeleted(nowWallMs: number): Promise<number> {
   if (old.length === 0) return 0;
   for (const d of old) await delPrefix('archive', `profile:${d.profile.id}/`);
   reg.deleted = reg.deleted.filter((d) => !old.includes(d));
-  write(reg);
+  write(reg, true);
   return old.length;
 }
 
