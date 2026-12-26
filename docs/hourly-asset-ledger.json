@@ -1,0 +1,39 @@
+{
+  "schema": "grove-hourly-asset-ledger/v1",
+  "branch": "lane/gfx-hourly-assets",
+  "policy": "local-only",
+  "batches": [
+    {
+      "batch": 1,
+      "timestamp": "2026-12-26T19:13:00Z",
+      "pipeline": "local Blender 5.3.1 normalize_glb.py -> RenderFarm Hub /api/game-bridge/upload + /api/game-bridge/repair-manifests",
+      "localWorkersAvailable": ["Don-Juan", "Prodigy", "God"],
+      "assets": [
+        {
+          "id": "pond_crystal_bloom",
+          "category": "props",
+          "source": "Blender200/Collection/models/aquavolt_bloom.glb",
+          "targetHeight": 1.1,
+          "dest": "public/models/props/pond_crystal_bloom.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        },
+        {
+          "id": "ridge_signal_beacon",
+          "category": "props",
+          "source": "Blender200/Collection/models/aquavolt_beacon.glb",
+          "targetHeight": 1.4,
+          "dest": "public/models/props/ridge_signal_beacon.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        }
+      ],
+      "filesUpdated": [
+        "public/models/props/pond_crystal_bloom.glb",
+        "public/models/props/ridge_signal_beacon.glb",
+        "public/models/props/manifest.json",
+        "src/render3d/grove-glb-props.ts",
+        "tests/render/grove-glb-props.test.ts",
+        "docs/hourly-asset-ledger.json"
+      ]
+    }
+  ]
+}

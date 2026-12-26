@@ -15,9 +15,12 @@ function makePropScene(emissiveHex?: string, intensity = 0.8): Group {
 }
 
 describe('GroveGlbProps live showcase props (v5)', () => {
-  it('defines 24 curated placements with finite coordinates and non-empty ids', () => {
+  it('defines curated placements with finite coordinates and non-empty ids', () => {
     const list = groveGlbPlacements();
-    expect(list.length).toBe(24);
+    expect(list.length).toBeGreaterThanOrEqual(24);
+    const ids = new Set(list.map((p) => p.id));
+    expect(ids.has('pond_crystal_bloom')).toBe(true);
+    expect(ids.has('ridge_signal_beacon')).toBe(true);
     for (const p of list) {
       expect(p.id.length).toBeGreaterThan(0);
       expect(Number.isFinite(p.x)).toBe(true);

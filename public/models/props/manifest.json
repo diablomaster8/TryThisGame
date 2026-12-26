@@ -419,6 +419,16 @@
       "id": "campfire_stew_pot",
       "category": "village",
       "file": "campfire_stew_pot.glb"
+    },
+    {
+      "id": "pond_crystal_bloom",
+      "file": "pond_crystal_bloom.glb",
+      "category": "props"
+    },
+    {
+      "id": "ridge_signal_beacon",
+      "file": "ridge_signal_beacon.glb",
+      "category": "props"
     }
   ]
 }

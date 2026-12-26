@@ -7,7 +7,7 @@ import { WATER_LEVEL } from './terrain';
 import { addOutlines } from './toon-outline';
 
 /**
- * v5 Live 3D Showcase Props: brings 24 of our 84 Blender-crafted, emissive-accented
+ * v5 Live 3D Showcase Props: brings curated Blender-crafted, emissive-accented
  * `.glb` props (`public/models/props/*.glb`) into the live 3D Grove around the pond,
  * cottage, school, dojo, cave mouth, windmill and hills.
  *
@@ -29,25 +29,78 @@ export interface GlbPropPlacement {
   bobPhase?: number;
 }
 
-/** 24 curated, collision-safe placements anchored to the Grove's canonical landmarks. */
+/** Curated, collision-safe placements anchored to the Grove's canonical landmarks. */
 export function groveGlbPlacements(): GlbPropPlacement[] {
   const { cottage, school, dojo, well, windmill } = GROVE.buildings;
   const pond = GROVE.pond;
   return [
-    // Pond & Shore (5)
-    { id: 'pond_lilypad_bloom', x: pond.x - 1.9, z: pond.z - 1.1, yaw: 0.4, scale: 1.05, water: true, bobPhase: 0.0 },
-    { id: 'pond_lilypad_bloom', x: pond.x + 2.0, z: pond.z + 1.2, yaw: 1.8, scale: 0.92, water: true, bobPhase: 1.7 },
-    { id: 'pond_lilypad_bloom', x: pond.x + 0.5, z: pond.z - 2.3, yaw: 3.1, scale: 0.85, water: true, bobPhase: 3.4 },
+    // Pond & Shore (6)
+    {
+      id: 'pond_lilypad_bloom',
+      x: pond.x - 1.9,
+      z: pond.z - 1.1,
+      yaw: 0.4,
+      scale: 1.05,
+      water: true,
+      bobPhase: 0.0,
+    },
+    {
+      id: 'pond_lilypad_bloom',
+      x: pond.x + 2.0,
+      z: pond.z + 1.2,
+      yaw: 1.8,
+      scale: 0.92,
+      water: true,
+      bobPhase: 1.7,
+    },
+    {
+      id: 'pond_lilypad_bloom',
+      x: pond.x + 0.5,
+      z: pond.z - 2.3,
+      yaw: 3.1,
+      scale: 0.85,
+      water: true,
+      bobPhase: 3.4,
+    },
     { id: 'friendship_fountain', x: well.x - 2.1, z: well.z - 2.2, yaw: 0.25, scale: 1.15 },
-    { id: 'glow_mushroom_cluster', x: pond.x - 4.4, z: pond.z - 4.1, yaw: 0.9, scale: 1.1, nightGlow: true },
+    {
+      id: 'glow_mushroom_cluster',
+      x: pond.x - 4.4,
+      z: pond.z - 4.1,
+      yaw: 0.9,
+      scale: 1.1,
+      nightGlow: true,
+    },
+    {
+      id: 'pond_crystal_bloom',
+      x: pond.x - 3.3,
+      z: pond.z + 2.4,
+      yaw: 0.6,
+      scale: 1.0,
+      nightGlow: true,
+    },
 
     // Cottage Cozy Lawn (6)
     { id: 'mailbox_birdhouse', x: cottage.x + 3.1, z: cottage.z + 2.6, yaw: 0.2, scale: 1.1 },
     { id: 'tea_table_set', x: cottage.x - 3.6, z: cottage.z + 3.2, yaw: 0.5, scale: 1.15 },
     { id: 'garden_bench', x: cottage.x + 2.8, z: cottage.z + 3.8, yaw: -0.35, scale: 1.15 },
     { id: 'cozy_nest_bed', x: cottage.x - 3.9, z: cottage.z + 0.2, yaw: 0.4, scale: 1.1 },
-    { id: 'berry_sun', x: cottage.x + 3.4, z: cottage.z + 0.4, yaw: 0.0, scale: 0.72, nightGlow: true },
-    { id: 'honey_jar', x: cottage.x - 3.46, z: cottage.z + 3.28, yOffset: 0.54, yaw: 0.8, scale: 0.42 },
+    {
+      id: 'berry_sun',
+      x: cottage.x + 3.4,
+      z: cottage.z + 0.4,
+      yaw: 0.0,
+      scale: 0.72,
+      nightGlow: true,
+    },
+    {
+      id: 'honey_jar',
+      x: cottage.x - 3.46,
+      z: cottage.z + 3.28,
+      yOffset: 0.54,
+      yaw: 0.8,
+      scale: 0.42,
+    },
 
     // School & Knowledge Nook (4)
     { id: 'star_telescope', x: school.x + 3.1, z: school.z + 2.2, yaw: -0.6, scale: 1.15 },
@@ -56,17 +109,81 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
     { id: 'wooden_signpost', x: school.x + 0.2, z: school.z + 3.6, yaw: -0.25, scale: 1.1 },
 
     // Dojo & Arena Front (4)
-    { id: 'arena_banner_sun', x: dojo.x - 3.8, z: dojo.z + 2.9, yaw: -0.3, scale: 1.15, nightGlow: true },
-    { id: 'arena_banner_moon', x: dojo.x + 1.8, z: dojo.z + 3.5, yaw: 0.25, scale: 1.15, nightGlow: true },
+    {
+      id: 'arena_banner_sun',
+      x: dojo.x - 3.8,
+      z: dojo.z + 2.9,
+      yaw: -0.3,
+      scale: 1.15,
+      nightGlow: true,
+    },
+    {
+      id: 'arena_banner_moon',
+      x: dojo.x + 1.8,
+      z: dojo.z + 3.5,
+      yaw: 0.25,
+      scale: 1.15,
+      nightGlow: true,
+    },
     { id: 'sparring_dummy', x: dojo.x - 4.4, z: dojo.z + 0.2, yaw: -0.8, scale: 1.15 },
-    { id: 'champion_pedestal', x: dojo.x - 1.2, z: dojo.z + 4.1, yaw: 0.0, scale: 1.1, nightGlow: true },
+    {
+      id: 'champion_pedestal',
+      x: dojo.x - 1.2,
+      z: dojo.z + 4.1,
+      yaw: 0.0,
+      scale: 1.1,
+      nightGlow: true,
+    },
 
-    // Cave Mouth, Windmill & Hills (5)
-    { id: 'hollow_rune_gate', x: CAVE_MOUTH.x + 2.2, z: CAVE_MOUTH.z + 0.1, yaw: Math.PI / 2, scale: 1.1, nightGlow: true },
-    { id: 'ancient_brazier', x: CAVE_MOUTH.x + 1.8, z: CAVE_MOUTH.z - 2.0, yaw: 0.0, scale: 1.15, nightGlow: true },
-    { id: 'crystal_geode', x: windmill.x + 2.9, z: windmill.z + 1.8, yaw: 0.7, scale: 1.2, nightGlow: true },
-    { id: 'sun_obelisk', x: GROVE.hills[0].x + 4.2, z: GROVE.hills[0].z - 3.6, yaw: 0.4, scale: 1.25, nightGlow: true },
-    { id: 'moon_obelisk', x: GROVE.hills[1].x - 5.2, z: GROVE.hills[1].z + 3.2, yaw: -0.5, scale: 1.25, nightGlow: true },
+    // Cave Mouth, Windmill & Hills (6)
+    {
+      id: 'hollow_rune_gate',
+      x: CAVE_MOUTH.x + 2.2,
+      z: CAVE_MOUTH.z + 0.1,
+      yaw: Math.PI / 2,
+      scale: 1.1,
+      nightGlow: true,
+    },
+    {
+      id: 'ancient_brazier',
+      x: CAVE_MOUTH.x + 1.8,
+      z: CAVE_MOUTH.z - 2.0,
+      yaw: 0.0,
+      scale: 1.15,
+      nightGlow: true,
+    },
+    {
+      id: 'crystal_geode',
+      x: windmill.x + 2.9,
+      z: windmill.z + 1.8,
+      yaw: 0.7,
+      scale: 1.2,
+      nightGlow: true,
+    },
+    {
+      id: 'ridge_signal_beacon',
+      x: windmill.x - 3.2,
+      z: windmill.z + 2.4,
+      yaw: -0.4,
+      scale: 1.05,
+      nightGlow: true,
+    },
+    {
+      id: 'sun_obelisk',
+      x: GROVE.hills[0].x + 4.2,
+      z: GROVE.hills[0].z - 3.6,
+      yaw: 0.4,
+      scale: 1.25,
+      nightGlow: true,
+    },
+    {
+      id: 'moon_obelisk',
+      x: GROVE.hills[1].x - 5.2,
+      z: GROVE.hills[1].z + 3.2,
+      yaw: -0.5,
+      scale: 1.25,
+      nightGlow: true,
+    },
   ];
 }
 
