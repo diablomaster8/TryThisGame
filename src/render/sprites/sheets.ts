@@ -8,7 +8,7 @@ import { ALL_PART_SLOTS, partSteps } from './part-size';
 import { childLean, leanStep } from './child-hint';
 import { birthmarkKey, birthmarkOf } from '../birthmark';
 import { beltOf } from '../belt';
-import { handSheetFor, loadHandSheets } from './sprite-source';
+import { handSheetFor, isRegisteredHandSheet, loadHandSheets } from './sprite-source';
 import { sheetFromImage, type SpriteSheet } from './atlas';
 import {
   adultColors,
@@ -100,6 +100,20 @@ function childLook(alignment: number): { id: string; colors: ChaoColors } {
   if (lean.band === 'moon')
     return { id: `moon${step}`, colors: step > 1 ? CHILD_MOON : CHILD_MOON_FAINT };
   return { id: 'neutral', colors: CHILD_NEUTRAL };
+}
+
+/**
+ * True only for a completely uncustomized neutral baby Chao, where the static manifest-loaded
+ * `chao.png` sheet accurately represents the creature without erasing player customization.
+ */
+function isPlainNeutralChildChao(n: Nubbin): boolean {
+  if (n.species !== 'chao' || n.stage !== 'child') return false;
+  if (n.eggColor !== 'plain' || n.shiny || n.heirloom || n.tone || n.shadow || n.finish)
+    return false;
+  if (n.hat || n.scarf || n.glasses || n.hatDye || wornExtras(n).length > 0) return false;
+  if (n.rebirths > 0 || beltOf(n) > 0 || birthmarkKey(birthmarkOf(n))) return false;
+  if (ALL_PART_SLOTS.some((s) => Boolean(n.parts[s]))) return false;
+  return childLean(n.alignment).band === 'neutral';
 }
 
 /** R0413: a costume recolours the body, shade and belly roles. */
@@ -330,11 +344,21 @@ export class SheetCache {
       return this.get(key, () => weatherSheet(this.forNubbin({ ...n, id: `${n.id}~plain` })));
     }
     // LOOK-71: a species (or its evolved/radiant art id) with a hand-drawn sheet uses it once hatched.
+    // v7: keep Chao customization & Shadow non-Chao ash-grey/ember sprites intact unless explicitly registered.
     if (n.stage !== 'egg' && n.stage !== 'cocoon') {
-      const artId = n.species === 'chao' ? n.species : nubbinArtId(n);
-      const hand =
-        handSheetFor(artId) ?? (artId !== n.species ? handSheetFor(n.species) : undefined);
-      if (hand) return hand;
+      if (n.species === 'chao') {
+        if (isRegisteredHandSheet('chao') || isPlainNeutralChildChao(n)) {
+          const hand = handSheetFor('chao');
+          if (hand) return hand;
+        }
+      } else {
+        const artId = nubbinArtId(n);
+        if (!n.shadow || isRegisteredHandSheet(artId) || isRegisteredHandSheet(n.species)) {
+          const hand =
+            handSheetFor(artId) ?? (artId !== n.species ? handSheetFor(n.species) : undefined);
+          if (hand) return hand;
+        }
+      }
     }
     return this.get(key, () => {
       // A jewel Nubbin wears the gem finish, unless a Shadow's grey or a character look covers it.

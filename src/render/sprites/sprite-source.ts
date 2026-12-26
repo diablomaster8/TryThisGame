@@ -28,6 +28,7 @@ export interface SheetFile {
 }
 
 const HAND = new Map<string, SpriteSheet>();
+const EXPLICIT = new Set<string>();
 const inFlight = new Set<string>();
 const failed = new Set<string>();
 let listed: Set<string> | null = null;
@@ -75,8 +76,18 @@ export function spriteSourceOf(species: string): SpriteSource['kind'] {
 
 /** For tests and tools: register a sheet as if it had loaded. */
 export function registerHandSheet(species: string, sheet: SpriteSheet | null): void {
-  if (sheet) HAND.set(species, sheet);
-  else HAND.delete(species);
+  if (sheet) {
+    HAND.set(species, sheet);
+    EXPLICIT.add(species);
+  } else {
+    HAND.delete(species);
+    EXPLICIT.delete(species);
+  }
+}
+
+/** True when a sheet was explicitly registered via `registerHandSheet` (not manifest-loaded). */
+export function isRegisteredHandSheet(species: string): boolean {
+  return EXPLICIT.has(species);
 }
 
 /**

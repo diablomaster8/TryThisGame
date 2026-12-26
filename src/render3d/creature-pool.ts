@@ -417,6 +417,7 @@ export class CreaturePool {
   warm(looks: Look[]): void {
     for (const look of looks) {
       if (this.asked.has(look.key)) continue;
+      if (glbFor(look.key) !== 'none') continue;
       this.warmSurfaces += this.farm.surfaceCount(look.key);
       this.request(look.key);
     }

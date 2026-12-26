@@ -59,9 +59,19 @@ export function belongsInIdb(json: string): boolean {
 
 /** What a localStorage value really holds: the save itself, or the save its pointer names. */
 export function resolveLive(key: string, raw: string | null): string | null {
-  // A big write this page made (or fetched at boot) is the newest copy, pointer or not yet.
+  // A big write this page made (or fetched at boot) is the newest copy unless another tab wrote a strictly newer one.
   const held = cache.get(key);
-  if (held !== undefined) return held;
+  if (held !== undefined) {
+    if (raw !== null) {
+      const stub = parseStub(raw);
+      const rawAt = stub ? stub.savedAtWallMs : savedAtOf(raw);
+      if (rawAt > savedAtOf(held)) {
+        cache.delete(key);
+        return stub ? (cache.get(stub.idb) ?? raw) : raw;
+      }
+    }
+    return held;
+  }
   const stub = parseStub(raw);
   return stub ? (cache.get(stub.idb) ?? raw) : raw;
 }

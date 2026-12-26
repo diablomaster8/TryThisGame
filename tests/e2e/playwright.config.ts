@@ -15,7 +15,7 @@ import type { GroveOptions } from './fixtures';
 
 const port = Number(process.env['E2E_PORT'] ?? 4173);
 const external = process.env['E2E_URL'];
-const baseURL = external ?? `http://localhost:${port}`;
+const baseURL = external ?? `http://127.0.0.1:${port}`;
 const executablePath = process.env['E2E_BROWSER'];
 
 const launchOptions = {
@@ -62,9 +62,11 @@ export function makeConfig(soak: boolean): ReturnType<typeof defineConfig<GroveO
       ? {}
       : {
           webServer: {
-            command: `${process.env['E2E_NO_BUILD'] ? '' : 'npm run build && '}npx vite preview --port ${port} --strictPort`,
+            command: `${process.env['E2E_NO_BUILD'] ? '' : 'npm run build && '}npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
+            cwd: '../..',
             url: baseURL,
             reuseExistingServer: !process.env['CI'],
+            stdout: 'pipe',
             timeout: 5 * 60_000,
           },
         }),
