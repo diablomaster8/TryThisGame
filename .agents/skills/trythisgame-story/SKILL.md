@@ -44,6 +44,14 @@ If you need a new world flag, sim trigger, scene stage prop, or UI layout change
 - **Schema Preservation:** Keep exported types, scene IDs, quest IDs, and flag names compatible with existing saves so players mid-story never break on load.
 - **Chunk Hygiene:** Keep lazy script chunks properly split (never add eager imports from `src/content/**` into boot modules).
 
+## Writing & Quality Toolchain
+
+Always validate copy with these verified free tools (see [toolchain.md](../trythisgame-pm/references/toolchain.md)):
+
+- **`cspell` 10.7.0:** Spell-check modified `src/content/**`, `src/config/strings*.ts`, and `docs/**` files (`cspell --no-progress <changed-files>`) to catch typos, broken contractions, and accidental third-party IP words.
+- **`tests/tools/content-check.ts`:** Validate story graph integrity, scene flags, speaker IDs, and Learning Grove standards.
+- **`uv` Python readability checks:** Use `uv run` for quick Flesch-Kincaid / sentence-length checks on Sprout (ages 3–6: short, concrete sentences) and Reader (ages 7–10: playful, clear vocabulary).
+
 ## Workflow & Verification Gate
 
 1. Branch from latest `origin/main` as `lane/story-<cycle-or-topic>` in your isolated worktree.
@@ -52,6 +60,7 @@ If you need a new world flag, sim trigger, scene stage prop, or UI layout change
 4. Run the full lane verification gate:
    - `npm run lint`
    - `npm run typecheck`
+   - `cspell --no-progress <modified-story-files>` (no genuine typos or leaked IP terms)
    - `npx tsx tests/tools/content-check.ts`
    - `npx vitest run tests/sim/story-book.test.ts tests/sim/choice-payoffs.test.ts tests/sim/campaign-micro.test.ts tests/sim/side-story-audience.test.ts`
    - `npm run build && npm run check:bundle` (confirm story chunks remain lazy)

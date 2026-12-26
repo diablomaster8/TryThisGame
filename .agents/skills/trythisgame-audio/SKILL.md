@@ -39,10 +39,16 @@ If you need a hook or setting inside a frozen file (`src/game.ts`, `src/main.ts`
 4. **Mobile & Cross-Browser Unlock:**
    - Preserve iOS/Safari unlock on `pointerup`, `touchend`, `click`, `keydown`, plus clean `suspendAudio()` / `resumeAudio()` on tab hide/show.
 
-## Asset Generation Tools
+## Asset Generation & Mastering Toolchain
 
-- **Python WAV synthesis:** Use Blender's bundled Python on Windows (`C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe`) to run `tools/digi-assets/build_digi_sfx.py` (system `python` on Windows may be a Store stub).
-- **Refinement & Cloud/Hub Audio:** Use Audacity locally or RenderFarm Hub (`https://laptop-vh3mm46i.tail6da680.ts.net:8373`) when generating additional clips; always validate headers and loudness before committing.
+Always use the best verified free tool for each audio job (see [toolchain.md](../trythisgame-pm/references/toolchain.md)):
+
+- **Python WAV synthesis:** Run `tools/digi-assets/build_digi_sfx.py` via Blender's bundled Python (`C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe`) or `uv run` (never rely on the Windows Store `python.exe` stub). Use `uv` for DSP/MIDI packages (`numpy`, `scipy`, `mido`) when crafting richer SFX.
+- **FFmpeg 9.1 / ffprobe 9.1:** Inspect sample rate/channels/duration (`ffprobe`) and apply broadcast loudness normalization (`ffmpeg -af loudnorm=I=-16:TP=-1.5:LRA=11`), clean fades, and compression.
+- **SoX 14.4.2 (`sox`):** Trim dead silence, normalize peaks (`norm -1`), apply pitch/reverb variations, and crossfade seamless ambient loops.
+- **LMMS 1.2.2 (`C:\Program Files\LMMS\lmms.exe`):** Compose and headless-render cozy BGM loops, fanfares, and stingers (`lmms.exe --render track.mmpz -o out.wav`).
+- **Audacity 4 (`C:\Program Files\Audacity 4\bin\Audacity4.exe`):** Manual waveform inspection/cleanup when needed.
+- **Hub Audio Burst:** Probe RenderFarm Hub (`http://127.0.0.1:8373/api/status`) for AI audio generation when local synth isn't enough (respecting local-first budget caps).
 - **Offline SW cache:** `public/sw.js` already allowlists `/audio/digi-sfx/*.wav` and `audio/digi-sfx/manifest.json`.
 
 ## Hard Invariants
