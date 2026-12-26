@@ -547,7 +547,7 @@ export const LOGGED_CHAPTERS: StorylineChapter[] = [
       id: 'l-c7-close',
       lines: [
         N(
-          'The white room folds up like paper. You are in the lobby with a word in your mouth and three partners looking up at you.',
+          'The white room folds up like paper. You are in the lobby with a word in your mouth and your partners looking up at you.',
         ),
         WARDEN(
           'A final bout is required to post on the board at this rank. Warden apologises for the design.',

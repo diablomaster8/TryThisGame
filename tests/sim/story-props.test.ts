@@ -32,6 +32,25 @@ describe('story props', () => {
     expect(visibleStoryProps(world)).toEqual([]);
   });
 
+  it('shows Corvin’s trowel during S9 even without S5 and after the S10 register', () => {
+    const { world } = campaignWorld();
+    const state = c(world);
+    state.side.s10 = {
+      status: 'open',
+      step: 1,
+      stage: 'wait',
+      pending: null,
+      openedMs: 0,
+      sinceMs: 0,
+      acted: false,
+    };
+    state.side.s9 = { ...state.side.s10, step: 0, stage: 'check' };
+    const visible = () => visibleStoryProps(world).some((p) => p.id === 'old-trowel');
+    expect(visible()).toBe(true);
+    state.side.s9.step = 1;
+    expect(visible()).toBe(false);
+  });
+
   it('the trowel appears with Fossil’s walk and goes once Hazel has it', () => {
     const { world } = campaignWorld();
     grantRewards(world, c(world), sideStory('s5')!, []);

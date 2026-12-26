@@ -39,7 +39,9 @@ const hasKeepsake = (world: World, id: string): boolean => world.inventory.keeps
 function standing(world: World, c: CampaignState, id: string): boolean {
   switch (id) {
     case 'old-trowel':
-      // Dusty's trowel, from Fossil's walk, until it is given to Hazel (S10's first wish).
+      // Corvin lends this prop a separate role from Dusty's keepsake during S9.
+      if (c.side.s9)
+        return c.side.s9.status === 'open' && c.side.s9.step === 0 && c.side.s9.stage === 'check';
       return hasKeepsake(world, 's5-dusty-trowel') && step(c, 's10') < 1;
     case 'hatch-register':
       // Hazel's register comes out when Ember needs Ash's first sound.

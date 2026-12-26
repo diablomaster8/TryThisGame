@@ -250,7 +250,7 @@ _There is a second recording. It is the company, offering a different word: a qu
 
 #### <a id="l-c7-close"></a>Closing `l-c7-close`
 
-_The white room folds up like paper. You are in the lobby with a word in your mouth and three partners looking up at you._  
+_The white room folds up like paper. You are in the lobby with a word in your mouth and your partners looking up at you._  
 **Warden**: A final bout is required to post on the board at this rank. Warden apologises for the design.  
 
 ### Chapter 8: Log Out
