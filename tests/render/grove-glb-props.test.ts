@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { BoxGeometry, Color, Group, Mesh, MeshStandardMaterial } from 'three';
+import { GroveGlbProps, groveGlbPlacements } from '../../src/render3d/grove-glb-props';
+import { setPropArt, setPropManifest } from '../../src/render3d/prop-art';
+
+function makePropScene(emissiveHex?: string, intensity = 0.8): Group {
+  const g = new Group();
+  const mat = new MeshStandardMaterial({
+    color: new Color('#ffffff'),
+    emissive: emissiveHex ? new Color(emissiveHex) : new Color(0x000000),
+    emissiveIntensity: emissiveHex ? intensity : 0,
+  });
+  g.add(new Mesh(new BoxGeometry(0.2, 0.2, 0.2), mat));
+  return g;
+}
+
+describe('GroveGlbProps live showcase props (v5)', () => {
+  it('defines 24 curated placements with finite coordinates and non-empty ids', () => {
+    const list = groveGlbPlacements();
+    expect(list.length).toBe(24);
+    for (const p of list) {
+      expect(p.id.length).toBeGreaterThan(0);
+      expect(Number.isFinite(p.x)).toBe(true);
+      expect(Number.isFinite(p.z)).toBe(true);
+      expect(Number.isFinite(p.scale)).toBe(true);
+      expect(p.scale).toBeGreaterThan(0);
+    }
+  });
+
+  it('streams at most 1 prop per frame and boosts nightGlow emissive with darkness', () => {
+    setPropManifest([
+      { id: 'lantern_a', category: 'nature', file: 'lantern_a.glb' },
+      { id: 'lantern_b', category: 'nature', file: 'lantern_b.glb' },
+    ]);
+    setPropArt('lantern_a', { scene: makePropScene('#fbbf24', 0.6) });
+    setPropArt('lantern_b', { scene: makePropScene('#38bdf8', 0.8) });
+
+    const root = new Group();
+    const mgr = new GroveGlbProps(root, () => 0.5, [
+      { id: 'lantern_a', x: 1, z: 2, yaw: 0, scale: 1, nightGlow: true },
+      { id: 'lantern_b', x: 3, z: 4, yaw: 0, scale: 1, nightGlow: true },
+    ]);
+
+    // Frame 1: mounts exactly 1 prop.
+    mgr.update(0, 0, true, false);
+    expect(mgr.mounted).toBe(1);
+    expect(mgr.glowMaterials.length).toBe(1);
+    expect(mgr.glowMaterials[0]!.mat.emissiveIntensity).toBeCloseTo(0.6, 3);
+
+    // Frame 2: mounts second prop and boosts emissive for darkness=1.
+    mgr.update(0.1, 1, true, false);
+    expect(mgr.mounted).toBe(2);
+    expect(mgr.glowMaterials.length).toBe(2);
+    expect(mgr.glowMaterials[0]!.mat.emissiveIntensity).toBeCloseTo(0.6 * 2.35, 3);
+    expect(mgr.glowMaterials[1]!.mat.emissiveIntensity).toBeCloseTo(0.8 * 2.35, 3);
+
+    mgr.dispose();
+    expect(mgr.mounted).toBe(0);
+    expect(mgr.group.children.length).toBe(0);
+  });
+
+  it('bobs floating water props only when reduceMotion is false and hides when invisible', () => {
+    setPropManifest([{ id: 'pond_pad', category: 'nature', file: 'pond_pad.glb' }]);
+    setPropArt('pond_pad', { scene: makePropScene() });
+
+    const root = new Group();
+    const mgr = new GroveGlbProps(root, () => 0, [
+      { id: 'pond_pad', x: 7, z: 6, yaw: 0, scale: 1, water: true, bobPhase: 0 },
+    ]);
+
+    mgr.update(0, 0, true, false);
+    const pad = mgr.group.children[0]!;
+    const y0 = pad.position.y;
+
+    mgr.update(1.1, 0, true, false);
+    expect(pad.position.y).not.toBeCloseTo(y0, 4);
+
+    // Reduced motion returns to rest height.
+    mgr.update(1.1, 0, true, true);
+    expect(pad.position.y).toBeCloseTo(y0, 5);
+
+    mgr.update(2.0, 0, false, false);
+    expect(mgr.group.visible).toBe(false);
+    mgr.dispose();
+  });
+});
