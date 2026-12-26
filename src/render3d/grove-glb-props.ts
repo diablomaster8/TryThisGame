@@ -23,6 +23,7 @@ export interface GlbPropPlacement {
   z: number;
   yaw: number;
   scale: number;
+  yOffset?: number;
   water?: boolean;
   nightGlow?: boolean;
   bobPhase?: number;
@@ -43,10 +44,10 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
     // Cottage Cozy Lawn (6)
     { id: 'mailbox_birdhouse', x: cottage.x + 3.1, z: cottage.z + 2.6, yaw: 0.2, scale: 1.1 },
     { id: 'tea_table_set', x: cottage.x - 3.6, z: cottage.z + 3.2, yaw: 0.5, scale: 1.15 },
-    { id: 'garden_bench', x: cottage.x + 0.4, z: cottage.z + 3.9, yaw: 0.0, scale: 1.15 },
+    { id: 'garden_bench', x: cottage.x + 2.8, z: cottage.z + 3.8, yaw: -0.35, scale: 1.15 },
     { id: 'cozy_nest_bed', x: cottage.x - 3.9, z: cottage.z + 0.2, yaw: 0.4, scale: 1.1 },
     { id: 'berry_sun', x: cottage.x + 3.4, z: cottage.z + 0.4, yaw: 0.0, scale: 0.72, nightGlow: true },
-    { id: 'honey_jar', x: cottage.x - 3.6, z: cottage.z + 3.2, yaw: 0.8, scale: 0.42 },
+    { id: 'honey_jar', x: cottage.x - 3.46, z: cottage.z + 3.28, yOffset: 0.54, yaw: 0.8, scale: 0.42 },
 
     // School & Knowledge Nook (4)
     { id: 'star_telescope', x: school.x + 3.1, z: school.z + 2.2, yaw: -0.6, scale: 1.15 },
@@ -159,7 +160,7 @@ export class GroveGlbProps {
       Object.assign(TOON, was);
     }
 
-    const baseY = p.water ? WATER_LEVEL + 0.01 : this.ground(p.x, p.z);
+    const baseY = (p.water ? WATER_LEVEL + 0.01 : this.ground(p.x, p.z)) + (p.yOffset ?? 0);
     obj.position.set(p.x, baseY, p.z);
     obj.rotation.y = p.yaw;
     obj.scale.setScalar(p.scale);

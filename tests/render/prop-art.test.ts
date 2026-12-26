@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   BoxGeometry,
   Color,
@@ -15,6 +15,12 @@ import {
   setPropArt,
   setPropManifest,
 } from '../../src/render3d/prop-art';
+
+const origFetch = globalThis.fetch;
+afterEach(() => {
+  globalThis.fetch = origFetch;
+  setPropManifest(null);
+});
 
 describe('prop art loader (v4)', () => {
   it('filters manifest entries by category cleanly', () => {
@@ -63,5 +69,42 @@ describe('prop art loader (v4)', () => {
     } finally {
       TOON.on = prevToon;
     }
+  });
+
+  it('throttles concurrent prop GLB fetches to at most 4 in flight', async () => {
+    const resolvers: Array<() => void> = [];
+    let active = 0;
+    let peak = 0;
+    globalThis.fetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          active++;
+          peak = Math.max(peak, active);
+          resolvers.push(() => {
+            active--;
+            resolve({ ok: false } as Response);
+          });
+        }),
+    );
+
+    const list = Array.from({ length: 8 }, (_, i) => ({
+      id: `p${i}`,
+      category: 'nature',
+      file: `p${i}.glb`,
+    }));
+    setPropManifest(list);
+    for (const p of list) expect(propArtFor(p.id)).toBe('pending');
+    expect(peak).toBe(4);
+    expect(propArtFor('   ')).toBe('none');
+
+    // Drain all 8 queued requests and verify peak stayed <= 4.
+    while (resolvers.length > 0) {
+      resolvers.shift()!();
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    expect(peak).toBe(4);
+    expect(active).toBe(0);
   });
 });

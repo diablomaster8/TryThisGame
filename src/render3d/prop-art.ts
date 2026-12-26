@@ -28,14 +28,19 @@ const base = (): string => {
   }
 };
 
+const MAX_INFLIGHT = 4;
 let entries: PropEntry[] | null = null;
 let listing: Promise<void> | null = null;
+let inFlightCount = 0;
+const fetchQueue: PropEntry[] = [];
 const loaded = new Map<string, State>();
 
 /** For tests and dev tooling: set the prop manifest without fetching it. */
 export function setPropManifest(list: readonly PropEntry[] | null): void {
   entries = list ? [...list] : null;
   listing = list ? Promise.resolve() : null;
+  inFlightCount = 0;
+  fetchQueue.length = 0;
   loaded.clear();
 }
 
@@ -76,22 +81,35 @@ async function parsePropGlb(buf: ArrayBuffer): Promise<PropArt> {
   return { scene: gltf.scene };
 }
 
+function pumpQueue(): void {
+  while (inFlightCount < MAX_INFLIGHT && fetchQueue.length > 0) {
+    const next = fetchQueue.shift()!;
+    inFlightCount++;
+    void (async () => {
+      try {
+        const r = await fetch(`${base()}models/props/${encodeURIComponent(next.file)}`);
+        if (!r.ok) throw new Error(`${r.status}`);
+        loaded.set(next.id, await parsePropGlb(await r.arrayBuffer()));
+      } catch (e) {
+        console.warn(`[3d] prop ${next.id} did not load`, e);
+        loaded.set(next.id, 'none');
+      } finally {
+        inFlightCount = Math.max(0, inFlightCount - 1);
+        pumpQueue();
+      }
+    })();
+  }
+}
+
 function fetchProp(entry: PropEntry): void {
   loaded.set(entry.id, 'pending');
-  void (async () => {
-    try {
-      const r = await fetch(`${base()}models/props/${encodeURIComponent(entry.file)}`);
-      if (!r.ok) throw new Error(`${r.status}`);
-      loaded.set(entry.id, await parsePropGlb(await r.arrayBuffer()));
-    } catch (e) {
-      console.warn(`[3d] prop ${entry.id} did not load`, e);
-      loaded.set(entry.id, 'none');
-    }
-  })();
+  fetchQueue.push(entry);
+  pumpQueue();
 }
 
 /** Request a prop model by id: `'pending'`, `'none'`, or the cached `PropArt`. */
 export function propArtFor(id: string): State {
+  if (!id || !id.trim()) return 'none';
   const cached = loaded.get(id);
   if (cached !== undefined) return cached;
   if (!entries) {

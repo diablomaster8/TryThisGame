@@ -186,4 +186,26 @@ describe('glb art (R0439)', () => {
     expect(glb.glbFor('art:zapling')).toBe('none');
     expect(glb.glbFor('variant:child')).toBe('none');
   });
+
+  it('ignores NaN/Infinity inputs to face, animate, lookAt, and lift', () => {
+    const scene = new Group();
+    const head = new Group();
+    head.name = 'head';
+    scene.add(head);
+    const rig = glb.glbRig({ scene, clips: [] }, 'art:nantest');
+    rig.face(0.5);
+    rig.animate(0.1);
+    const yBefore = rig.group.position.y;
+    const yawBefore = rig.group.rotation.y;
+    rig.face(Number.NaN);
+    rig.lookAt = new Vector3(Number.NaN, Number.POSITIVE_INFINITY, 0);
+    rig.lift = Number.NaN;
+    rig.animate(Number.NaN);
+    rig.animate(0.2);
+    expect(Number.isFinite(rig.group.rotation.y)).toBe(true);
+    expect(rig.group.rotation.y).toBeCloseTo(yawBefore, 5);
+    expect(rig.group.position.y).toBeCloseTo(yBefore, 5);
+    expect(Number.isFinite(rig.bones.head!.rotation.y)).toBe(true);
+    expect(Number.isFinite(rig.bones.head!.rotation.x)).toBe(true);
+  });
 });

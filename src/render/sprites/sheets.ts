@@ -324,14 +324,17 @@ export class SheetCache {
 
   /** `known`: the key `forNubbin` already built this frame (PERF: built once, not twice). */
   private nubbinSheet(n: Nubbin, known?: string): SpriteSheet {
-    // LOOK-71: a species with a hand-drawn sheet uses it once hatched (sprite-source.ts).
-    if (n.stage !== 'egg' && n.stage !== 'cocoon') {
-      const hand = handSheetFor(n.species);
-      if (hand) return hand;
-    }
     const key = known ?? SheetCache.nubbinKey(n);
+    // v6: keep weathered stone-grey look (Moss) ahead of any colored hand-drawn sheet!
     if (key.endsWith('~weathered')) {
       return this.get(key, () => weatherSheet(this.forNubbin({ ...n, id: `${n.id}~plain` })));
+    }
+    // LOOK-71: a species (or its evolved/radiant art id) with a hand-drawn sheet uses it once hatched.
+    if (n.stage !== 'egg' && n.stage !== 'cocoon') {
+      const artId = n.species === 'chao' ? n.species : nubbinArtId(n);
+      const hand =
+        handSheetFor(artId) ?? (artId !== n.species ? handSheetFor(n.species) : undefined);
+      if (hand) return hand;
     }
     return this.get(key, () => {
       // A jewel Nubbin wears the gem finish, unless a Shadow's grey or a character look covers it.

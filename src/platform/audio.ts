@@ -14,6 +14,7 @@ import { HOLLOW_CUE_NOTES, type HollowNoteCue } from '../config/tuning-r17d1';
 import { AUDIO_MIX, CHIRP_VOICE, MUSIC_DUCK, SONG_TRIM_DB } from '../config/tuning-more/audio-mix';
 import { PLAIN_VOICE, type ChirpVoice } from './chirp-voice';
 import { playSfxVoices } from './audio-sfx';
+import { playLayeredSample } from './audio-samples';
 import { SONGS, type Inst, type Note, type Song, type Track } from './audio-songs';
 export type SoundName =
   | 'tap'
@@ -796,6 +797,7 @@ export function playSound(name: SoundName): void {
   if (MUSIC_DUCK.stingSounds.includes(name)) duckMusic(MUSIC_DUCK.sting, MUSIC_DUCK.stingMs);
   try {
     playSfxVoices(name, tone, burst);
+    playLayeredSample(name, ctx, sfxBus);
   } catch {
     // Audio problems must never break the game.
   }
