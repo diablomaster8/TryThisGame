@@ -444,6 +444,21 @@
       "id": "ridge_ember_vein",
       "file": "ridge_ember_vein.glb",
       "category": "props"
+    },
+    {
+      "id": "grove_fern_cluster",
+      "file": "grove_fern_cluster.glb",
+      "category": "props"
+    },
+    {
+      "id": "spring_stone_shrine",
+      "file": "spring_stone_shrine.glb",
+      "category": "props"
+    },
+    {
+      "id": "hollow_ember_altar",
+      "file": "hollow_ember_altar.glb",
+      "category": "props"
     }
   ]
 }

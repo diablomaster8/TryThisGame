@@ -75,6 +75,47 @@
         "tests/render/grove-glb-props.test.ts",
         "docs/hourly-asset-ledger.json"
       ]
+    },
+    {
+      "batch": 3,
+      "timestamp": "2026-12-26T19:45:00Z",
+      "pipeline": "local Blender 5.3.1 normalize_glb.py -> RenderFarm Hub /api/game-bridge/upload + /api/game-bridge/repair-manifests",
+      "localWorkersAvailable": ["Don-Juan", "Prodigy", "God"],
+      "assets": [
+        {
+          "id": "grove_fern_cluster",
+          "category": "props",
+          "source": "Blender200/Collection/models/terrawing_fern.glb",
+          "targetHeight": 0.95,
+          "dest": "public/models/props/grove_fern_cluster.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        },
+        {
+          "id": "spring_stone_shrine",
+          "category": "props",
+          "source": "Blender200/Collection/models/aquavolt_shrine.glb",
+          "targetHeight": 1.55,
+          "dest": "public/models/props/spring_stone_shrine.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        },
+        {
+          "id": "hollow_ember_altar",
+          "category": "props",
+          "source": "Blender200/Collection/models/pyrobit_altar.glb",
+          "targetHeight": 1.3,
+          "dest": "public/models/props/hollow_ember_altar.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        }
+      ],
+      "filesUpdated": [
+        "public/models/props/grove_fern_cluster.glb",
+        "public/models/props/spring_stone_shrine.glb",
+        "public/models/props/hollow_ember_altar.glb",
+        "public/models/props/manifest.json",
+        "src/render3d/grove-glb-props.ts",
+        "tests/render/grove-glb-props.test.ts",
+        "docs/hourly-asset-ledger.json"
+      ]
     }
   ]
 }

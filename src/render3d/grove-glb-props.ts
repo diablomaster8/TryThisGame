@@ -34,7 +34,7 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
   const { cottage, school, dojo, well, windmill } = GROVE.buildings;
   const pond = GROVE.pond;
   return [
-    // Pond & Shore (7)
+    // Pond & Shore (8)
     {
       id: 'pond_lilypad_bloom',
       x: pond.x - 1.9,
@@ -87,8 +87,16 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       scale: 1.05,
       nightGlow: true,
     },
+    {
+      id: 'spring_stone_shrine',
+      x: pond.x + 5.6,
+      z: pond.z - 2.6,
+      yaw: -1.1,
+      scale: 1.05,
+      nightGlow: true,
+    },
 
-    // Cottage Cozy Lawn (6)
+    // Cottage Cozy Lawn (7)
     { id: 'mailbox_birdhouse', x: cottage.x + 3.1, z: cottage.z + 2.6, yaw: 0.2, scale: 1.1 },
     { id: 'tea_table_set', x: cottage.x - 3.6, z: cottage.z + 3.2, yaw: 0.5, scale: 1.15 },
     { id: 'garden_bench', x: cottage.x + 2.8, z: cottage.z + 3.8, yaw: -0.35, scale: 1.15 },
@@ -109,6 +117,14 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       yaw: 0.8,
       scale: 0.42,
     },
+    {
+      id: 'grove_fern_cluster',
+      x: cottage.x + 3.6,
+      z: cottage.z - 2.4,
+      yaw: -0.3,
+      scale: 1.05,
+      nightGlow: true,
+    },
 
     // School & Knowledge Nook (5)
     { id: 'star_telescope', x: school.x + 3.1, z: school.z + 2.2, yaw: -0.6, scale: 1.15 },
@@ -124,7 +140,7 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       nightGlow: true,
     },
 
-    // Dojo & Arena Front (4)
+    // Dojo & Arena Front (5)
     {
       id: 'arena_banner_sun',
       x: dojo.x - 3.8,
@@ -147,6 +163,14 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       x: dojo.x - 1.2,
       z: dojo.z + 4.1,
       yaw: 0.0,
+      scale: 1.1,
+      nightGlow: true,
+    },
+    {
+      id: 'hollow_ember_altar',
+      x: dojo.x + 4.6,
+      z: dojo.z + 1.6,
+      yaw: -0.45,
       scale: 1.1,
       nightGlow: true,
     },
