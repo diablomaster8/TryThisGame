@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /* global console, process */
 /**
- * Validates all 592+ v3 media assets in TryThisGame (100% of all 251 species!):
+ * Validates all 616+ v4 media assets in TryThisGame (100% of all 251 species!):
  *  - 251 rigged/animated 3D creature GLBs (public/models/<id>.glb)
  *  - 251 multi-angle 2D sprite sheets + JSON descriptors (public/sprites/<id>.{png,json})
- *  - 60 3D world & Grove props (public/models/props/<id>.glb)
+ *  - 84 3D world & Grove props (public/models/props/<id>.glb)
  *  - 30 synthesized SFX clips (public/audio/digi-sfx/<id>.wav)
  */
 import fs from 'node:fs';
@@ -119,7 +119,7 @@ for (const id of spriteIds) {
 }
 totalBytes += spriteBytes;
 
-// 3. Props GLBs (60)
+// 3. Props GLBs (84)
 const propManifest = JSON.parse(
   fs.readFileSync(path.join(root, 'public/models/props/manifest.json'), 'utf8'),
 );
@@ -218,7 +218,7 @@ if (
   glbFiles.length !== creatureIds.length ||
   pngFiles.length !== spriteIds.length ||
   propGlbFiles.length !== propItems.length ||
-  totalMediaAssets < 592
+  totalMediaAssets < 616
 ) {
   process.exit(1);
 }

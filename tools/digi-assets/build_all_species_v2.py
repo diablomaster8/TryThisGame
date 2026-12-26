@@ -629,15 +629,15 @@ def build_creature(sp):
             elif ak == 'plume':
                 add_part('cone', f'plume{suffix}', mc, (0, 0.04, hs[2] * 0.62), (0.18, 0.26, 0.34), (0.35, 0, 0), parent=parent_node)
 
-        # Eyes + v2 specular catchlights + cute blush!
-        ey = -hs[1] * 0.46 if plan != 'round' else -0.34
+        # Eyes + v4 flush recess + specular catchlights + cute blush!
+        ey = -hs[1] * 0.40 if plan != 'round' else -0.245
         ez = hs[2] * 0.10
         if 'shades' in extras:
-            add_part('cube', f'shades{suffix}', m_ink, (0, ey - 0.05, ez), (hs[0] * 0.88, 0.10, 0.16), parent=parent_node)
+            add_part('cube', f'shades{suffix}', m_ink, (0, ey - 0.035, ez), (hs[0] * 0.88, 0.08, 0.16), parent=parent_node)
         elif 'monoEye' in extras or 'cyclops' in gen1b:
-            add_part('sphere', f'mono_w{suffix}', m_white, (0, ey, ez), (0.20, 0.12, 0.20), parent=parent_node)
-            add_part('sphere', f'mono_p{suffix}', m_eye, (0, ey - 0.05, ez), (0.10, 0.08, 0.10), parent=parent_node)
-            add_part('sphere', f'mono_gl{suffix}', m_glint, (0.03, ey - 0.08, ez + 0.03), (0.04, 0.03, 0.04), parent=parent_node)
+            add_part('sphere', f'mono_w{suffix}', m_white, (0, ey, ez), (0.20, 0.09, 0.20), parent=parent_node)
+            add_part('sphere', f'mono_p{suffix}', m_eye, (0, ey - 0.03, ez), (0.10, 0.06, 0.10), parent=parent_node)
+            add_part('sphere', f'mono_gl{suffix}', m_glint, (0.03, ey - 0.05, ez + 0.03), (0.04, 0.025, 0.04), parent=parent_node)
         elif eyes == 'stalk':
             for sx in (-1, 1):
                 add_part('cyl', f'stalk_{sx}{suffix}', m_body, (sx * 0.16, ey * 0.5, hs[2] * 0.58), (0.07, 0.07, 0.34), (0.2, sx * -0.2, 0), parent=parent_node)
@@ -647,14 +647,14 @@ def build_creature(sp):
             e_sz = 0.18 if eyes in ('big', 'cute') else (0.14 if eyes == 'angry' else 0.11)
             for sx in (-1, 1):
                 ex_x = sx * hs[0] * 0.28
-                add_part('sphere', f'eye_w_{sx}{suffix}', m_white, (ex_x, ey, ez), (e_sz, e_sz * 0.65, e_sz * 1.08), parent=parent_node)
-                add_part('sphere', f'eye_p_{sx}{suffix}', m_iris if sp.get('irisColor') else m_eye, (ex_x, ey - e_sz * 0.32, ez), (e_sz * 0.58, e_sz * 0.46, e_sz * 0.64), parent=parent_node)
-                # v2 crisp specular catchlight!
-                add_part('sphere', f'eye_gl_{sx}{suffix}', m_glint, (ex_x + sx * 0.02, ey - e_sz * 0.48, ez + e_sz * 0.18), (e_sz * 0.24, e_sz * 0.16, e_sz * 0.24), parent=parent_node)
+                add_part('sphere', f'eye_w_{sx}{suffix}', m_white, (ex_x, ey, ez), (e_sz, e_sz * 0.42, e_sz * 1.04), parent=parent_node)
+                add_part('sphere', f'eye_p_{sx}{suffix}', m_iris if sp.get('irisColor') else m_eye, (ex_x, ey - e_sz * 0.16, ez), (e_sz * 0.56, e_sz * 0.34, e_sz * 0.62), parent=parent_node)
+                # v4 flush crisp specular catchlight!
+                add_part('sphere', f'eye_gl_{sx}{suffix}', m_glint, (ex_x + sx * 0.018, ey - e_sz * 0.24, ez + e_sz * 0.16), (e_sz * 0.22, e_sz * 0.14, e_sz * 0.22), parent=parent_node)
                 if eyes == 'angry':
-                    add_part('cube', f'brow_{sx}{suffix}', m_shade, (ex_x, ey - 0.04, ez + e_sz * 0.52), (e_sz * 1.12, 0.06, 0.045), (0, sx * 0.30, 0), parent=parent_node)
+                    add_part('cube', f'brow_{sx}{suffix}', m_shade, (ex_x, ey - 0.02, ez + e_sz * 0.50), (e_sz * 1.10, 0.055, 0.045), (0, sx * 0.30, 0), parent=parent_node)
                 if 'cheeks' in marks or eyes == 'cute':
-                    add_part('sphere', f'cheek_{sx}{suffix}', m_blush, (sx * hs[0] * 0.40, ey - 0.01, ez - e_sz * 0.52), (0.09, 0.05, 0.06), parent=parent_node)
+                    add_part('sphere', f'cheek_{sx}{suffix}', m_blush, (sx * hs[0] * 0.38, ey - 0.005, ez - e_sz * 0.50), (0.085, 0.04, 0.055), parent=parent_node)
 
         # Ears & Crests
         if ears in ('tallPointed', 'catTips', 'horns', 'prongs'):
@@ -757,9 +757,10 @@ def build_creature(sp):
     return root, {'body': body, 'head': head, 'armL': armL, 'armR': armR, 'legL': legL, 'legR': legR}
 
 
-def add_animations(nodes):
+def add_animations(nodes, plan='biped'):
     """Creates 6 embedded glTF animation clips: idle, walk, happy, sleep, attack, swim."""
     rest = {k: (n.location.copy(), n.rotation_euler.copy()) for k, n in nodes.items()}
+    is_quad = (plan == 'quad')
     clips = [
         ('idle', 24, lambda f: {
             'body': ((0, 0, 0.032 * math.sin(2 * math.pi * f / 24)), (0.02 * math.sin(2 * math.pi * f / 24), 0, 0)),
@@ -776,10 +777,10 @@ def add_animations(nodes):
             'legR': ((0, 0, 0), (0.58 * math.sin(2 * math.pi * f / 24), 0, 0)),
         }),
         ('happy', 16, lambda f: {
-            'body': ((0, 0, max(0.0, 0.22 * math.sin(math.pi * f / 8))), (-0.05 * math.sin(math.pi * f / 8), 0, 0)),
+            'body': ((0, 0, max(0.0, 0.22 * math.sin(math.pi * f / 8))), (-0.08 * math.sin(math.pi * f / 8) if is_quad else -0.05 * math.sin(math.pi * f / 8), 0, 0)),
             'head': ((0, 0, max(0.0, 0.24 * math.sin(math.pi * f / 8))), (-0.14, 0, 0.18 * math.sin(2 * math.pi * f / 16))),
-            'armL': ((0, 0, 0), (0, -0.78 - 0.18 * math.sin(math.pi * f / 8), 0)),
-            'armR': ((0, 0, 0), (0, 0.78 + 0.18 * math.sin(math.pi * f / 8), 0)),
+            'armL': ((0, 0, 0), (-0.36 - 0.14 * math.sin(math.pi * f / 8), 0, 0) if is_quad else (0, -0.78 - 0.18 * math.sin(math.pi * f / 8), 0)),
+            'armR': ((0, 0, 0), (-0.36 - 0.14 * math.sin(math.pi * f / 8), 0, 0) if is_quad else (0, 0.78 + 0.18 * math.sin(math.pi * f / 8), 0)),
         }),
         ('sleep', 24, lambda f: {
             'body': ((0, 0, -0.08 + 0.028 * math.sin(2 * math.pi * f / 24)), (0.30, 0, 0)),
@@ -864,7 +865,11 @@ def render_spritesheet(sp, root, nodes, rest, out_png, out_json):
         ('idle', 0, {}),
         ('idle', 1, {'body': ((0, 0, 0.04), (0, 0, 0)), 'head': ((0, 0, 0.04), (0.08, 0, 0)), 'armL': ((0, 0, 0), (0, -0.12, 0)), 'armR': ((0, 0, 0), (0, 0.12, 0))}),
         ('walk', 0, {'body': ((0, 0, 0.05), (0.10, 0, 0.08)), 'armL': ((0, 0, 0), (0.55, 0, 0)), 'armR': ((0, 0, 0), (-0.55, 0, 0)), 'legL': ((0, 0, 0), (-0.55, 0, 0)), 'legR': ((0, 0, 0), (0.55, 0, 0))}),
-        ('happy', 0, {'body': ((0, 0, 0.14), (-0.06, 0, 0)), 'head': ((0, 0, 0.16), (-0.14, 0, 0.10)), 'armL': ((0, 0, 0), (0, -0.95, 0)), 'armR': ((0, 0, 0), (0, 0.95, 0))}),
+        ('happy', 0, (
+            {'body': ((0, 0, 0.14), (-0.10, 0, 0)), 'head': ((0, 0, 0.16), (-0.14, 0, 0.08)), 'armL': ((0, 0, 0), (-0.36, 0, 0)), 'armR': ((0, 0, 0), (-0.36, 0, 0))}
+            if sp.get('plan') == 'quad'
+            else {'body': ((0, 0, 0.14), (-0.06, 0, 0)), 'head': ((0, 0, 0.16), (-0.14, 0, 0.10)), 'armL': ((0, 0, 0), (0, -0.95, 0)), 'armR': ((0, 0, 0), (0, 0.95, 0))}
+        )),
         ('sleep', 0, {'body': ((0, 0, -0.08), (0.34, 0, 0)), 'head': ((0, -0.06, -0.12), (0.45, 0, 0.12))}),
     ]
 
@@ -957,7 +962,7 @@ def main():
     for idx, sp in enumerate(specs, 1):
         reset_scene()
         root, nodes = build_creature(sp)
-        rest = add_animations(nodes)
+        rest = add_animations(nodes, sp.get('plan', 'biped'))
 
         glb_path = os.path.join(MODELS_DIR, f"{sp['id']}.glb")
         bpy.ops.export_scene.gltf(

@@ -129,7 +129,10 @@ const FALL_FRAG = /* glsl */ `
     // A white lip at the top and churned white at the foot.
     float lip = smoothstep( 0.9, 1.0, vUv.y );
     float foot = 1.0 - smoothstep( 0.0, 0.16, vUv.y );
-    col = mix( col, uFoam, max( lip, foot ) * 0.9 );
+    // Subtle sunlit mist glow at the lip and pulsing splash shimmer at the foot.
+    float mist = foot * ( 0.85 + 0.15 * sin( uTime * 3.8 + vUv.x * 14.0 ) );
+    col = mix( col, uFoam, max( lip, mist ) * 0.9 );
+    col += uSunColor * ( lip * 0.10 + mist * 0.08 );
     // Thinner and clearer at the sides.
     float side = smoothstep( 0.0, 0.12, vUv.x ) * smoothstep( 1.0, 0.88, vUv.x );
     gl_FragColor = vec4( col * uLight, ( 0.8 + streak * 0.2 ) * side );

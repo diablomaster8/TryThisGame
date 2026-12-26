@@ -299,6 +299,126 @@
       "id": "friendship_fountain",
       "category": "landmark",
       "file": "friendship_fountain.glb"
+    },
+    {
+      "id": "snowman_plush",
+      "category": "seasonal",
+      "file": "snowman_plush.glb"
+    },
+    {
+      "id": "autumn_maple_tree",
+      "category": "seasonal",
+      "file": "autumn_maple_tree.glb"
+    },
+    {
+      "id": "spring_flower_arch",
+      "category": "seasonal",
+      "file": "spring_flower_arch.glb"
+    },
+    {
+      "id": "summer_beach_umbrella",
+      "category": "seasonal",
+      "file": "summer_beach_umbrella.glb"
+    },
+    {
+      "id": "rain_puddle_stepping_stones",
+      "category": "seasonal",
+      "file": "rain_puddle_stepping_stones.glb"
+    },
+    {
+      "id": "frost_pine_tree",
+      "category": "seasonal",
+      "file": "frost_pine_tree.glb"
+    },
+    {
+      "id": "arena_banner_sun",
+      "category": "arena",
+      "file": "arena_banner_sun.glb"
+    },
+    {
+      "id": "arena_banner_moon",
+      "category": "arena",
+      "file": "arena_banner_moon.glb"
+    },
+    {
+      "id": "sparring_dummy",
+      "category": "arena",
+      "file": "sparring_dummy.glb"
+    },
+    {
+      "id": "speed_hurdle",
+      "category": "arena",
+      "file": "speed_hurdle.glb"
+    },
+    {
+      "id": "stamina_treadmill",
+      "category": "arena",
+      "file": "stamina_treadmill.glb"
+    },
+    {
+      "id": "champion_pedestal",
+      "category": "arena",
+      "file": "champion_pedestal.glb"
+    },
+    {
+      "id": "hollow_rune_gate",
+      "category": "hollow",
+      "file": "hollow_rune_gate.glb"
+    },
+    {
+      "id": "mine_cart_crystal",
+      "category": "hollow",
+      "file": "mine_cart_crystal.glb"
+    },
+    {
+      "id": "ancient_brazier",
+      "category": "hollow",
+      "file": "ancient_brazier.glb"
+    },
+    {
+      "id": "stalagmite_spire",
+      "category": "hollow",
+      "file": "stalagmite_spire.glb"
+    },
+    {
+      "id": "treasure_chest_gold",
+      "category": "hollow",
+      "file": "treasure_chest_gold.glb"
+    },
+    {
+      "id": "portal_compass_stone",
+      "category": "hollow",
+      "file": "portal_compass_stone.glb"
+    },
+    {
+      "id": "market_stall_canopy",
+      "category": "village",
+      "file": "market_stall_canopy.glb"
+    },
+    {
+      "id": "tea_table_set",
+      "category": "village",
+      "file": "tea_table_set.glb"
+    },
+    {
+      "id": "garden_bench",
+      "category": "village",
+      "file": "garden_bench.glb"
+    },
+    {
+      "id": "mailbox_birdhouse",
+      "category": "village",
+      "file": "mailbox_birdhouse.glb"
+    },
+    {
+      "id": "windmill_mini",
+      "category": "village",
+      "file": "windmill_mini.glb"
+    },
+    {
+      "id": "campfire_stew_pot",
+      "category": "village",
+      "file": "campfire_stew_pot.glb"
     }
   ]
 }
