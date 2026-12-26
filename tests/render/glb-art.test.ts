@@ -208,4 +208,62 @@ describe('glb art (R0439)', () => {
     expect(Number.isFinite(rig.bones.head!.rotation.y)).toBe(true);
     expect(Number.isFinite(rig.bones.head!.rotation.x)).toBe(true);
   });
+
+  it('tints Shadow GLB rigs ash-grey with ember emissive without mutating the source scene', () => {
+    const scene = new Group();
+    const mat = new MeshStandardMaterial({
+      color: new Color('#33cc66'),
+      emissive: new Color('#00aaff'),
+      emissiveIntensity: 0.9,
+    });
+    scene.add(new Mesh(new BoxGeometry(0.2, 0.2, 0.2), mat));
+
+    const normalRig = glb.glbRig({ scene, clips: [] }, 'art:agumon');
+    const shadowRig = glb.glbRig({ scene, clips: [] }, 'art:agumon~shadow');
+
+    let normalMat: MeshPhysicalMaterial | null = null;
+    let shadowMat: MeshPhysicalMaterial | null = null;
+    normalRig.group.traverse((o) => {
+      if ((o as Mesh).isMesh) normalMat = (o as Mesh).material as MeshPhysicalMaterial;
+    });
+    shadowRig.group.traverse((o) => {
+      if ((o as Mesh).isMesh) shadowMat = (o as Mesh).material as MeshPhysicalMaterial;
+    });
+
+    expect(normalMat!.color.getHexString()).toBe('33cc66');
+    expect(normalMat!.emissive.getHexString()).toBe('00aaff');
+    expect(shadowMat!.color.getHexString()).not.toBe('33cc66');
+    // Cool ash-grey: blue channel stays slightly above red/green, saturation sharply reduced.
+    expect(shadowMat!.color.b).toBeGreaterThan(shadowMat!.color.g);
+    expect(shadowMat!.emissive.getHexString()).toBe('e04a2b');
+    expect(shadowMat!.emissiveIntensity).toBeCloseTo(0.9, 3);
+    // Source scene material must remain untouched.
+    expect(mat.color.getHexString()).toBe('33cc66');
+    expect(mat.emissive.getHexString()).toBe('00aaff');
+  });
+
+  it('skips metaball marching in warm() for listed GLB species', () => {
+    let surfaceCountCalls = 0;
+    let surfacesCalls = 0;
+    glb.setGlbManifest(['zapling']);
+    glb.setGlbArt('zapling', { scene: new Group(), clips: [] });
+    const p = new CreaturePool();
+    (p as unknown as { farm: unknown }).farm = {
+      surfaces: () => {
+        surfacesCalls++;
+        return Promise.resolve([new BufferGeometry()]);
+      },
+      surfaceCount: () => {
+        surfaceCountCalls++;
+        return 1;
+      },
+      forget: () => {},
+      dispose: () => {},
+      holdWrites: false,
+      saveSoon: () => {},
+    };
+    p.warm([{ key: 'art:zapling', height: 1 }]);
+    expect(surfaceCountCalls).toBe(0);
+    expect(surfacesCalls).toBe(0);
+  });
 });

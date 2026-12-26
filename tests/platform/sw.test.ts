@@ -213,4 +213,32 @@ describe('service worker (TECH-43)', () => {
     expect(now.store.has(font)).toBe(true);
     expect([...sw.caches.keys()]).toEqual(['grove-new']);
   });
+
+  it('caches digi-sfx clips and asset manifests via cache-urls while rejecting unallowed paths', async () => {
+    const sw = boot();
+    await sw.fire('install');
+    const port = { postMessage: vi.fn() };
+    await sw.fire('message', {
+      data: {
+        type: 'cache-urls',
+        urls: [
+          `${ORIGIN}/audio/digi-sfx/click.wav`,
+          `${ORIGIN}/models/manifest.json`,
+          `${ORIGIN}/models/props/manifest.json`,
+          `${ORIGIN}/audio/digi-sfx/manifest.json`,
+          `${ORIGIN}/secret/config.json`,
+          'https://elsewhere.test/audio/digi-sfx/click.wav',
+        ],
+      },
+      ports: [port],
+    });
+    const store = sw.caches.get('grove-new')!.store;
+    expect(store.has(`${ORIGIN}/audio/digi-sfx/click.wav`)).toBe(true);
+    expect(store.has(`${ORIGIN}/models/manifest.json`)).toBe(true);
+    expect(store.has(`${ORIGIN}/models/props/manifest.json`)).toBe(true);
+    expect(store.has(`${ORIGIN}/audio/digi-sfx/manifest.json`)).toBe(true);
+    expect(store.has(`${ORIGIN}/secret/config.json`)).toBe(false);
+    expect(store.has('https://elsewhere.test/audio/digi-sfx/click.wav')).toBe(false);
+    expect(port.postMessage).toHaveBeenCalledWith({ type: 'cached', held: 4, of: 6 });
+  });
 });

@@ -92,10 +92,10 @@ async function hasUrls(urls) {
   });
 }
 
-/** The language clips are plain public files, kept whole so a Range can be cut from them. */
-const CLIP = /\/audio\/lang\/[^/]+\.(mp3|wav|ogg|m4a)$/;
+/** The language and Digi SFX clips are plain public files, kept whole so a Range can be cut from them. */
+const CLIP = /\/audio\/(lang|digi-sfx)\/[^/]+\.(mp3|wav|ogg|m4a)$/;
 /** The few plain files the offline packs list besides hashed chunks and clips. */
-const PLAIN = /\/(sprites\/manifest|offline-manifest)\.json$/;
+const PLAIN = /\/((sprites|models|models\/props|audio\/digi-sfx)\/manifest|offline-manifest)\.json$/;
 const KEEPABLE = (u) =>
   u.origin === self.location.origin &&
   (HASHED.test(u.pathname) || CLIP.test(u.pathname) || PLAIN.test(u.pathname));

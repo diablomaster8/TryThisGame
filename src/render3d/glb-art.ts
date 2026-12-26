@@ -145,8 +145,10 @@ export function resolveGlbClip(
   return { clip: idle ?? null, speed: 1.0 };
 }
 
-/** A copy of the model with its own geometry, emissive accents, and the toon material. */
-function copyModel(src: THREE.Object3D): THREE.Object3D {
+const SHADOW_EMBER = new THREE.Color('#e04a2b');
+
+/** A copy of the model with its own geometry, emissive accents, Shadow tinting, and the toon material. */
+function copyModel(src: THREE.Object3D, shadow: boolean): THREE.Object3D {
   const copy = src.clone(true);
   copy.traverse((o) => {
     const m = o as THREE.Mesh;
@@ -155,10 +157,17 @@ function copyModel(src: THREE.Object3D): THREE.Object3D {
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const next = mats.map((x) => {
       const s = x as THREE.MeshStandardMaterial;
+      const color = s.color?.clone() ?? new THREE.Color('#ffffff');
+      const emissive = s.emissive?.clone() ?? new THREE.Color(0x000000);
+      if (shadow) {
+        const l = color.r * 0.3 + color.g * 0.59 + color.b * 0.11;
+        color.setRGB(l * 0.58 + 0.08, l * 0.56 + 0.07, l * 0.64 + 0.1);
+        if (emissive.r + emissive.g + emissive.b > 0.01) emissive.copy(SHADOW_EMBER);
+      }
       const p = new THREE.MeshPhysicalMaterial({
-        color: s.color?.clone() ?? new THREE.Color('#ffffff'),
+        color,
         map: s.map ?? null,
-        emissive: s.emissive?.clone() ?? new THREE.Color(0x000000),
+        emissive,
         emissiveIntensity: s.emissiveIntensity ?? 1,
         emissiveMap: s.emissiveMap ?? null,
         vertexColors: !!s.vertexColors,
@@ -184,7 +193,7 @@ export function glbRig(art: GlbArt, name: string): Rigged {
   root.name = name;
   const pivot = new THREE.Group();
   root.add(pivot);
-  const model = copyModel(art.scene);
+  const model = copyModel(art.scene, name.includes('~shadow'));
   pivot.add(model);
   const bones: Record<string, THREE.Group> = {};
   model.traverse((o) => {
