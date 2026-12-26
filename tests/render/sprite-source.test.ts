@@ -66,4 +66,30 @@ describe('sprite-source lazy on-demand loader (v5)', () => {
     registerHandSheet('blazepup', null);
     expect(spriteSourceOf('blazepup')).toBe('generated');
   });
+
+  it('preserves weathered grey-ramp sheets even when a hand sheet is registered', async () => {
+    const { WEATHERED } = await import('../../src/config/npc-looks');
+    const { SheetCache } = await import('../../src/render/sprites/sheets');
+    const { createEgg } = await import('../../src/sim/nubbin');
+    const { Rng } = await import('../../src/sim/rng');
+    const n = createEgg('w', { x: 0, z: 0 }, Rng.fromSeed(9));
+    n.stage = 'child';
+    const fake = {
+      cellW: 64,
+      cellH: 64,
+      frames: new Map(),
+      texture: { image: null },
+      dispose: () => {},
+    } as unknown as SpriteSheet;
+    registerHandSheet(n.species, fake);
+    const weatheredIds = WEATHERED.ids as Set<string>;
+    weatheredIds.add(n.id);
+    try {
+      expect(SheetCache.nubbinKey(n).endsWith('~weathered')).toBe(true);
+      expect(spriteSourceOf(n.species)).toBe('sheet');
+    } finally {
+      weatheredIds.delete(n.id);
+      registerHandSheet(n.species, null);
+    }
+  });
 });

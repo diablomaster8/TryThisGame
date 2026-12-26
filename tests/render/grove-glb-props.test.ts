@@ -83,4 +83,25 @@ describe('GroveGlbProps live showcase props (v5)', () => {
     expect(mgr.group.visible).toBe(false);
     mgr.dispose();
   });
+
+  it('elevates tabletop props with yOffset and keeps ground-level props collision-free', () => {
+    const list = groveGlbPlacements();
+    const groundOnly = list.filter((p) => !p.yOffset);
+    for (let i = 0; i < groundOnly.length; i++) {
+      for (let j = i + 1; j < groundOnly.length; j++) {
+        const a = groundOnly[i]!;
+        const b = groundOnly[j]!;
+        expect(Math.hypot(a.x - b.x, a.z - b.z), `${a.id} vs ${b.id}`).toBeGreaterThanOrEqual(0.5);
+      }
+    }
+    setPropManifest([{ id: 'honey_jar', category: 'berry', file: 'honey_jar.glb' }]);
+    setPropArt('honey_jar', { scene: makePropScene() });
+    const root = new Group();
+    const mgr = new GroveGlbProps(root, () => 1.0, [
+      { id: 'honey_jar', x: 0, z: 0, yOffset: 0.54, yaw: 0, scale: 0.42 },
+    ]);
+    mgr.update(0, 0, true, false);
+    expect(mgr.group.children[0]!.position.y).toBeCloseTo(1.54, 4);
+    mgr.dispose();
+  });
 });

@@ -229,6 +229,7 @@ export function glbRig(art: GlbArt, name: string): Rigged {
       play(p);
     },
     face: (yaw) => {
+      if (!Number.isFinite(yaw)) return;
       if (turnAt < 0) {
         root.rotation.y = yawFrom = yawTo = yaw;
         turnAt = now;
@@ -240,6 +241,7 @@ export function glbRig(art: GlbArt, name: string): Rigged {
       turnAt = now;
     },
     animate: (t) => {
+      if (!Number.isFinite(t)) return;
       const dt = last < 0 ? 0 : Math.max(0, Math.min(0.1, t - last));
       last = t;
       now = t;
@@ -264,7 +266,12 @@ export function glbRig(art: GlbArt, name: string): Rigged {
       if (head) {
         let targetYaw = 0;
         let targetPitch = 0;
-        if (rig.lookAt) {
+        if (
+          rig.lookAt &&
+          Number.isFinite(rig.lookAt.x) &&
+          Number.isFinite(rig.lookAt.y) &&
+          Number.isFinite(rig.lookAt.z)
+        ) {
           const dx = rig.lookAt.x - root.position.x;
           const dy = rig.lookAt.y - (root.position.y + 0.6);
           const dz = rig.lookAt.z - root.position.z;
@@ -284,7 +291,7 @@ export function glbRig(art: GlbArt, name: string): Rigged {
         head.rotation.y += gazeYaw;
         head.rotation.x += gazePitch;
       }
-      root.position.y += rig.lift ?? 0;
+      if (Number.isFinite(rig.lift)) root.position.y += rig.lift!;
     },
   };
   return rig;
