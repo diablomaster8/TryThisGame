@@ -76,6 +76,7 @@ import { Garden, useBuildingKit } from './garden';
 import { Halo } from './halo';
 import { Hollow } from './hollow';
 import { buildGroveProps, buildGroveTrees, type GroveProps } from './props';
+import { GroveGlbProps } from './grove-glb-props';
 import { FarTrees } from './far-trees';
 import { GroveTextures } from './grove-textures';
 import { GroveSky } from './sky';
@@ -409,6 +410,8 @@ export class Grove3dScene {
   private readonly prelinked = new WeakSet<THREE.Material>();
   private readonly world3d = new THREE.Group();
   private readonly props: GroveProps;
+  /** v5: 24 curated Blender-crafted showcase GLB props streamed 1 per frame. */
+  private readonly glbProps: GroveGlbProps;
   /** The square's stalls and the path's fence posts. */
   private readonly village: Village;
   /** R0095: the village square at the lane's end. */
@@ -680,6 +683,7 @@ export class Grove3dScene {
     });
     this.pickables.push(this.terrain.mesh);
     this.props = buildGroveProps(this.world3d, this.tex, this.time);
+    this.glbProps = new GroveGlbProps(this.world3d, groveHeight);
     this.pickables.push(...this.props.pickables);
     this.lamps = new LampPool(this.world3d, GROVE3D.nightLamps);
     this.village = new Village(this.world3d, this.tex, groveHeight);
@@ -694,7 +698,7 @@ export class Grove3dScene {
     this.freezer = freezeWanted()
       ? new StaticFreezer(
           this.scene,
-          (o) => o === this.actors.group,
+          (o) => o === this.actors.group || o === this.glbProps.group,
           2000,
           new URLSearchParams(location.search).has('debug'),
         )
@@ -1956,6 +1960,7 @@ export class Grove3dScene {
     if (home) this.puffFlightZones(world);
     this.villageSquare.update(world, home);
     this.garden.update(world, standHeight, nowMs, home);
+    this.glbProps.update(this.time.value, this.drawnDay.darkness, home, this.reduceMotion);
     const run = this.location === 'dungeon' ? world.dungeon : null;
     // Last frame's camera is close enough to judge which walls stand in the way.
     const party = run
@@ -2655,6 +2660,7 @@ export class Grove3dScene {
     document.removeEventListener('visibilitychange', this.onHidden);
     this.creatureLod.impostors?.dispose();
     this.actors.dispose();
+    this.glbProps.dispose();
     this.bursts.dispose();
     this.gearPop.dispose();
     this.r9a.dispose();
