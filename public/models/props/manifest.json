@@ -429,6 +429,21 @@
       "id": "ridge_signal_beacon",
       "file": "ridge_signal_beacon.glb",
       "category": "props"
+    },
+    {
+      "id": "meadow_sun_dial",
+      "file": "meadow_sun_dial.glb",
+      "category": "props"
+    },
+    {
+      "id": "marsh_glow_reeds",
+      "file": "marsh_glow_reeds.glb",
+      "category": "props"
+    },
+    {
+      "id": "ridge_ember_vein",
+      "file": "ridge_ember_vein.glb",
+      "category": "props"
     }
   ]
 }

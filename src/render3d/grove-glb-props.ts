@@ -34,7 +34,7 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
   const { cottage, school, dojo, well, windmill } = GROVE.buildings;
   const pond = GROVE.pond;
   return [
-    // Pond & Shore (6)
+    // Pond & Shore (7)
     {
       id: 'pond_lilypad_bloom',
       x: pond.x - 1.9,
@@ -79,6 +79,14 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       scale: 1.0,
       nightGlow: true,
     },
+    {
+      id: 'marsh_glow_reeds',
+      x: pond.x + 4.4,
+      z: pond.z + 3.2,
+      yaw: -0.7,
+      scale: 1.05,
+      nightGlow: true,
+    },
 
     // Cottage Cozy Lawn (6)
     { id: 'mailbox_birdhouse', x: cottage.x + 3.1, z: cottage.z + 2.6, yaw: 0.2, scale: 1.1 },
@@ -102,11 +110,19 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       scale: 0.42,
     },
 
-    // School & Knowledge Nook (4)
+    // School & Knowledge Nook (5)
     { id: 'star_telescope', x: school.x + 3.1, z: school.z + 2.2, yaw: -0.6, scale: 1.15 },
     { id: 'ancient_bookshelf', x: school.x - 2.9, z: school.z + 2.3, yaw: 0.35, scale: 1.0 },
     { id: 'keeper_bell', x: school.x + 3.0, z: school.z - 0.6, yaw: 0.1, scale: 1.05 },
     { id: 'wooden_signpost', x: school.x + 0.2, z: school.z + 3.6, yaw: -0.25, scale: 1.1 },
+    {
+      id: 'meadow_sun_dial',
+      x: school.x - 3.3,
+      z: school.z - 0.8,
+      yaw: 0.45,
+      scale: 1.05,
+      nightGlow: true,
+    },
 
     // Dojo & Arena Front (4)
     {
@@ -135,7 +151,7 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       nightGlow: true,
     },
 
-    // Cave Mouth, Windmill & Hills (6)
+    // Cave Mouth, Windmill & Hills (7)
     {
       id: 'hollow_rune_gate',
       x: CAVE_MOUTH.x + 2.2,
@@ -182,6 +198,14 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       z: GROVE.hills[1].z + 3.2,
       yaw: -0.5,
       scale: 1.25,
+      nightGlow: true,
+    },
+    {
+      id: 'ridge_ember_vein',
+      x: GROVE.hills[3].x - 3.6,
+      z: GROVE.hills[3].z + 3.2,
+      yaw: -0.55,
+      scale: 1.15,
       nightGlow: true,
     },
   ];

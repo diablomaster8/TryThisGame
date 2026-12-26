@@ -34,6 +34,47 @@
         "tests/render/grove-glb-props.test.ts",
         "docs/hourly-asset-ledger.json"
       ]
+    },
+    {
+      "batch": 2,
+      "timestamp": "2026-12-26T19:22:27Z",
+      "pipeline": "local Blender 5.3.1 normalize_glb.py -> RenderFarm Hub /api/game-bridge/upload + /api/game-bridge/repair-manifests",
+      "localWorkersAvailable": ["Don-Juan", "Prodigy", "God"],
+      "assets": [
+        {
+          "id": "meadow_sun_dial",
+          "category": "props",
+          "source": "Blender200/Collection/models/terrawing_sun-dial.glb",
+          "targetHeight": 1.25,
+          "dest": "public/models/props/meadow_sun_dial.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        },
+        {
+          "id": "marsh_glow_reeds",
+          "category": "props",
+          "source": "Blender200/Collection/models/terrawing_reeds.glb",
+          "targetHeight": 1.15,
+          "dest": "public/models/props/marsh_glow_reeds.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        },
+        {
+          "id": "ridge_ember_vein",
+          "category": "props",
+          "source": "Blender200/Collection/models/pyrobit_crystal-vein.glb",
+          "targetHeight": 1.35,
+          "dest": "public/models/props/ridge_ember_vein.glb",
+          "wiredIn": ["src/render3d/grove-glb-props.ts"]
+        }
+      ],
+      "filesUpdated": [
+        "public/models/props/meadow_sun_dial.glb",
+        "public/models/props/marsh_glow_reeds.glb",
+        "public/models/props/ridge_ember_vein.glb",
+        "public/models/props/manifest.json",
+        "src/render3d/grove-glb-props.ts",
+        "tests/render/grove-glb-props.test.ts",
+        "docs/hourly-asset-ledger.json"
+      ]
     }
   ]
 }

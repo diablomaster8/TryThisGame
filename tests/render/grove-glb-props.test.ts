@@ -21,6 +21,9 @@ describe('GroveGlbProps live showcase props (v5)', () => {
     const ids = new Set(list.map((p) => p.id));
     expect(ids.has('pond_crystal_bloom')).toBe(true);
     expect(ids.has('ridge_signal_beacon')).toBe(true);
+    expect(ids.has('meadow_sun_dial')).toBe(true);
+    expect(ids.has('marsh_glow_reeds')).toBe(true);
+    expect(ids.has('ridge_ember_vein')).toBe(true);
     for (const p of list) {
       expect(p.id.length).toBeGreaterThan(0);
       expect(Number.isFinite(p.x)).toBe(true);
