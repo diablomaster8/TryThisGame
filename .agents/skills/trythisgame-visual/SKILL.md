@@ -36,10 +36,19 @@ If you need a hook in a frozen file (`src/game.ts`, `src/main.ts`, `src/sim/type
    - Keep lazy on-demand sheet streaming intact (fetch only `sprites/manifest.json` at boot).
    - Preserve full Chao customization (colors, shiny, shadow, evolutions, parts, hats, belts, birthmarks), weathered Moss stone-grey override, and Shadow non-Chao ash-grey rendering.
 
-## Cluster & Creative Tooling
+## Cluster & Creative Toolchain
 
-- Probe RenderFarm Hub (`https://laptop-vh3mm46i.tail6da680.ts.net:8373/api/status`) and wake idle Flamenco workers via `/api/flamenco/auto-wake` when batching renders.
-- Use local Blender 5.3.1 headless (`tools/digi-assets/`), ComfyUI / Stillroom, Krita, Pixelorama, or Material Maker when authoring or refining assets. Always fall back gracefully to local Blender/code if remote workers are offline.
+Always use the best verified free tool for each visual job (see [toolchain.md](../trythisgame-pm/references/toolchain.md)):
+
+- **RenderFarm Cluster & Hub (`renderfarm` MCP / `http://127.0.0.1:8373`):**
+  - Probe `/api/status`, wake idle **Flamenco 3.9.3** workers (`Don-Juan`, `Prodigy`, `God`) via `/api/flamenco/auto-wake` for distributed Blender batches.
+  - Use **Stillroom** (`:8370`, 3 GPU workers / 24 GB VRAM) for fast AI concept/texture generation, and stage assets through the Hub Game Repo Bridge. (If ComfyUI `:8188` or Wan 2.1 on `Don-Juan` is offline, fall back gracefully to Stillroom / local Blender.)
+- **Blender 5.3.1 (`C:\Program Files\Blender Foundation\Blender 5.3\blender.exe`) & `blender` MCP:** Headless GLB modeling, rigging, animation baking, and contact-sheet renders (`tools/digi-assets/`).
+- **`@gltf-transform/cli` (`gltf-transform` 4.5.1):** Always `inspect`, `prune`, `dedup`, `weld`, and optimize exported GLBs to keep vertex counts, buffers, and download sizes lean.
+- **ImageMagick 7.1.2 (`magick`):** Build/verify 320x320 25-frame sprite atlases, generate comparison montages, and run pixel-level visual diffs (`magick compare`).
+- **Oxipng 10.2.1 (`oxipng -o 4`):** Losslessly shrink regenerated PNG sprite sheets and textures before committing.
+- **libwebp 1.6.0 (`cwebp`):** Use when generating optional WebP preview/marketing textures.
+- **2D / PBR / Vector / Tile / Video Apps:** **Material Maker 1.8** (procedural PBR maps), **Krita 5.3.5** (illustration & texture painting), **GIMP 3.2.8** (alpha/raster edits), **Inkscape 1.4.4** (crisp SVG icons), **Pixelorama 1.2.5** (pixel-art sprites), **Tiled 1.12.2** (tilemaps), **Kdenlive / OBS** (capture/trailers), plus **trellis-3d** / **canva** / **figma** skills when requested.
 - Keep `public/models/manifest.json`, `public/models/props/manifest.json`, and `public/sprites/manifest.json` strictly synced with files on disk.
 
 ## Hard Invariants

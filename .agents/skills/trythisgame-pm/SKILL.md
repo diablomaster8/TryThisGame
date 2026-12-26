@@ -12,7 +12,9 @@ description: >-
 
 Orchestrate continuous, conflict-free improvement cycles for `diablomaster8/TryThisGame` ("Grove") by launching the five specialist skills in parallel sub-sessions, reviewing every change against the ownership matrix, merging sequentially with green checks, and confirming the live deploy.
 
-Reference matrix (read before dispatching or reviewing PRs): [ownership-matrix.md](./references/ownership-matrix.md).
+Reference docs (read before dispatching or reviewing PRs):
+- Lane ownership matrix: [ownership-matrix.md](./references/ownership-matrix.md)
+- Verified toolchain & live cluster endpoints: [toolchain.md](./references/toolchain.md)
 
 ## Frozen Shared Files (PM Exclusive)
 
@@ -33,7 +35,9 @@ Only the PM may edit these files (ideally in a tiny prerequisite `lane/pm-contra
 2. Inspect `main` health via `gh.cmd`:
    - Open PRs: `gh.cmd pr list -R diablomaster8/TryThisGame --state open`
    - Recent CI, E2E, and Deploy runs: `gh.cmd run list -R diablomaster8/TryThisGame --limit 10`
-3. Probe RenderFarm Hub availability (`https://laptop-vh3mm46i.tail6da680.ts.net:8373/api/status`) and pass cluster status to the Visual and Audio sub-sessions.
+3. Probe live tools & cluster health using [toolchain.md](./references/toolchain.md):
+   - RenderFarm Hub (`http://127.0.0.1:8373/api/status` & `/api/network/health`, or `renderfarm` MCP) — report which **Stillroom** / **Flamenco 3.9.3** / **ComfyUI** / **Wan 2.1** workers are online.
+   - Verify local toolchain availability (`blender`, `gltf-transform`, `magick`, `oxipng`, `cwebp`, `ffmpeg`, `sox`, `lmms`, `tiled`, `lighthouse`, `cspell`, `uv`, Playwright Chromium) and pass the active endpoints/paths to each specialist sub-session so they always use the best verified tool for their lane.
 4. Check if any concurrent scheduled job (e.g. `lane/gfx-hourly-assets`) is modifying `public/models/**`, `public/sprites/**`, or `src/render3d/grove-glb-props.ts` so you avoid colliding with it.
 
 ### Phase 2 — Cycle Brief & Shared Contracts
@@ -92,7 +96,7 @@ For each PR in order:
 1. Locate the latest `Deploy to GitHub Pages` run on `main`:
    `gh.cmd run list -R diablomaster8/TryThisGame --workflow deploy.yml --limit 3`
 2. Watch it until all jobs succeed (`gh.cmd run watch <run-id> -R diablomaster8/TryThisGame --exit-status`).
-3. Verify the live site (`https://diablomaster8.github.io/TryThisGame/`) serves HTTP 200.
+3. Verify the live site (`https://diablomaster8.github.io/TryThisGame/`) serves HTTP 200 (and optionally run a quick `lighthouse` CLI or Playwright smoke check).
 4. Report to the user:
    - Merged PR links + one-line summary per lane.
    - Final CI, E2E, asset validation, bundle budget, and deploy status.

@@ -50,6 +50,15 @@ If you need a new field on `World` or `Nubbin` in `src/sim/types.ts`, a hook in 
 - **No Unawaited Promises:** Satisfy `@typescript-eslint/no-floating-promises` and `@typescript-eslint/no-misused-promises`.
 - **Original IP Only:** Zero leaked third-party franchise names.
 
+## Gameplay, Balance & UX Toolchain
+
+Always use the best verified free tools for gameplay tuning and verification (see [toolchain.md](../trythisgame-pm/references/toolchain.md)):
+
+- **Local Playwright Chromium (`%LOCALAPPDATA%\ms-playwright\chromium-1148`):** Run interactive UI/accessibility/mobile smoke tests (`npm run smoke:kids`, `npm run smoke:mobile`, `npm run smoke:a11y` with `axe-core`, and `npm run test:visual`).
+- **Tiled 1.12.2 (`C:\Program Files\Tiled\tiled.exe`):** Prototype region maps, obstacle clearance, and Hollow dungeon room layouts before translating coordinates into `src/sim/**`.
+- **Godot 4.8 (`Godot_v4.8-stable_win64.exe`):** Available for rapid 2D/3D mechanic prototyping when exploring major new minigames or camera interactions.
+- **`uv` Python / Vitest:** Run Monte Carlo balance simulations and seeded multi-thousand-tick runs to verify fairness, progression pacing, and zero `NaN` states under both `UTC` and `TZ=Asia/Tokyo`.
+
 ## Workflow & Verification Gate
 
 1. Branch from latest `origin/main` as `lane/gameplay-<cycle-or-topic>` in your isolated worktree.
@@ -61,5 +70,6 @@ If you need a new field on `World` or `Nubbin` in `src/sim/types.ts`, a hook in 
    - `npx vitest run --project unit`
    - `npx vitest run tests/sim/save-unified-r11.test.ts` (when touching save-adjacent sim state)
    - `npm run build && npm run check:bundle` (confirm eager bundle stays lean)
+   - When modifying UI/mobile layouts or Learning Grove flows: run `npm run smoke:mobile`, `npm run smoke:a11y`, or `npm run smoke:kids` with local Playwright Chromium.
 5. Commit, push `lane/gameplay-<topic>`, and open a PR against `main` titled `lane(gameplay): <concise summary>` listing exact features/fixes, balance rationale, and test output.
 6. **Do not merge your own PR** when invoked by `trythisgame-pm` — return the PR URL, summary, and any Interface Requests.

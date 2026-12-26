@@ -56,10 +56,20 @@ If you need a change in `src/sim/**`, `src/render3d/actors.ts`, `src/render3d/cr
 - Never bypass `reducedMotion()` from `src/platform/motion.ts`.
 - Keep zero unawaited promises (`@typescript-eslint/no-floating-promises`).
 
+## Performance, Profiling & QA Toolchain
+
+Always measure with these verified free tools (see [toolchain.md](../trythisgame-pm/references/toolchain.md)):
+
+- **Local Playwright Chromium (`%LOCALAPPDATA%\ms-playwright\chromium-1148`):** Run real browser verification locally with SwiftShader WebGL (`npm run test:e2e`, `npm run test:leaks`, `npm run test:visual`).
+- **Google Lighthouse CLI 13.9.1 (`lighthouse`):** Audit Core Web Vitals (LCP, CLS, TBT/INP), PWA installability, caching, and accessibility against local `vite preview` or `https://diablomaster8.github.io/TryThisGame/` (e.g., `lighthouse <url> --only-categories=performance,pwa,accessibility --chrome-flags="--headless=new" --output=json --quiet`).
+- **`@gltf-transform/cli` (`gltf-transform inspect`):** Audit GLB triangle counts, mesh draw calls, animation tracks, and texture sizes.
+- **Oxipng (`oxipng`) & ImageMagick (`magick`):** Measure and shrink PNG asset byte budgets without visual loss.
+- **Vitest `PERF=1` & `npm run check:bundle`:** Guard CPU sim/render frame budgets and eager JS gzip caps (`0 that must stay lazy`).
+
 ## Workflow & Verification Gate
 
 1. Branch from latest `origin/main` as `lane/perf-<cycle-or-topic>` in your isolated worktree.
-2. Measure first (frame budget benchmark, `check:bundle` output, or targeted repro) before optimizing.
+2. Measure first (frame budget benchmark, Lighthouse score, `gltf-transform inspect`, or `check:bundle`) before optimizing.
 3. Implement minimal, measurable improvements strictly within your exclusive write paths.
 4. Run the full lane verification gate:
    - `npm run lint`
@@ -67,5 +77,6 @@ If you need a change in `src/sim/**`, `src/render3d/actors.ts`, `src/render3d/cr
    - `PERF=1 npx vitest run --no-file-parallelism tests/sim/world.test.ts tests/sim/lifecycle.test.ts tests/sim/offline.test.ts tests/sim/battle-balance.test.ts tests/render/frame-budget.test.ts`
    - `npx vitest run tests/platform/sw.test.ts tests/platform/storage.test.ts tests/platform/multi-tab-guard.test.ts tests/platform/live-store.test.ts tests/render/governor.test.ts tests/render/static-freeze.test.ts`
    - `npm run build && npm run check:bundle` (report before/after eager kB gzip & chunk sizes)
+   - When changing E2E/SW/loading paths: run targeted local Playwright specs (`npx playwright test -c tests/e2e/playwright.config.ts --project=pixel-desktop ...`) or a headless `lighthouse` audit.
 5. Commit, push `lane/perf-<topic>`, and open a PR against `main` titled `lane(perf): <concise summary>` with concrete before/after numbers and verification output.
 6. **Do not merge your own PR** when invoked by `trythisgame-pm` — return the PR URL, metrics, and any Interface Requests.
