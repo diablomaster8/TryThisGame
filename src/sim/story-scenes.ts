@@ -520,6 +520,10 @@ const SWAPS: Record<string, (c: CampaignState, s: Swapper) => void> = {
         'c12-wall-garden',
       );
   },
+  's9-gate': dawnRequest,
+  's9-gate-family': dawnRequest,
+  'c12-walk-alone': openHill,
+  'c12-walk-you': openHill,
   's10-letter': (c, s) => openLetter(c, s),
   's10-letter-told': (c, s) => openLetter(c, s),
   's6-fern': (c, s) => {
@@ -655,6 +659,35 @@ function hazelsGroveBearer(c: CampaignState, s: Swapper): void {
       reader:
         'Some nights, half asleep, Sable makes a small sound that might be a word. You never wonder any more what it means. It’s yours now.',
     },
+  );
+}
+
+/** On the shortcut Corvin never got to ask the night before. */
+function dawnRequest(c: CampaignState, s: Swapper): void {
+  if (!c.flags.s9Jumped) return;
+  s.swapText(
+    { main: 'Hazel’s grandchild.', sprout: 'Hello, Hazel’s grandchild.' },
+    { main: 'May I come in?' },
+  );
+}
+
+function openHill(c: CampaignState, s: Swapper): void {
+  if (!c.flags.letThemGo) return;
+  s.swapText(
+    {
+      main: 'From here you can see all of it:',
+      reader: 'At the top she sits down on the grass',
+      sprout: 'The pond. The four posts. The gate.',
+    },
+    {
+      main: 'From here you can see the pond, the four posts, and a strip of sunlight where the gate used to be.',
+      reader: 'At the top she pats the grass beside her. Below, a path runs straight through where the gate used to be.',
+      sprout: 'The pond. The four posts. A sunny gap where the gate used to be. All your friends, small and bright.',
+    },
+  );
+  s.swapText(
+    { main: 'At the top she sits. You can see the whole Grove!' },
+    { main: 'At the top she sits. You can see right through where the gate used to be!' },
   );
 }
 

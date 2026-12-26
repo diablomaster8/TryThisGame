@@ -338,7 +338,7 @@ _Every scoreboard goes white. You wake. Down the hall a door opens, and someone 
 _Two small shapes on the bed. The third was the one who guarded when they looked at you funny, and did not get up._  
 _In the morning there is a flower on the sill that nobody planted, and you leave it there._  
 _A week later your phone buzzes._  
-**Juno** _(happy)_: Witness. I’m outside. I brought the cat. The cat is fine.  
+**Juno** _(soft)_: Witness. I’m outside. The cat’s sitting on my foot. We can wait.  
 
 #### <a id="l-end-one-short-left"></a>Scene `l-end-one-short-left`
 

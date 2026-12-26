@@ -704,7 +704,14 @@ export const LOGGED_EXTRA: Scene[] = [
   { id: 'l-end-everyone-wakes-left', lines: [...WAKES_BODY, ...JUNO_OUT_LEFT] },
   { id: 'l-end-quiet-exit-stayed', lines: [...QUIET_BODY, ...JUNO_IN_STAYED] },
   { id: 'l-end-quiet-exit-left', lines: [...QUIET_BODY, ...JUNO_IN_LEFT] },
-  { id: 'l-end-one-short-stayed', lines: [...SHORT_BODY, ...JUNO_OUT_STAYED] },
+  {
+    id: 'l-end-one-short-stayed',
+    lines: [
+      ...SHORT_BODY,
+      N('A week later your phone buzzes.'),
+      JUNO('Witness. I’m outside. The cat’s sitting on my foot. We can wait.', 'soft'),
+    ],
+  },
   { id: 'l-end-one-short-left', lines: [...SHORT_BODY, ...JUNO_OUT_LEFT] },
   { id: 'end-logged-everyone-wakes', lines: [N('Logged In: Everyone Wakes.')] },
   { id: 'end-logged-quiet-exit', lines: [N('Logged In: the Quiet Exit.')] },
