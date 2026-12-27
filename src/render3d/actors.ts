@@ -1352,7 +1352,7 @@ export class Actors {
             o.scale.x *= 2 - wob.squash;
             o.scale.z *= 2 - wob.squash;
           }
-          updateCracks(a.shell, crackLevel(n));
+          updateCracks(a.shell, crackLevel(n), n.id, nowMs, this.calm);
         } else {
           updateCracks(a.shell, 0);
           updateEggFoot(a.shell, false);

@@ -1,77 +1,189 @@
-/**
- * LOOK-63: the Full 3D egg cracks and wobbles as the pixel one does. A shaken egg rocks fast
- * and squashes, a waiting one gives an occasional wobble past halfway, and a zigzag
- * crack runs further round the shell at each of five stages (R0503; the pixel `crack1` to
- * `crack5` frames). The cracks are lines on the shell mesh, kept on its
- * `userData` so a pooled shell going to another egg is wiped clean.
- */
+/** Seeded branching hatch cracks and egg motion. */
 import * as THREE from 'three';
 import { EGG } from '../config/tuning';
 import type { Nubbin } from '../sim/types';
 import { crackStage, type CrackStage } from '../render/egg-crack-stage';
 
-const CRACK_MAT = new THREE.LineBasicMaterial({ color: '#3a2a20' });
-
-/**
- * R0503: 0 none to 5 all the way round, the pixel egg's five crack stages
- * (render/egg-crack-stage.ts), so each shake runs the crack a little further.
- */
+const CRACK_MAT = new THREE.LineBasicMaterial({ vertexColors: true, toneMapped: false });
+const sparkMat = new THREE.PointsMaterial({ color: 0xffde78, size: 0.034, toneMapped: false });
 export function crackLevel(n: Pick<Nubbin, 'hatchRemainingMs'>): CrackStage {
   return crackStage(n);
 }
-
-function crackLine(shell: THREE.Mesh, level: Exclude<CrackStage, 0>): THREE.Line {
-  const geo = shell.geometry;
-  geo.computeBoundingBox();
-  const box = geo.boundingBox!;
-  const rx = (box.max.x - box.min.x) / 2;
-  const rz = (box.max.z - box.min.z) / 2;
-  const cy = (box.max.y + box.min.y) / 2;
-  const ry = (box.max.y - box.min.y) / 2;
-  const y0 = cy + ry * 0.3;
-  // How wide the shell is at that height, on an ellipsoid; a hair proud of the surface.
-  const k = Math.sqrt(Math.max(0.05, 1 - 0.09)) * 1.02;
-  const pts: THREE.Vector3[] = [];
-  const steps = Math.max(4, Math.round((level / 5) * 24));
-  for (let i = 0; i <= steps; i++) {
-    const a = Math.PI * 0.5 + (i / 24) * Math.PI * 2;
-    const y = y0 + (i % 2 ? 0.06 : -0.06) * ry;
-    pts.push(new THREE.Vector3(Math.cos(a) * rx * k, y, Math.sin(a) * rz * k));
-  }
-  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), CRACK_MAT);
-}
-
-/**
- * HOT-2: a crack line for the scene's shader warm-up. The cracks appear in an egg's last
- * 20 s, and their first draw used to link a program mid-play.
- */
 export function crackWarmObject(): THREE.Line {
-  return new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0.1, 0)]),
-    CRACK_MAT,
-  );
+  const geo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(),
+    new THREE.Vector3(0, 0.1, 0),
+  ]);
+  geo.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1, 1, 1, 1], 3));
+  return new THREE.LineSegments(geo, CRACK_MAT);
 }
-
-/** Bring a shell's cracks to the egg's level (none on a cocoon). */
-export function updateCracks(shell: THREE.Mesh, level: CrackStage): void {
-  const ud = shell.userData as { crack?: { level: number; line: THREE.Line } };
-  if ((ud.crack?.level ?? 0) === level) return;
-  if (ud.crack) {
-    ud.crack.line.removeFromParent();
-    ud.crack.line.geometry.dispose();
-    delete ud.crack;
+type Fracture = {
+  seed: string;
+  level: CrackStage;
+  start: number;
+  first: number;
+  line: THREE.LineSegments;
+  sparks: THREE.Points;
+  origin: THREE.Vector3;
+};
+const networks = new WeakMap<THREE.Mesh, Fracture>();
+const dark = new THREE.Color('#341b2a'),
+  light = new THREE.Color('#ffe184');
+// Use a local sequence. A new egg gets its own pattern without touching simulation RNG.
+function grow(shell: THREE.Mesh, seed: string, stage: number) {
+  let state = 2166136261;
+  for (const ch of seed + '/' + stage) state = Math.imul(state ^ ch.charCodeAt(0), 16777619);
+  const rand = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const proxy = new THREE.Mesh(shell.geometry, shell.material);
+  const ray = new THREE.Raycaster();
+  shell.geometry.computeBoundingBox();
+  const box = shell.geometry.boundingBox!;
+  const half = (box.max.y - box.min.y) * 0.5;
+  const radius = Math.max(box.max.x, box.max.z) * 2;
+  const pts: THREE.Vector3[] = [];
+  function surface(a: number, h: number) {
+    const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+    ray.set(new THREE.Vector3(radius * dir.x, h * half, radius * dir.z), dir.clone().negate());
+    const hit = ray.intersectObject(proxy, false)[0];
+    if (!hit) return new THREE.Vector3(0, h * half, 0);
+    return hit.point.addScaledVector(dir, 0.002);
   }
-  if (level) {
-    const line = crackLine(shell, level);
+  const azimuth = Math.PI / 2 + (stage - 1) * 2.4 + (rand() - 0.5) * 0.75;
+  const latitude = (stage === 1 ? 0 : stage % 2 ? 0.35 : -0.32) + (rand() - 0.5) * 0.43;
+  const origin = surface(azimuth, latitude);
+  function branch(
+    a: number,
+    h: number,
+    heading: number,
+    length: number,
+    steps: number,
+    fork: boolean,
+  ) {
+    let last = surface(a, h);
+    for (let j = 0; j < steps; j++) {
+      const turn = heading + (rand() - 0.5) * 1.25;
+      const da = length * Math.cos(turn),
+        dh = length * 0.76 * Math.sin(turn);
+      const next = Math.max(-0.91, Math.min(0.91, h + dh));
+      for (let i = 1; i <= 3; i++) {
+        const p = surface(a + (da * i) / 3, h + ((next - h) * i) / 3);
+        pts.push(last, p);
+        last = p;
+      }
+      a += da;
+      h = next;
+      if (fork && j === 2)
+        branch(
+          a,
+          h,
+          heading + (rand() > 0.5 ? 1 : -1) * (0.7 + rand() * 0.58),
+          length * 0.67,
+          3,
+          false,
+        );
+      if (Math.abs(h) > 0.89) break;
+    }
+  }
+  const spokes = stage === 1 ? 4 : 5;
+  for (let j = 0; j < spokes; j++)
+    branch(
+      azimuth,
+      latitude,
+      (j * Math.PI * 2) / spokes + rand() * 0.43,
+      0.085 + rand() * 0.059,
+      4 + stage,
+      j % 2 === 0,
+    );
+  return { pts, origin };
+}
+/** Reveal one growing network at each shake. Existing branches stay in place. */
+export function updateCracks(
+  shell: THREE.Mesh,
+  level: CrackStage,
+  identity: string | number = shell.uuid,
+  now = 0,
+  calm = false,
+): void {
+  const seed = String(identity);
+  let net = networks.get(shell);
+  if (net && (net.seed !== seed || net.level > level || !level)) {
+    net.line.removeFromParent();
+    net.line.geometry.dispose();
+    net.sparks.geometry.dispose();
+    networks.delete(shell);
+    net = undefined;
+  }
+  if (!level) return;
+  if (!net) {
+    const line = new THREE.LineSegments(new THREE.BufferGeometry(), CRACK_MAT);
+    const sparks = new THREE.Points(new THREE.BufferGeometry(), sparkMat);
+    sparks.frustumCulled = false;
+    sparks.geometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(new Float32Array(36), 3),
+    );
+    line.add(sparks);
     shell.add(line);
-    ud.crack = { level, line };
+    net = { seed, level: 0, start: now, line, sparks, first: 0, origin: new THREE.Vector3() };
+    networks.set(shell, net);
+  }
+  if (net.level !== level) {
+    const old = net.line.geometry.getAttribute('position');
+    const positions: number[] = old ? Array.from(old.array) : [];
+    for (let stage = net.level + 1; stage <= level; stage++) {
+      const { pts, origin } = grow(shell, seed, stage);
+      net.origin.copy(origin);
+      net.first = positions.length / 3;
+      for (const p of pts) positions.push(p.x, p.y, p.z);
+    }
+    net.line.geometry.dispose();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute(
+      'color',
+      new THREE.Float32BufferAttribute(new Float32Array(positions.length), 3),
+    );
+    net.line.geometry = geo;
+    net.start = now;
+    net.level = level;
+  }
+  const t = calm || now === 0 ? 1 : Math.min(1, Math.max(0, (now - net.start) / 650));
+  const geo = net.line.geometry;
+  if (t === 1 && geo.drawRange.count === geo.getAttribute('position').count && !net.sparks.visible)
+    return;
+  const colors = geo.getAttribute('color');
+  const count = net.first + 2 * Math.ceil(((colors.count - net.first) * Math.min(1, t * 1.52)) / 2);
+  geo.setDrawRange(0, count);
+  for (let i = 0; i < count; i++) {
+    const age = t - ((i - net.first) / Math.max(1, colors.count - net.first)) * 0.63;
+    const intensity = i < net.first ? 0 : Math.max(0, 1 - 3 * age);
+    colors.setXYZ(
+      i,
+      dark.r + (light.r - dark.r) * intensity,
+      dark.g + (light.g - dark.g) * intensity,
+      dark.b + (light.b - dark.b) * intensity,
+    );
+  }
+  colors.needsUpdate = true;
+  net.sparks.visible = t < 1;
+  if (t < 1) {
+    const points = net.sparks.geometry.getAttribute('position');
+    for (let i = 0; i < points.count; i++) {
+      const a = i * 2.4,
+        r = t * (0.16 + 0.06 * (i % 4)),
+        p = net.origin;
+      points.setXYZ(
+        i,
+        p.x * (1 + t * 0.25) + r * Math.cos(a),
+        p.y + t * (0.36 + 0.07 * (i % 3)) - 0.48 * t * t,
+        p.z * (1 + t * 0.25) + r * Math.sin(a),
+      );
+    }
+    points.needsUpdate = true;
   }
 }
 
-/**
- * The egg's rock about its foot, radians, and a squash factor: fast and deep while shaken,
- * an occasional wobble once it is past half its time, a gentle sway otherwise.
- */
+/** Wobble about the base of the egg. */
 export function eggWobble(
   n: Pick<Nubbin, 'lastShakeMs' | 'hatchRemainingMs'>,
   simMs: number,
