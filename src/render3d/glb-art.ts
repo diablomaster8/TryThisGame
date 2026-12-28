@@ -1,3 +1,4 @@
+import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import { toonMaterial, TOON } from './art/creatures';
 import type { PoseName, Rigged } from './art/species';
@@ -149,7 +150,7 @@ const SHADOW_EMBER = new THREE.Color('#e04a2b');
 
 /** A copy of the model with its own geometry, emissive accents, Shadow tinting, and the toon material. */
 function copyModel(src: THREE.Object3D, shadow: boolean): THREE.Object3D {
-  const copy = src.clone(true);
+  const copy = cloneRig(src);
   copy.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -171,8 +172,13 @@ function copyModel(src: THREE.Object3D, shadow: boolean): THREE.Object3D {
         emissiveIntensity: s.emissiveIntensity ?? 1,
         emissiveMap: s.emissiveMap ?? null,
         vertexColors: !!s.vertexColors,
-        roughness: TOON.on ? 1 : (s.roughness ?? 0.85),
-        metalness: TOON.on ? 0 : (s.metalness ?? 0),
+        normalMap: s.normalMap,
+        normalScale: s.normalScale?.clone(),
+        roughnessMap: s.roughnessMap,
+        metalnessMap: s.metalnessMap,
+        roughness: s.roughness ?? 0.85,
+        metalness: s.metalness ?? 0,
+        specularIntensity: (s as THREE.MeshPhysicalMaterial).specularIntensity ?? 0.5,
         transparent: false,
         side: s.side,
       });

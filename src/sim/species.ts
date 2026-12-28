@@ -135,6 +135,7 @@ export const SPECIES: readonly Species[] = [
 
   ...GEN1B_SPECIES,
   ...R11_SPECIES,
+  P('rootoswoop', 'Rootoswoop', 'baby', 'fly'),
 ];
 
 /**

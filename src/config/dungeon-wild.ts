@@ -6,7 +6,17 @@
  */
 export const ACT_WILD: readonly (readonly string[])[] = [
   // Rootways: warm stone and roots.
-  ['leafgrub', 'burrowbud', 'dustball', 'nibbler', 'sporemite', 'fuzzmite', 'weedbud', 'fuzzlet'],
+  [
+    'leafgrub',
+    'burrowbud',
+    'dustball',
+    'nibbler',
+    'sporemite',
+    'fuzzmite',
+    'weedbud',
+    'fuzzlet',
+    'rootoswoop',
+  ],
   // Cloister: moss and lantern gold.
   [
     'bellsprig',

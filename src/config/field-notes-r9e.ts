@@ -35,6 +35,7 @@ export const POCKET_NOTES: Record<string, string> = {
   spiralking: 'Spiral shell, many arms, no hurry whatsoever.',
   domeshell: 'Hides under its dome when shy. Its little eyes still peep out.',
   domereaper: 'Sharp at the edges, gentle in the middle. Like Gran.',
+  rootoswoop: 'Folds its wings to tiptoe past sleeping roots. The crest gives it away.',
   skyfang: 'Very old, very fast, very keen on being fed first.',
   lilystalk: 'Sways in the shallows like a water lily that has made friends.',
   lilyking: 'Holds on to the rock and will not be moved. Respect the grip.',

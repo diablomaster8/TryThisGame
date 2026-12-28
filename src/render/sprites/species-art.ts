@@ -296,6 +296,12 @@ export const SPECIES_ART: Record<string, CreatureSpec> = {
     legs: 'long',
   }),
   // Single stage, so one look for life: between the old baby and grown sizes.
+  rootoswoop: spec(pal(C.wood, C.deepGreen, C.teal, C.sunYellow, C.ink), {
+    wings: 'feather',
+    crest: 'forelock',
+    tail: 'curl',
+    eyes: 'cute',
+  }),
   skyfang: spec(GREY, {
     wings: 'bat',
     tail: 'long',

@@ -28,6 +28,7 @@ const OWN: Record<string, string> = {
   spinmaster: 'Spins on its head when bored.',
   frostdiva: 'Sways when it walks, like music.',
   droplet: 'Bounces on its tail like a ball.',
+  rootoswoop: 'It tiptoes past sleeping roots.',
   skyfang: 'Very old, very fast, and always hungry.',
   lilystalk: 'Sways in the shallows with its friends.',
   lilyking: 'Holds the rock and will not budge.',

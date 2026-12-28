@@ -37,6 +37,7 @@ export const SPECIES_LABELS: Record<string, string> = {
   spiralking: 'Spiralking',
   domeshell: 'Domeshell',
   domereaper: 'Domereaper',
+  rootoswoop: 'Rootoswoop',
   skyfang: 'Skyfang',
   lilystalk: 'Lilystalk',
   lilyking: 'Lilyking',
