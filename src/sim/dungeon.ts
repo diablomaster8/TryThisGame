@@ -671,11 +671,17 @@ export function scatterFinds(
     const cell = pickOpen(7) ?? pickOpen(3);
     if (cell) floor.strayStarts.push(cell);
   }
-  // Version-1 floors keep the wild pool they were frozen with; later species join version 2.
+  // Keep saved v1 and v2 floors stable. Rootoswoop joins from v3.
   const babies =
     floor.version <= 1
       ? V1_WILD_BABIES.map((id) => ({ id }))
-      : SPECIES.filter((s) => s.id !== 'chao' && s.stage === 'baby' && isCommonSpecies(s));
+      : SPECIES.filter(
+          (s) =>
+            (floor.version > 2 || s.id !== 'rootoswoop') &&
+            s.id !== 'chao' &&
+            s.stage === 'baby' &&
+            isCommonSpecies(s),
+        );
   const wildCount = DUNGEON.wildPerFloor + Math.floor((depth - 1) / 3);
   for (let i = 0; i < wildCount && babies.length > 0; i++) {
     const cell = pickOpen(6) ?? pickOpen(3);
@@ -836,7 +842,7 @@ function blocks(f: Floor, x: number, y: number, solid: Solid): boolean {
   if (v === WALL) return true;
   if (solid === 'rock') return false;
   if (v === CHASM) return !isBridged(f, y * f.cols + x);
-  return (solid === 'all' && v === WATER && f.version >= 4);
+  return solid === 'all' && v === WATER && f.version >= 4;
 }
 
 /** Push a circle out of the wall cells around it. Returns true when it moved. */
