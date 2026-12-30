@@ -746,7 +746,7 @@ const CH7: EduScene[] = [
           {
             label: 'A cold, still stone',
             icon: '🪨',
-            reply: [MOSS('A Nubbin on a cold stone? Brr! Still as a pebble, and about as happy.'), MOSS('They need food, water and a home.')],
+            reply: [MOSS('A Nubbin on a cold stone? Brr! Still as a pebble, never happy.'), MOSS('They need food, water and a home.')],
           },
           {
             label: 'Nothing at all',

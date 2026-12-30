@@ -498,7 +498,7 @@ export const SIDE_STORY_S30: Quest[] = [
             N('You open the door while Fidget is counting something else, and hang the stiff blanket across the doorway like a curtain.'),
             N('You stand the bucket on one corner of the hem. Underneath, there is a gap a Nubbin could push through without trying.'),
             N('Fidget comes back, inspects the blanket and the bucket, and pushes the bucket one inch further. Shut; she sits down.'),
-            N('A minute later Drizzle’s nose comes out under the hem. Then her ladyship, carrying a red leaf she will not discuss, then Flinch, who jumps at the blanket, and then doesn’t.'),
+            N('A minute later Drizzle’s nose pokes under the hem. Then her ladyship with a red leaf she won’t discuss, and Flinch, who jumps at the blanket, then doesn’t.'),
             N('They go in and out as they please all evening. Fidget counts them every time, and seems to find the number acceptable.'),
             CL('Look at that. Shut, and open. Both. Hazel would have called that a fudge.', 'happy'),
             CL('She liked a fudge. She said most of the good things are fudges.', 'soft'),
@@ -651,7 +651,7 @@ export const SIDE_STORY_S30: Quest[] = [
           id: 's30-fidget-hill',
           lines: [
             N('Then a noise comes up the path: small feet, very fast, and a thin worried squeak. Fidget.'),
-            N('Clover left her asleep in the tea towels, her first quiet sleep. She has woken to an empty kitchen. She has come all the way up the hill alone, checking every bush.'),
+            N('Clover left her asleep in the tea towels, her first quiet sleep. She woke to an empty kitchen and came all the way up the hill alone, checking every bush.'),
             N('At the top she spins round and round in the grass, looking for everybody at once. Her ball is whirling like a top.'),
             N('Fidget skids to a stop in front of you, every whisker out, and says nothing at all.'),
             N('Clover comes puffing up the path behind her, too late, in one welly.'),
