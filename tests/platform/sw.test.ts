@@ -241,4 +241,43 @@ describe('service worker (TECH-43)', () => {
     expect(store.has('https://elsewhere.test/audio/digi-sfx/click.wav')).toBe(false);
     expect(port.postMessage).toHaveBeenCalledWith({ type: 'cached', held: 4, of: 6 });
   });
+
+  it('fetches cache-urls with bounded concurrency and answers has-urls for exact and stem matches', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const sw = boot({
+      network: async (req) => {
+        inFlight++;
+        peak = Math.max(peak, inFlight);
+        await Promise.resolve();
+        inFlight--;
+        return new Response(`body:${req.url}`);
+      },
+    });
+    await sw.fire('install');
+    const urls = Array.from({ length: 12 }, (_, i) => `${ORIGIN}/assets/chunk${i}-Ab12Cd34.js`);
+    const cachePort = { postMessage: vi.fn() };
+    await sw.fire('message', { data: { type: 'cache-urls', urls }, ports: [cachePort] });
+    expect(cachePort.postMessage).toHaveBeenCalledWith({ type: 'cached', held: 12, of: 12 });
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(6);
+
+    const hasPort = { postMessage: vi.fn() };
+    await sw.fire('message', {
+      data: {
+        type: 'has-urls',
+        urls: [
+          `${ORIGIN}/assets/chunk0-Ab12Cd34.js`,
+          `${ORIGIN}/assets/chunk11-`,
+          `${ORIGIN}/assets/missing-`,
+          `${ORIGIN}/assets/missing-Ab12Cd34.js`,
+        ],
+      },
+      ports: [hasPort],
+    });
+    expect(hasPort.postMessage).toHaveBeenCalledWith({
+      type: 'has-urls',
+      has: [true, true, false, false],
+    });
+  });
 });

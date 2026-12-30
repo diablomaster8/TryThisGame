@@ -88,6 +88,10 @@ export class CreatureImpostors {
   readonly mesh: THREE.Mesh;
   private lights: THREE.Light[] = [];
   private lightScan = 0;
+  private readonly tmpAt = new THREE.Vector3();
+  private readonly tmpBack = new THREE.Vector3();
+  private readonly tmpClear = new THREE.Color();
+  private readonly dueBuf: Far[] = [];
   /** Cells drawn on the last frame, for the readout. */
   drawn = 0;
 
@@ -174,13 +178,16 @@ export class CreatureImpostors {
    */
   render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void {
     this.drawn = 0;
-    const list = [...this.far.values()];
-    this.geo.instanceCount = list.length;
-    if (!list.length) return;
+    const count = this.far.size;
+    this.geo.instanceCount = count;
+    if (count === 0) return;
     if (this.lightScan-- <= 0) this.scanLights(scene);
-    const at = new THREE.Vector3();
+    const at = this.tmpAt;
     const size = 1 / this.cols;
-    list.forEach((f, i) => {
+    const due = this.dueBuf;
+    due.length = 0;
+    let i = 0;
+    for (const f of this.far.values()) {
       f.root.getWorldPosition(at);
       this.centre.setXYZ(i, at.x, at.y + f.lift, at.z);
       this.halfAttr.setX(i, f.fresh && f.root.visible ? f.half : 0);
@@ -188,17 +195,17 @@ export class CreatureImpostors {
       const row = Math.floor(f.slot / this.cols);
       this.cell.setXYZW(i, col * size, row * size, size, size);
       f.age++;
-    });
+      if (f.root.visible && (!f.fresh || f.age >= this.cfg.minAge)) due.push(f);
+      i++;
+    }
     this.centre.needsUpdate = this.halfAttr.needsUpdate = this.cell.needsUpdate = true;
-    const due = list
-      .filter((f) => f.root.visible && (!f.fresh || f.age >= this.cfg.minAge))
-      .sort((a, b) => b.age - a.age)
-      .slice(0, this.perFrame);
     if (!due.length) return;
+    due.sort((a, b) => b.age - a.age);
+    if (due.length > this.perFrame) due.length = this.perFrame;
     // Draw the cells with the scene's lights but no sky, fog or shadow redraw.
     const prev = {
       target: renderer.getRenderTarget(),
-      clear: renderer.getClearColor(new THREE.Color()),
+      clear: renderer.getClearColor(this.tmpClear),
       alpha: renderer.getClearAlpha(),
       background: scene.background,
       fog: scene.fog,
@@ -213,7 +220,7 @@ export class CreatureImpostors {
     renderer.shadowMap.needsUpdate = false;
     renderer.setClearColor(0x000000, 0);
     const px = this.cfg.cellPx;
-    const back = new THREE.Vector3();
+    const back = this.tmpBack;
     for (const f of due) {
       f.root.getWorldPosition(at);
       at.y += f.lift;

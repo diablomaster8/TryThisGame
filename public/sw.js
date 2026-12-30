@@ -85,10 +85,12 @@ self.addEventListener('message', (event) => {
 async function hasUrls(urls) {
   const cache = await caches.open(CACHE);
   const keys = (await cache.keys()).map((r) => r.url);
+  const keySet = new Set(keys);
+  const hashedKeys = keys.filter((k) => HASHED.test(new URL(k).pathname));
   return urls.slice(0, 50).map((u) => {
     if (typeof u !== 'string') return false;
-    if (!u.endsWith('-')) return keys.includes(u);
-    return keys.some((k) => k.startsWith(u) && HASHED.test(new URL(k).pathname));
+    if (!u.endsWith('-')) return keySet.has(u);
+    return hashedKeys.some((k) => k.startsWith(u));
   });
 }
 
@@ -102,28 +104,36 @@ const KEEPABLE = (u) =>
 
 /**
  * Fetch and keep the listed hashed chunks (and language clips) this cache does not hold
- * yet, same origin only. Resolves to how many of them the cache now holds.
+ * yet, same origin only, with bounded concurrency. Resolves to how many of them the cache
+ * now holds.
  */
 async function cacheUrls(urls) {
   const cache = await caches.open(CACHE);
+  const list = urls.slice(0, 600);
   let held = 0;
-  for (const url of urls.slice(0, 600)) {
-    try {
-      const u = new URL(url);
-      if (!KEEPABLE(u)) continue;
-      if (await cache.match(u.href, ANY)) {
-        held++;
-        continue;
+  let next = 0;
+  const worker = async () => {
+    while (next < list.length) {
+      const url = list[next++];
+      try {
+        const u = new URL(url);
+        if (!KEEPABLE(u)) continue;
+        if (await cache.match(u.href, ANY)) {
+          held++;
+          continue;
+        }
+        const res = await fetch(u.href);
+        if (res.ok && res.status !== 206) {
+          await cache.put(u.href, res);
+          held++;
+        }
+      } catch {
+        // Offline or gone: it is fetched again the next time the page asks for it.
       }
-      const res = await fetch(u.href);
-      if (res.ok && res.status !== 206) {
-        await cache.put(u.href, res);
-        held++;
-      }
-    } catch {
-      // Offline or gone: it is fetched again the next time the page asks for it.
     }
-  }
+  };
+  const workers = Math.min(6, list.length);
+  await Promise.all(Array.from({ length: workers }, worker));
   return held;
 }
 

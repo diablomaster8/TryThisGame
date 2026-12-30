@@ -43,6 +43,11 @@ interface RigState {
   proxied: boolean;
   /** Triangles the whole rig draws (body, hulls and its shadow pass), measured once. */
   tris: number;
+  /** Per-frame cached visibility and distance so `capFull` and `update` share one pass. */
+  r: number;
+  near: boolean;
+  onScreen: boolean;
+  depth: number;
 }
 
 /** Each rig's stand-in (kept with the rig, which the pool reuses), or null for none. */
@@ -114,7 +119,10 @@ export class CreatureLod {
   private readonly capped = new Set<THREE.Object3D>();
   private readonly toFar = new Set<THREE.Object3D>();
   cappedCount = 0;
-  private readonly order: Array<[THREE.Object3D, number]> = [];
+  private readonly active: THREE.Object3D[] = [];
+  private readonly order: THREE.Object3D[] = [];
+  private readonly byDepth = (a: THREE.Object3D, b: THREE.Object3D): number =>
+    this.rigs.get(a)!.depth - this.rigs.get(b)!.depth;
 
   /** Round 3: drawn as a stand-in or an impostor after the last update (light work). */
   lite(root: THREE.Object3D): boolean {
@@ -143,7 +151,20 @@ export class CreatureLod {
     box.setFromObject(root, true);
     const radius = box.isEmpty() ? 1.5 : box.getBoundingSphere(sphere).radius / scale;
     const lift = box.isEmpty() ? radius : (sphere.center.y - root.getWorldPosition(at).y) / scale;
-    s = { casters, hulls, radius, casting: true, hulled: true, proxied: false, lift, tris };
+    s = {
+      casters,
+      hulls,
+      radius,
+      casting: true,
+      hulled: true,
+      proxied: false,
+      lift,
+      tris,
+      r: radius,
+      near: false,
+      onScreen: false,
+      depth: 0,
+    };
     this.rigs.set(root, s);
     return s;
   }
@@ -166,14 +187,16 @@ export class CreatureLod {
       : 0;
     const cfg = WORLD_LOD.creature;
     this.seen.clear();
+    this.active.length = 0;
     this.dormant.length = 0;
     this.casting = this.hulls = this.inView = this.proxied = this.far = 0;
     this.built = 0;
-    this.capFull(roots, camera);
-    for (const root of roots) {
+    for (let i = 0; i < roots.length; i++) {
+      const root = roots[i]!;
       if (!root.visible) continue;
       const s = this.state(root);
       this.seen.add(root);
+      this.active.push(root);
       root.getWorldPosition(at);
       const r = s.radius * (root.scale.x || 1);
       sphere.set(at, r + cfg.shadowReach);
@@ -182,8 +205,17 @@ export class CreatureLod {
       const onScreen = near && frustum.intersectsSphere(sphere);
       if (!near) this.dormant.push(root);
       if (onScreen) this.inView++;
+      s.r = r;
+      s.near = near;
+      s.onScreen = onScreen;
+      s.depth = Math.max(0.1, at.distanceTo(camera.position));
+    }
+    this.capFull();
+    for (let i = 0; i < this.active.length; i++) {
+      const root = this.active[i]!;
+      const s = this.rigs.get(root)!;
+      const { r, near, onScreen, depth } = s;
       // On-screen height in CSS pixels, from the distance along the view.
-      const depth = Math.max(0.1, at.distanceTo(camera.position));
       const px = focal ? (2 * r * focal) / depth : Infinity;
       const min = level >= 3 ? Infinity : level >= 2 ? cfg.hullMinPx : 0;
       const band = s.hulled ? 1 - cfg.band : 1 + cfg.band;
@@ -236,28 +268,27 @@ export class CreatureLod {
    * and one farther to the impostor tier, so how many creatures crowd the view no longer
    * swings the frame's triangles.
    */
-  private capFull(roots: readonly THREE.Object3D[], camera: THREE.Camera): void {
+  private capFull(): void {
     const cfg = WORLD_LOD.creature;
     this.capped.clear();
     this.toFar.clear();
     this.cappedCount = 0;
     if (!Number.isFinite(this.fullTrisCap)) return;
     this.order.length = 0;
-    for (const root of roots) {
-      if (!root.visible) continue;
-      const s = this.state(root);
-      root.getWorldPosition(at);
-      sphere.set(at, s.radius * (root.scale.x || 1) + cfg.shadowReach);
-      if (!frustum.intersectsSphere(sphere)) continue;
-      const depth = at.distanceTo(camera.position);
-      if (depth > cfg.impostorFrom * (this.impostors?.has(root) ? 1 - cfg.band : 1 + cfg.band))
-        continue;
-      this.order.push([root, depth]);
-    }
-    this.order.sort((a, b) => a[1] - b[1]);
-    let used = 0;
-    for (const [root, depth] of this.order) {
+    for (let i = 0; i < this.active.length; i++) {
+      const root = this.active[i]!;
       const s = this.rigs.get(root)!;
+      if (!s.near) continue;
+      if (s.depth > cfg.impostorFrom * (this.impostors?.has(root) ? 1 - cfg.band : 1 + cfg.band))
+        continue;
+      this.order.push(root);
+    }
+    this.order.sort(this.byDepth);
+    let used = 0;
+    for (let i = 0; i < this.order.length; i++) {
+      const root = this.order[i]!;
+      const s = this.rigs.get(root)!;
+      const depth = s.depth;
       const near = depth <= this.proxyFrom * (s.proxied ? 1 - cfg.band : 1 + cfg.band);
       const stand = proxyTris(root, depth);
       const cost = near ? s.tris : stand;
