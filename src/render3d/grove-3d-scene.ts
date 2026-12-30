@@ -2190,15 +2190,21 @@ export class Grove3dScene {
     this.actors.forEachPusher(this.nearPushers.offer);
     this.nearPushers.end();
     this.props.blades.rotation.z += dt * 0.6;
-    this.water.update(this.time.value, this.sky.sun, this.sky.hemi);
-    this.sky.tick(this.time.value);
+    const animT = this.reduceMotion ? 0 : this.time.value;
+    this.water.update(animT, this.sky.sun, this.sky.hemi);
+    this.sky.tick(animT);
     // R11 lane D: drawn regions (streamed chunks, loaded and seamless borders), and the sun's
     // shadow box held on the Keeper and snapped to its texel grid (WORLD-56).
     this.regions.frame(world, world.keeper.pos, this.time.value, this.reduceMotion, this.camPos);
     if (!this.shedCave) snapShadow(this.sky.sun, this.camTarget);
     PARTICLE_TIME.value = this.time.value;
     this.weather.update(world, this.treeAt.values(), dt, this.time.value, this.camTarget);
-    this.puddles.update(world);
+    const puddleLight = THREE.MathUtils.clamp(
+      this.sky.sun.intensity * 0.22 + this.sky.hemi.intensity * 0.75,
+      0.3,
+      1.1,
+    );
+    this.puddles.update(world, animT, this.reduceMotion, puddleLight);
     this.updateAmbient(world);
     this.regionLife.update(world, this.time.value, this.reduceMotion);
     this.regionMarks.update(world, this.time.value, this.reduceMotion);
