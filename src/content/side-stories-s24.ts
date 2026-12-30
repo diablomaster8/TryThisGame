@@ -447,7 +447,7 @@ const HOME_CLOSE: Line[] = [
     'She read every story Nova ever brought her, and had something to say about all of them. Of course she did.',
   ),
   N(
-    'Nova stays three days, and has tea every afternoon. On the fourth she sets off over the far ridge for a long walk, with a pack you could lift with a finger. She says twice that she’ll be back.',
+    'Nova stays three days for afternoon tea. On the fourth she sets off over the far ridge with a feather-light pack, promising twice she’ll be back.',
   ),
   N('At the top she turns and waves, and doesn’t wait to see whether you wave back. She knows.'),
 ];
