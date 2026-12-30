@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DIGI_SFX_IDS,
+  HOLLOW_CUE_TO_SAMPLE,
   SOUND_TO_SAMPLE,
+  playHollowSample,
   playLayeredSample,
   playSampleById,
   resetAudioSamplesForTest,
@@ -14,12 +16,20 @@ const origFetch = globalThis.fetch;
 function makeMockCtx(decodeImpl?: () => Promise<AudioBuffer>) {
   const started: number[] = [];
   const gains: number[] = [];
+  const sources: Array<{ onended: (() => void) | null; disconnect: () => void }> = [];
   const ctx = {
-    createBufferSource: () => ({
-      buffer: null as AudioBuffer | null,
-      connect: () => {},
-      start: () => started.push(1),
-    }),
+    currentTime: 0,
+    createBufferSource: () => {
+      const src = {
+        buffer: null as AudioBuffer | null,
+        onended: null as (() => void) | null,
+        connect: () => {},
+        disconnect: () => {},
+        start: () => started.push(1),
+      };
+      sources.push(src);
+      return src;
+    },
     createGain: () => ({
       gain: {
         set value(v: number) {
@@ -30,11 +40,12 @@ function makeMockCtx(decodeImpl?: () => Promise<AudioBuffer>) {
         },
       },
       connect: () => {},
+      disconnect: () => {},
     }),
     decodeAudioData: decodeImpl ?? (async () => ({ duration: 0.25 }) as AudioBuffer),
-  } as unknown as BaseAudioContext;
+  } as unknown as BaseAudioContext & { currentTime: number };
   const dest = {} as AudioNode;
-  return { ctx, dest, started, gains };
+  return { ctx, dest, started, gains, sources };
 }
 
 afterEach(() => {
@@ -100,5 +111,51 @@ describe('audio-samples lazy WAV SFX bank (v6)', () => {
     vi.stubGlobal('OfflineAudioContext', MockOffline);
     const offCtx = new MockOffline() as unknown as BaseAudioContext;
     expect(playLayeredSample('win', offCtx, dest)).toBe(false);
+  });
+
+  it('enforces 60ms per-clip cooldown, caps concurrent voices at 8, and maps Hollow cues', () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL('../../public/audio/digi-sfx/manifest.json', import.meta.url), 'utf8'),
+    ) as { sfx: Array<{ id: string }> };
+    const manifestIds = manifest.sfx.map((s) => s.id);
+    for (const clipId of Object.values(HOLLOW_CUE_TO_SAMPLE)) {
+      expect(manifestIds).toContain(clipId);
+    }
+
+    const { ctx, dest, started, sources } = makeMockCtx();
+    for (const id of ['atk_claw', 'atk_dark', 'portal_warp', 'heal_chime', 'level_up', 'clean_sparkle', 'train_hit', 'atk_metal', 'egg_hatch']) {
+      setSampleBufferForTest(ctx, id, { duration: 0.2 } as AudioBuffer);
+    }
+
+    // Cooldown: second trigger of same clip within 60ms is skipped; after 60ms it plays.
+    ctx.currentTime = 1.0;
+    expect(playSampleById('atk_claw', ctx, dest)).toBe(true);
+    ctx.currentTime = 1.02;
+    expect(playSampleById('atk_claw', ctx, dest)).toBe(false);
+    ctx.currentTime = 1.07;
+    expect(playSampleById('atk_claw', ctx, dest)).toBe(true);
+    expect(started).toHaveLength(2);
+
+    // Concurrent voice cap: 8 total active voices allowed; 9th is skipped until one ends.
+    const clips = ['atk_dark', 'portal_warp', 'heal_chime', 'level_up', 'clean_sparkle', 'train_hit'];
+    for (const id of clips) {
+      expect(playSampleById(id, ctx, dest)).toBe(true);
+    }
+    expect(started).toHaveLength(8);
+    expect(playSampleById('atk_metal', ctx, dest)).toBe(false);
+
+    // Ending one voice frees a slot.
+    sources[0]!.onended?.();
+    expect(playSampleById('atk_metal', ctx, dest)).toBe(true);
+    expect(started).toHaveLength(9);
+
+    // Hollow cue mapping works for boss:* and named cues.
+    sources[1]!.onended?.();
+    ctx.currentTime = 1.2;
+    expect(playHollowSample('boss:2', ctx, dest)).toBe(true);
+    sources[2]!.onended?.();
+    expect(playHollowSample('waypoint', ctx, dest)).toBe(true);
+    expect(playHollowSample('notice', ctx, dest)).toBe(false);
+    resetAudioSamplesForTest(ctx);
   });
 });

@@ -14,7 +14,7 @@ import { HOLLOW_CUE_NOTES, type HollowNoteCue } from '../config/tuning-r17d1';
 import { AUDIO_MIX, CHIRP_VOICE, MUSIC_DUCK, SONG_TRIM_DB } from '../config/tuning-more/audio-mix';
 import { PLAIN_VOICE, type ChirpVoice } from './chirp-voice';
 import { playSfxVoices } from './audio-sfx';
-import { playLayeredSample } from './audio-samples';
+import { playHollowSample, playLayeredSample } from './audio-samples';
 import { SONGS, type Inst, type Note, type Song, type Track } from './audio-songs';
 export type SoundName =
   | 'tap'
@@ -414,7 +414,7 @@ function fadeOut(p: Playing): void {
   clearInterval(p.timer);
   if (!ctx) return;
   p.gain.gain.cancelScheduledValues(ctx.currentTime);
-  p.gain.gain.setValueAtTime(p.gain.gain.value, ctx.currentTime);
+  p.gain.gain.setValueAtTime(Math.max(0.0001, p.gain.gain.value), ctx.currentTime);
   p.gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
   const g = p.gain;
   window.setTimeout(() => g.disconnect(), 1200);
@@ -656,9 +656,9 @@ function tone(
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, t0);
-  if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + durMs / 1000);
-  g.gain.setValueAtTime(gain, t0);
+  osc.frequency.setValueAtTime(Math.max(1, freq), t0);
+  if (slideTo && slideTo > 0) osc.frequency.exponentialRampToValueAtTime(slideTo, t0 + durMs / 1000);
+  g.gain.setValueAtTime(Math.max(0.0001, gain), t0);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs / 1000);
   osc.connect(g).connect(sfxBus);
   osc.start(t0);
@@ -848,7 +848,7 @@ function burst(startMs: number, durMs: number, gain: number, cutoff: number): vo
   f.type = 'lowpass';
   f.frequency.value = cutoff;
   const g = ctx.createGain();
-  g.gain.setValueAtTime(gain, t0);
+  g.gain.setValueAtTime(Math.max(0.0001, gain), t0);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs / 1000);
   src.connect(f).connect(g).connect(sfxBus);
   src.start(t0);
@@ -1224,6 +1224,14 @@ export type HollowCue =
 
 export function playHollowCue(cue: HollowCue): void {
   if (!sfxEnabled || !unlocked || !ctx) return;
+  if (
+    cue.startsWith('boss:') ||
+    cue === 'drop:legendary' ||
+    cue === 'drop:set' ||
+    cue === 'bossDown'
+  ) {
+    duckMusic(MUSIC_DUCK.sting, MUSIC_DUCK.stingMs);
+  }
   try {
     if (cue === 'notice') {
       tone(1400, 0, 60, 'square', 0.035);
@@ -1261,6 +1269,7 @@ export function playHollowCue(cue: HollowCue): void {
       tone(root * 1.5, 120, 380, 'sawtooth', 0.04);
       tone(root * 2, 260, 520, 'square', 0.035, root * 1.89);
     }
+    playHollowSample(cue, ctx, sfxBus);
   } catch {
     // As above.
   }

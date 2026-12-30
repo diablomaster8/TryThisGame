@@ -288,6 +288,16 @@ describe('voices of the lessons, chirps, motifs and Hollow cues', () => {
       'boss:9',
     ] as const)
       run(cue, () => audio.playHollowCue(cue));
+
+    // Boss and legendary drop cues briefly duck the music bus.
+    audio.playHollowCue('boss:0');
+    expect(audio.musicDuckLevel()).toBe(MUSIC_DUCK.sting);
+    timers.flush();
+    expect(audio.musicDuckLevel()).toBe(1);
+    audio.playHollowCue('drop:legendary');
+    expect(audio.musicDuckLevel()).toBe(MUSIC_DUCK.sting);
+    timers.flush();
+    expect(audio.musicDuckLevel()).toBe(1);
   });
 
   it('keeps every performed note inside the fixed sets (no lyrics, no stray tune)', async () => {
