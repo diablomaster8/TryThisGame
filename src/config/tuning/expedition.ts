@@ -19,6 +19,8 @@ export const EXPEDITION = {
   groundY: 214,
   gravity: 1100,
   jumpVelocity: 360,
+  /** Pre-landing jump input buffer (ms) so taps just before touching down still jump. */
+  jumpBufferMs: 100,
   /** Holding the jump cancels this much gravity for up to holdMaxMs. */
   holdGravityCancel: 650,
   holdMaxMs: 260,

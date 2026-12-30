@@ -110,7 +110,7 @@ export class RaceScreen {
       (e) => {
         if (this.root.hidden || e.repeat) return;
         if (e.key === 'Escape') this.finish();
-        if (e.key === ' ') {
+        if (e.key === ' ' && this.results.hidden) {
           e.preventDefault();
           this.cheer();
         }

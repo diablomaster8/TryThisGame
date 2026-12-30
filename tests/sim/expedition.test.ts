@@ -63,6 +63,40 @@ describe('expedition run', () => {
     expect(run.runnerVy).toBe(vyBefore);
   });
 
+  it('buffers a jump pressed shortly before landing and fires on touchdown', () => {
+    const run = createRun(2);
+    jumpPressed(run);
+    jumpReleased(run);
+    // Step until just before landing (within jumpBufferMs).
+    while (!run.onGround) {
+      stepRun(run, STEP);
+      if (!run.onGround && run.runnerVy > 0 && run.runnerY >= EXPEDITION.groundY - 12) {
+        jumpPressed(run);
+        jumpReleased(run);
+        break;
+      }
+    }
+    expect(run.onGround).toBe(false);
+    while (run.fun.jumps === 0) stepRun(run, STEP);
+    expect(run.fun.jumps).toBe(1);
+    expect(run.onGround).toBe(false);
+    expect(run.runnerVy).toBe(-EXPEDITION.jumpVelocity);
+  });
+
+  it('expires an early jump buffer if pressed too long before landing', () => {
+    const run = createRun(2);
+    jumpPressed(run);
+    jumpReleased(run);
+    runFor(run, 100);
+    jumpPressed(run);
+    jumpReleased(run);
+    // Wait out the rest of the jump (> jumpBufferMs).
+    while (run.fun.jumps === 0) stepRun(run, STEP);
+    expect(run.fun.jumps).toBe(1);
+    expect(run.onGround).toBe(true);
+    expect(run.runnerVy).toBe(0);
+  });
+
   it('hitting obstacles costs Shells but never ends the run', () => {
     // Never jump: every obstacle is hit.
     const run = createRun(11);

@@ -9,7 +9,7 @@ import type { SpriteSheet } from '../../render/sprites/atlas';
 import type { Grove3dScene } from '../../render3d/grove-3d-scene';
 import { selectMinigameView } from '../../render3d/minigame-layout';
 import type { GraphicsMode, Nubbin, NubbinType, Rewards } from '../../sim/types';
-import { button, el } from '../../ui/dom';
+import { button, dialogFocus, el } from '../../ui/dom';
 import { ExpeditionPixelView } from './pixel-view';
 import { createRun, jumpPressed, jumpReleased, stepRun, superlative, type RunState } from './run';
 import type { ExpeditionTheme, ExpeditionView } from './view';
@@ -57,6 +57,7 @@ export class ExpeditionScreen {
   /** True while the 3D chunk and stage are on their way; the run waits. */
   private loading3d = false;
   private readonly abort = new AbortController();
+  private readonly resultsFocus: ReturnType<typeof dialogFocus>;
 
   /** R0318: a loading tip under "Setting the stage…", set before `start`. */
   loadTip = '';
@@ -68,13 +69,15 @@ export class ExpeditionScreen {
     this.results = el('div', 'modal');
     this.results.hidden = true;
     const card = el('div', 'modal-card');
-    card.appendChild(el('h2', undefined, UI_TEXT.expeditionResults));
+    const heading = el('h2', undefined, UI_TEXT.expeditionResults);
+    card.appendChild(heading);
     this.resultsBody = el('div');
     card.append(
       this.resultsBody,
       button(UI_TEXT.backToGrove, () => this.finish(), 'btn btn-primary'),
     );
     this.results.appendChild(card);
+    this.resultsFocus = dialogFocus(this.results, card, heading);
     this.quitBtn = button('✕', () => this.finish(), 'btn btn-icon quit');
     this.quitBtn.setAttribute('aria-label', UI_TEXT.quitMinigame);
     this.quitBtn.title = UI_TEXT.quitMinigame;
@@ -117,7 +120,7 @@ export class ExpeditionScreen {
       (e) => {
         if (this.root.hidden || e.repeat) return;
         if (e.key === 'Escape') this.finish();
-        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') press(e);
+        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') press(e);
       },
       { signal },
     );
@@ -125,7 +128,7 @@ export class ExpeditionScreen {
       'keyup',
       (e) => {
         if (this.root.hidden) return;
-        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') release();
+        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') release();
       },
       { signal },
     );
@@ -223,6 +226,7 @@ export class ExpeditionScreen {
 
   private finish(): void {
     this.hideTip();
+    if (!this.results.hidden) this.resultsFocus.closed();
     this.results.remove();
     const rewards = this.run?.rewards ?? { shells: 0, essences: {}, critters: {} };
     cancelAnimationFrame(this.rafId);
@@ -322,6 +326,7 @@ export class ExpeditionScreen {
     for (const line of lines) this.resultsBody.appendChild(el('p', undefined, line));
     this.root.appendChild(this.results);
     this.results.hidden = false;
+    this.resultsFocus.opened();
   }
 
   dispose(): void {
