@@ -521,3 +521,17 @@ describe('speed runs (R0187)', () => {
     expect(world.hollow.records).toBeTruthy();
   });
 });
+
+it('encounters each Tide creature in its home act', () => {
+  for (const [act, ids] of [
+    [0, ['rootynmane']],
+    [4, ['duskorajaw', 'duskalmote']],
+  ] as const) {
+    const seen = new Set<string>();
+    for (let s = 1; s <= 30 && ids.some((id) => !seen.has(id)); s++) {
+      const floor = actFloor(s * 131, act, actStartDepth(act), 4);
+      for (const w of floor.wildSpots) seen.add(w.species);
+    }
+    for (const id of ids) expect(seen.has(id), id).toBe(true);
+  }
+});

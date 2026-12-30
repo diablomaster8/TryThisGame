@@ -296,6 +296,26 @@ export const SPECIES_ART: Record<string, CreatureSpec> = {
     legs: 'long',
   }),
   // Single stage, so one look for life: between the old baby and grown sizes.
+  rootynmane: spec(pal(C.teal, C.deepGreen, C.cream, C.orange, C.sunYellow), {
+    wings: 'bat',
+    crest: 'twinHorns',
+    tail: 'long',
+    arms: 'claws',
+    eyes: 'cute',
+  }),
+  duskorajaw: spec(pal(C.teal, C.moonPurple, C.cream, C.rose, C.sunYellow), {
+    plan: 'serpent',
+    ears: 'fins',
+    tail: 'curl',
+    arms: 'none',
+    eyes: 'cute',
+  }),
+  duskalmote: spec(pal(C.cream, C.lavender, C.blush, C.violet, C.sunYellow), {
+    ears: 'tallPointed',
+    crest: 'forelock',
+    tail: 'long',
+    eyes: 'cute',
+  }),
   rootoswoop: spec(pal(C.wood, C.deepGreen, C.teal, C.sunYellow, C.ink), {
     wings: 'feather',
     crest: 'forelock',

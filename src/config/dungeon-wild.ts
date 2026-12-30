@@ -16,6 +16,7 @@ export const ACT_WILD: readonly (readonly string[])[] = [
     'weedbud',
     'fuzzlet',
     'rootoswoop',
+    'rootynmane',
   ],
   // Cloister: moss and lantern gold.
   [
@@ -42,5 +43,16 @@ export const ACT_WILD: readonly (readonly string[])[] = [
   // Frostbell Caves: the ice babies.
   ['floepup', 'clamlet', 'snoutling', 'swirlet', 'silkfin', 'corestar', 'droplet', 'shellpup'],
   // The Gloom: the quiet, grey-loving ones.
-  ['duskflit', 'smogpuff', 'gloplet', 'wallmime', 'oozlet', 'smudgit', 'spooklet', 'driftlet'],
+  [
+    'duskflit',
+    'smogpuff',
+    'gloplet',
+    'wallmime',
+    'oozlet',
+    'smudgit',
+    'spooklet',
+    'driftlet',
+    'duskorajaw',
+    'duskalmote',
+  ],
 ];

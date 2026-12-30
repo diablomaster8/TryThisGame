@@ -677,7 +677,8 @@ export function scatterFinds(
       ? V1_WILD_BABIES.map((id) => ({ id }))
       : SPECIES.filter(
           (s) =>
-            (floor.version > 2 || s.id !== 'rootoswoop') &&
+            (floor.version > 2 ||
+              !['rootoswoop', 'rootynmane', 'duskorajaw', 'duskalmote'].includes(s.id)) &&
             s.id !== 'chao' &&
             s.stage === 'baby' &&
             isCommonSpecies(s),
