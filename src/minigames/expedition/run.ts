@@ -37,6 +37,8 @@ export interface RunState {
   onGround: boolean;
   holdMs: number;
   holding: boolean;
+  /** Remaining pre-landing jump buffer (ms); triggers a jump on touchdown. */
+  jumpBufferMs: number;
   /** Track x where the next pattern spawns. */
   nextSpawnX: number;
   things: Thing[];
@@ -97,6 +99,7 @@ export function createRun(seed: number, kid = false): RunState {
     onGround: true,
     holdMs: 0,
     holding: false,
+    jumpBufferMs: 0,
     nextSpawnX: 360,
     things: [],
     nextId: 1,
@@ -126,6 +129,9 @@ export function jumpPressed(run: RunState): void {
     run.onGround = false;
     run.runnerVy = -EXPEDITION.jumpVelocity;
     run.holdMs = 0;
+    run.jumpBufferMs = 0;
+  } else {
+    run.jumpBufferMs = EXPEDITION.jumpBufferMs;
   }
 }
 
@@ -202,6 +208,7 @@ export function stepRun(run: RunState, dtMs: number): void {
 
   // Runner physics with a variable-height jump.
   if (!run.onGround) {
+    if (run.jumpBufferMs > 0) run.jumpBufferMs = Math.max(0, run.jumpBufferMs - dtMs);
     let g = EXPEDITION.gravity;
     if (run.holding && run.runnerVy < 0 && run.holdMs < EXPEDITION.holdMaxMs) {
       g -= EXPEDITION.holdGravityCancel;
@@ -217,6 +224,12 @@ export function stepRun(run: RunState, dtMs: number): void {
       run.fun.longestAirMs = Math.max(run.fun.longestAirMs, run.fun.airMs);
       run.fun.airMs = 0;
       run.fun.jumps += 1;
+      if (run.jumpBufferMs > 0 && !run.finished) {
+        run.onGround = false;
+        run.runnerVy = -EXPEDITION.jumpVelocity;
+        run.holdMs = 0;
+        run.jumpBufferMs = 0;
+      }
     }
   }
 
