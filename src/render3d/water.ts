@@ -16,6 +16,7 @@ import { WATER_LEVEL, groveHeight } from './terrain';
 export interface GroveWater {
   materials: THREE.ShaderMaterial[];
   fall: THREE.ShaderMaterial;
+  foam: THREE.ShaderMaterial;
   update(t: number, sun: THREE.DirectionalLight, hemi: THREE.HemisphereLight): void;
 }
 
@@ -139,6 +140,22 @@ const FALL_FRAG = /* glsl */ `
     #include <fog_fragment>
   }`;
 
+const FOAM_FRAG = /* glsl */ `
+  ${COMMON}
+  void main() {
+    vec2 p = ( vUv - 0.5 ) * 2.0;
+    float r = length( p );
+    float edge = 1.0 - smoothstep( 0.32, 1.0, r );
+    if ( edge < 0.004 ) discard;
+    float churn = wNoise( vUv * 8.0 - vec2( 0.0, uTime * 1.4 ) );
+    float core = 1.0 - smoothstep( 0.0, 0.44, r );
+    float rings = smoothstep( 0.35, 0.85, sin( r * 15.0 - uTime * 5.2 ) * 0.5 + 0.5 );
+    float mask = clamp( core * 0.85 + rings * churn * 0.85, 0.0, 1.0 ) * edge;
+    vec3 col = mix( uShallow, uFoam, mask ) + uSunColor * mask * 0.14;
+    gl_FragColor = vec4( col * clamp( uLight * 1.15, 0.35, 1.15 ), mask * 0.82 );
+    #include <fog_fragment>
+  }`;
+
 function waterShader(
   shared: Record<string, THREE.IUniform>,
   frag: string,
@@ -258,7 +275,7 @@ function follow(
   sun: THREE.DirectionalLight,
   hemi: THREE.HemisphereLight,
 ): number {
-  shared.uTime!.value = t;
+  shared.uTime!.value = Number.isFinite(t) ? t : 0;
   (shared.uSunDir!.value as THREE.Vector3)
     .subVectors(sun.position, sun.target.position)
     .normalize();
@@ -371,25 +388,22 @@ export function buildGroveWater(scene: THREE.Object3D): GroveWater {
   const sheet = new THREE.Mesh(sheetGeo, fallMat);
   sheet.renderOrder = 1;
   scene.add(sheet);
-  // Churned water where it lands: foam that swells and settles.
-  const foamMat = new THREE.MeshBasicMaterial({
-    color: look.foam,
-    transparent: true,
-    opacity: 0.7,
-    depthWrite: false,
-  });
+  // Churned water where it lands: soft-edged radial foam that swells and ripples.
+  const foamMat = waterShader(shared, FOAM_FRAG);
   const foam = new THREE.Mesh(new THREE.CircleGeometry(1.4, 24), foamMat);
   foam.rotation.x = -Math.PI / 2;
   foam.position.set(first.x, WATER_LEVEL + 0.03, first.z);
+  foam.renderOrder = 1;
   scene.add(foam);
 
   return {
     materials: [pondMat, streamMat],
     fall: fallMat,
+    foam: foamMat,
     update(t, sun, hemi) {
-      const light = follow(shared, t, sun, hemi);
-      foamMat.color.set(look.foam).multiplyScalar(Math.max(light, 0.35));
-      const swell = 1 + Math.sin(t * 2.1) * 0.06;
+      void follow(shared, t, sun, hemi);
+      const safeT = Number.isFinite(t) ? t : 0;
+      const swell = 1 + Math.sin(safeT * 2.1) * 0.06;
       foam.scale.set(swell, swell, 1);
     },
   };
