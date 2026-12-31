@@ -404,6 +404,8 @@ export class StatsSheet {
     if (isEgg) {
       const f = hatchFraction(n);
       this.eggRing.style.setProperty('--hatch', `${Math.round(f * 360)}deg`);
+      this.eggRing.classList.toggle('egg-ready', n.hatchRemainingMs <= 0);
+      this.eggRing.dataset.shakes = String(n.eggShakes ?? 0);
       this.eggRing.setAttribute('aria-label', SHEET_TABS_TEXT.hatchRing(Math.round(f * 100)));
     }
     this.faces.hidden = young;

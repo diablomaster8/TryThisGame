@@ -113,6 +113,12 @@ export class RaceScreen {
         if (e.key === ' ' && this.results.hidden) {
           e.preventDefault();
           this.cheer();
+        } else if (
+          (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') &&
+          this.results.hidden
+        ) {
+          e.preventDefault();
+          this.cheer();
         }
       },
       { signal },
