@@ -46,6 +46,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'The stone has moved. Half an inch. I have my eye on it.',
       'There is a pie on a windowsill somewhere. Not mine. Probably.',
       'Dig, plant, wait. The waiting is the hard bit and the only bit that works.',
+      'The watering can has a dent shaped like my knee. We don’t talk about it.',
     ]),
     QUIET([
       'I covered the young beds tonight. Just in case.',
@@ -108,6 +109,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'I fixed the bell. It now rings by itself. Improvement.',
       'Sit still? I can sit still. Watch. There. Done.',
       'If you smell smoke, it’s not me. If it’s blue smoke, it’s me.',
+      'I painted racing stripes on the lantern shed. It looks faster already.',
     ]),
     QUIET([
       'I’m not running tonight. Feels wrong to.',
@@ -170,6 +172,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Byte and I disagree about everything. It’s very productive.',
       'Tiny screwdriver, tiny screw, tiny success.',
       'The robot has a name now. It chose it. It’s a beep.',
+      'My arcade cabinet only drops frames when Byte watches. Performance anxiety.',
     ]),
     QUIET([
       'The robot won’t leave my side tonight. Neither will I, from it.',
@@ -263,6 +266,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Pixel’s robot beeped at me in a sarcastic tone. Robots can’t do that. Yet.',
       'Timed my lunch. Personal best. Regret it slightly.',
       'You took four seconds to say hello. Average is three. Just saying.',
+      'I sorted my pencils by sharpness. Two of them are under observation.',
     ]),
     QUIET([
       'I stopped the stopwatches. Didn’t seem right to count tonight.',
@@ -325,6 +329,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Your Grove is my favourite stop. Don’t tell the other stops.',
       'Asked the river for directions. It just went on ahead.',
       'A wanderer’s secret: carry string. Nobody knows why. Carry string.',
+      'I drew a tiny house on the edge of my map. Just so the empty bit feels welcome.',
     ]),
     QUIET([
       'I’ve walked through long nights before. They end. I promise.',
