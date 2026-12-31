@@ -332,7 +332,9 @@ export class SheetCache {
       return last.sheet;
     }
     const sheet = this.nubbinSheet(n, key);
-    this.lastFor.set(n.id, { key, sheet });
+    if (sheet.frames.size > 0 && (!last || last.key !== key || last.sheet !== sheet)) {
+      this.lastFor.set(n.id, { key, sheet });
+    }
     return sheet;
   }
 

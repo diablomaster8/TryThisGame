@@ -35,8 +35,9 @@ export class GovMemory {
   }
 
   note(value: GovMemoryValue, nowMs: number): void {
+    if (nowMs - this.lastMs < GOV_MEMORY.everyMs) return;
     const s = JSON.stringify(value);
-    if (s === this.last || nowMs - this.lastMs < GOV_MEMORY.everyMs) return;
+    if (s === this.last) return;
     this.last = s;
     this.lastMs = nowMs;
     try {

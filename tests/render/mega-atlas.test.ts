@@ -196,6 +196,28 @@ describe('MegaAtlas', () => {
     atlas.flush(renderer);
     expect(copies).toHaveLength(1);
   });
+
+  it('retains smaller recently-used sheets past an oversized one during repack', () => {
+    const atlas = new MegaAtlas(100, fakeSurface(), 1);
+    const small = sheet(20, 20);
+    const big = sheet(60, 60);
+    const filler = sheet(40, 20);
+    atlas.beginFrame();
+    atlas.place(small);
+    atlas.place(big);
+    atlas.place(filler);
+    // Two frames later, `small` and `big` are in `rest`. Fill the rest of the page to trigger repack.
+    atlas.beginFrame();
+    atlas.beginFrame();
+    const pinned = sheet(50, 50);
+    const incoming = sheet(50, 50);
+    atlas.place(pinned);
+    expect(atlas.place(incoming)).not.toBeNull();
+    // `big` (60x60) cannot fit under the 75px headroom below the 50px shelf,
+    // but `small` (20x20) still fits in the remaining headroom space.
+    expect(atlas.has(big)).toBe(false);
+    expect(atlas.has(small)).toBe(true);
+  });
 });
 
 describe('SpriteBatch with an evicting atlas', () => {
