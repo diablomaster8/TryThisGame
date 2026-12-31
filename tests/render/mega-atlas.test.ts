@@ -218,6 +218,22 @@ describe('MegaAtlas', () => {
     expect(atlas.has(big)).toBe(false);
     expect(atlas.has(small)).toBe(true);
   });
+
+  it('packs small sheets onto the shortest fitting shelf instead of fragmenting tall shelves', () => {
+    const atlas = new MegaAtlas(100, fakeSurface(), 1);
+    atlas.beginFrame();
+    const tall1 = sheet(60, 80);
+    const short1 = sheet(50, 20);
+    const short2 = sheet(30, 20);
+    const tall2 = sheet(40, 80);
+    // tall1 opens shelf 0 (y=0, h=80, x=60); short1 (50w) does not fit on shelf 0, so it opens shelf 1 (y=80, h=20, x=50).
+    // short2 (30x20) fits on both shelves, and must pick shelf 1 (best-fit h=20) rather than shelf 0 (h=80), leaving room for tall2.
+    expect(atlas.place(tall1)).toMatchObject({ x: 0, y: 0 });
+    expect(atlas.place(short1)).toMatchObject({ x: 0, y: 80 });
+    expect(atlas.place(short2)).toMatchObject({ x: 50, y: 80 });
+    expect(atlas.place(tall2)).toMatchObject({ x: 60, y: 0 });
+    expect(atlas.generation).toBe(0);
+  });
 });
 
 describe('SpriteBatch with an evicting atlas', () => {

@@ -177,12 +177,22 @@ async function carryOver(oldNames) {
   for (const name of oldNames) {
     try {
       const old = await caches.open(name);
+      const eligible = [];
       for (const req of await old.keys()) {
         const path = new URL(req.url).pathname;
-        if (!HASHED.test(path) || !inBuild(path) || (await cache.match(req, ANY))) continue;
-        const res = await old.match(req, ANY);
-        if (res) await cache.put(req, res).catch(() => undefined);
+        if (HASHED.test(path) && inBuild(path)) eligible.push(req);
       }
+      let next = 0;
+      const worker = async () => {
+        while (next < eligible.length) {
+          const req = eligible[next++];
+          if (await cache.match(req, ANY)) continue;
+          const res = await old.match(req, ANY);
+          if (res) await cache.put(req, res).catch(() => undefined);
+        }
+      };
+      const workers = Math.min(6, eligible.length);
+      if (workers > 0) await Promise.all(Array.from({ length: workers }, worker));
     } catch {
       // A cache that cannot be read is simply dropped.
     }

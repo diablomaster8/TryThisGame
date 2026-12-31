@@ -289,4 +289,18 @@ describe('service worker (TECH-43)', () => {
     const res = await sw.get(`${ORIGIN}/`, {}, 'navigate');
     expect(await res!.text()).toBe('shell');
   });
+
+  it('carries over multiple hashed chunks from old caches in parallel on activate', async () => {
+    const sw = boot({ active: true });
+    const oldCache = new FakeCache();
+    const urls = Array.from({ length: 10 }, (_, i) => `${ORIGIN}/assets/mod${i}-Ab12Cd34.js`);
+    for (const u of urls) await oldCache.put(u, new Response(`body:${u}`));
+    await oldCache.put(`${ORIGIN}/plain.txt`, new Response('skip-me'));
+    sw.caches.set('grove-old', oldCache);
+    await sw.fire('activate');
+    const nextCache = sw.caches.get('grove-new')!;
+    for (const u of urls) expect(nextCache.store.has(u)).toBe(true);
+    expect(nextCache.store.has(`${ORIGIN}/plain.txt`)).toBe(false);
+    expect(sw.caches.has('grove-old')).toBe(false);
+  });
 });

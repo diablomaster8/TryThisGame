@@ -129,6 +129,7 @@ function costumeColors(colors: ChaoColors, n: Nubbin): ChaoColors {
 }
 
 /** HOT load time: the stand-in a streamed sheet returns before it is baked (no frames). */
+const EMPTY_PARTS = ALL_PART_SLOTS.map(() => '-').join(',');
 let emptySheet: SpriteSheet | null = null;
 function streamingStandIn(): SpriteSheet {
   if (!emptySheet) {
@@ -150,6 +151,8 @@ function streamingStandIn(): SpriteSheet {
 export class SheetCache {
   private readonly sheets = new Map<string, { sheet: SpriteSheet; usedMs: number }>();
   private readonly overrides = new Map<string, SpriteSheet>();
+  /** Conservative lower bound on `usedMs` in `sheets` so `evict` skips $O(N \log N)$ work when nothing is stale. */
+  private minUsedMs = Infinity;
   /** HOT load time: inside `streamed`, and the first frame (`FRAME_WORK.frame`) it ran in. */
   private streaming = false;
   private streamFirstFrame = -1;
@@ -196,6 +199,7 @@ export class SheetCache {
     FRAME_WORK.bakes++;
     FRAME_WORK.bakeMs += performance.now() - t0;
     this.sheets.set(key, { sheet, usedMs: now });
+    if (now < this.minUsedMs) this.minUsedMs = now;
     if (this.sheets.size > this.limits.maxSheets) this.evict(now);
     return sheet;
   }
@@ -264,13 +268,19 @@ export class SheetCache {
    * dropped sheet is simply rebuilt the next time something asks for it.
    */
   private evict(now: number): void {
+    if (now - this.minUsedMs < this.limits.idleMs) return;
     const stale = [...this.sheets].filter(([, e]) => now - e.usedMs >= this.limits.idleMs);
-    stale.sort((a, b) => a[1].usedMs - b[1].usedMs);
-    for (const [key, e] of stale) {
-      if (this.sheets.size <= this.limits.maxSheets) break;
-      this.sheets.delete(key);
-      e.sheet.dispose();
+    if (stale.length > 0) {
+      stale.sort((a, b) => a[1].usedMs - b[1].usedMs);
+      for (const [key, e] of stale) {
+        if (this.sheets.size <= this.limits.maxSheets) break;
+        this.sheets.delete(key);
+        e.sheet.dispose();
+      }
     }
+    let min = Infinity;
+    for (const e of this.sheets.values()) if (e.usedMs < min) min = e.usedMs;
+    this.minUsedMs = min;
   }
 
   /**
@@ -284,17 +294,31 @@ export class SheetCache {
       : base;
   }
 
+  private static partsKey(n: Nubbin): string {
+    const steps = partSteps(n);
+    let out = '';
+    for (let i = 0; i < ALL_PART_SLOTS.length; i++) {
+      const s = ALL_PART_SLOTS[i]!;
+      const id = n.parts[s];
+      out += (i > 0 ? ',' : '') + (id ? `${id}@${steps[s] ?? 1}` : '-');
+    }
+    return out;
+  }
+
   private static baseKey(n: Nubbin): string {
     if (n.stage === 'egg') return `egg:${n.eggColor}:${n.species}`;
     if (n.stage === 'cocoon') return cocoonKey(n);
     const sh = n.shadow ? (n.bond ? 'shb' : 'sh') : '-';
     if (n.species !== 'chao') return `species:${nubbinArtId(n)}:${sh}`;
     // Each filled slot carries its size step (LOOK-36): a level crossing a step redraws.
-    const steps = partSteps(n);
-    const parts = ALL_PART_SLOTS.map((s) => {
-      const id = n.parts[s];
-      return id ? `${id}@${steps[s] ?? 1}` : '-';
-    }).join(',');
+    let hasParts = false;
+    for (let i = 0; i < ALL_PART_SLOTS.length; i++) {
+      if (n.parts[ALL_PART_SLOTS[i]!]) {
+        hasParts = true;
+        break;
+      }
+    }
+    const parts = hasParts ? SheetCache.partsKey(n) : EMPTY_PARTS;
     const hat = n.hat ?? '-';
     const wear = wornExtras(n).join('+') || '-';
     // R0427: the rainbow dye's token carries the ring step, so the sheet re-bakes as it drifts.
@@ -566,5 +590,6 @@ export class SheetCache {
   dispose(): void {
     for (const e of this.sheets.values()) e.sheet.dispose();
     this.sheets.clear();
+    this.minUsedMs = Infinity;
   }
 }
