@@ -1,12 +1,13 @@
 import { ROLL } from '../config/tuning-move';
 import { ShakeDetector } from './shake';
 import { isSimpleTap, pickSlopPx, simpleTouchOn } from './simple-touch';
-import { THROW } from '../config/tuning';
+import { INPUT, THROW } from '../config/tuning';
 import type { PickHit, Picker } from '../render/picker';
 import type { Command, DecorKind, Flavor, TileKind, ToyKind, Vec2 } from '../sim/types';
 import type { Camera, Object3D } from 'three';
 import { isControlTarget, isGameKey } from './keys';
 import {
+  dragThresholdPx,
   INSPECT_EVENT,
   INSPECT_KINDS,
   isDrag,
@@ -217,6 +218,7 @@ export class GameInput {
 
   private readonly onLeave = (e: PointerEvent): void => {
     this.host.hover?.(null);
+    if (e.pointerType === 'mouse' && !this.dragging) this.surface.style.cursor = '';
     // A mouse that leaves with no button held is certainly up, whatever the surface heard.
     if (e.pointerType === 'mouse' && e.buttons === 0) {
       this.down.delete(e.pointerId);
@@ -520,10 +522,18 @@ export class GameInput {
     if (now - this.lastHoverMs < 50) return;
     this.lastHoverMs = now;
     const hit = this.pickNear(e.clientX, e.clientY);
-    if (this.host.placing?.()?.mode === 'decor') this.host.placeHover?.(hit?.ground ?? null);
+    const placing = this.host.placing?.();
+    if (placing?.mode === 'decor') this.host.placeHover?.(hit?.ground ?? null);
     const tappable =
       hit && hit.kind !== 'ground' && hit.kind !== 'tree' ? hit : hit?.kind === 'tree' ? hit : null;
     this.host.hover?.(tappable ? { kind: tappable.kind, id: tappable.id } : null);
+    this.surface.style.cursor = placing
+      ? 'crosshair'
+      : tappable?.kind === 'nubbin' && this.host.canGrab(tappable.id)
+        ? 'grab'
+        : tappable
+          ? 'pointer'
+          : '';
   };
 
   /**
@@ -610,7 +620,18 @@ export class GameInput {
     }
     const moved = Math.hypot(e.clientX - this.downClient.x, e.clientY - this.downClient.z);
     const held = now - this.downAt;
-    if (isTap(e.pointerType, moved, held) || (simpleTouchOn() && isSimpleTap(moved, held)))
+    const nonDraggableTarget =
+      this.pressed !== null &&
+      !(this.pressed.kind === 'nubbin' && this.host.canGrab(this.pressed.id));
+    const gentleWobble =
+      nonDraggableTarget &&
+      moved <= dragThresholdPx(e.pointerType) * 1.5 &&
+      held <= INPUT.tapMaxMs;
+    if (
+      isTap(e.pointerType, moved, held) ||
+      gentleWobble ||
+      (simpleTouchOn() && isSimpleTap(moved, held))
+    )
       this.tap(e);
     this.pressed = null;
   };

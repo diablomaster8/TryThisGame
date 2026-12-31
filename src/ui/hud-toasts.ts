@@ -60,6 +60,7 @@ export function makeToaster(host: HTMLElement): (text: string, ms?: number) => v
       const { text, ms } = queue.shift()!;
       const t = document.createElement('div');
       t.className = 'toast';
+      t.setAttribute('role', 'status');
       t.textContent = text;
       host.appendChild(t);
       visible++;
@@ -75,6 +76,11 @@ export function makeToaster(host: HTMLElement): (text: string, ms?: number) => v
     const now = performance.now();
     const last = lastShown.get(text);
     if (last !== undefined && now - last < TOASTS.repeatMs) return;
+    if (lastShown.size > 50) {
+      for (const [k, ts] of lastShown) {
+        if (now - ts >= TOASTS.repeatMs) lastShown.delete(k);
+      }
+    }
     lastShown.set(text, now);
     queue.push({ text, ms });
     while (queue.length > TOASTS.maxQueued) queue.shift();

@@ -274,13 +274,24 @@ export class ExpeditionScreen {
   };
 
   private updateHud(run: RunState, live: boolean): void {
-    this.hud.textContent = live
-      ? run.kid
-        ? `🐚 ${run.shells}`
-        : `🐚 ${run.shells}  ·  ${Math.max(0, Math.ceil((run.durationMs - run.timeMs) / 1000))}s`
-      : this.loadTip
+    if (!live) {
+      this.hud.textContent = this.loadTip
         ? `${UI_TEXT.stageLoading} ${this.loadTip}`
         : UI_TEXT.stageLoading;
+      return;
+    }
+    if (run.kid) {
+      this.hud.textContent = `🐚 ${run.shells}`;
+      return;
+    }
+    const secs = Math.max(0, Math.ceil((run.durationMs - run.timeMs) / 1000));
+    const ess = Object.values(run.rewards.essences).reduce((a, b) => a + (b ?? 0), 0);
+    const crit = Object.values(run.rewards.critters).reduce((a, b) => a + (b ?? 0), 0);
+    const parts = [`🐚 ${run.shells}`];
+    if (ess > 0) parts.push(`✨ ${ess}`);
+    if (crit > 0) parts.push(`🐾 ${crit}`);
+    parts.push(`${secs}s`);
+    this.hud.textContent = parts.join('  ·  ');
   }
 
   /** R0324: a bumped obstacle says something (or doesn't, for a rock), once per hit. */
