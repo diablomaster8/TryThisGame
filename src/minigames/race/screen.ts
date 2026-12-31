@@ -124,7 +124,10 @@ export class RaceScreen {
           }
           return;
         }
-        if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+        if (e.key === ' ' && this.results.hidden) {
+          e.preventDefault();
+          this.cheer();
+        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
           e.preventDefault();
           this.cheer();
         }
