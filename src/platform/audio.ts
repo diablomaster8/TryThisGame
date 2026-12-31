@@ -15,7 +15,7 @@ import { AUDIO_MIX, CHIRP_VOICE, MUSIC_DUCK, SONG_TRIM_DB } from '../config/tuni
 import { PLAIN_VOICE, type ChirpVoice } from './chirp-voice';
 import { playSfxVoices } from './audio-sfx';
 import { playHollowSample, playLayeredSample } from './audio-samples';
-import { SONGS, type Inst, type Note, type Song, type Track } from './audio-songs';
+import { SONGS, type Note, type Song, type Timbre, type Track } from './audio-songs';
 export type SoundName =
   | 'tap'
   | 'pickup'
@@ -473,38 +473,75 @@ const mtof = (m: number): number => 440 * Math.pow(2, (m - 69) / 12);
 function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): void {
   if (!ctx) return;
   const ac = ctx;
-  switch (track.inst) {
+  const kind = track.timbre ?? track.inst;
+  // Subtle musical phrasing: downbeats lean forward, off-beats breathe softly.
+  const phrase = n.t % 3 === 0 || n.t % 4 === 0 ? 1.05 : n.t % 1 !== 0 ? 0.88 : 0.96;
+  const gVal = track.gain * phrase;
+  switch (kind) {
     case 'kick': {
       const o = ac.createOscillator();
       const g = ac.createGain();
       o.frequency.setValueAtTime(150, t0);
       o.frequency.exponentialRampToValueAtTime(45, t0 + 0.12);
-      g.gain.setValueAtTime(track.gain, t0);
+      g.gain.setValueAtTime(gVal, t0);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
       o.connect(g).connect(out);
       o.start(t0);
       o.stop(t0 + 0.3);
       return;
     }
+    case 'taiko': {
+      // Dune-style resonant frame drum: deep membrane pitch drop + warm leather transient + hall bloom.
+      const o = ac.createOscillator();
+      const og = ac.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(118, t0);
+      o.frequency.exponentialRampToValueAtTime(42, t0 + 0.18);
+      og.gain.setValueAtTime(0.0001, t0);
+      og.gain.exponentialRampToValueAtTime(gVal, t0 + 0.008);
+      og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
+      o.connect(og).connect(out);
+      if (reverbSend) {
+        const rs = ac.createGain();
+        rs.gain.value = 0.55;
+        og.connect(rs).connect(reverbSend);
+      }
+      o.start(t0);
+      o.stop(t0 + 0.52);
+
+      const buf = noiseBurst(ac, 0.09);
+      const src = ac.createBufferSource();
+      src.buffer = buf;
+      const bp = ac.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 420;
+      bp.Q.value = 1.4;
+      const ng = ac.createGain();
+      ng.gain.setValueAtTime(gVal * 0.45, t0);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+      src.connect(bp).connect(ng).connect(out);
+      src.start(t0);
+      return;
+    }
     case 'snare':
     case 'hat': {
-      const len = track.inst === 'hat' ? 0.05 : 0.14;
+      const len = kind === 'hat' ? 0.05 : 0.14;
       const buf = noiseBurst(ac, len);
       const src = ac.createBufferSource();
       src.buffer = buf;
       const f = ac.createBiquadFilter();
-      f.type = track.inst === 'hat' ? 'highpass' : 'bandpass';
-      f.frequency.value = track.inst === 'hat' ? 7000 : 1800;
+      f.type = kind === 'hat' ? 'highpass' : 'bandpass';
+      f.frequency.value = kind === 'hat' ? 7000 : 1800;
       const g = ac.createGain();
-      g.gain.setValueAtTime(track.gain, t0);
+      g.gain.setValueAtTime(gVal, t0);
       g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
       src.connect(f).connect(g).connect(out);
       src.start(t0);
-      if (track.inst === 'snare') {
+      if (kind === 'snare') {
         const o = ac.createOscillator();
         const og = ac.createGain();
         o.frequency.setValueAtTime(190, t0);
-        og.gain.setValueAtTime(track.gain * 0.6, t0);
+        og.gain.setValueAtTime(gVal * 0.6, t0);
         og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.1);
         o.connect(og).connect(out);
         o.start(t0);
@@ -515,12 +552,12 @@ function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): vo
     default:
       break;
   }
-  for (const pitch of n.p) voice(track.inst, mtof(pitch), t0, dur, track.gain, out);
+  for (const pitch of n.p) voice(kind, mtof(pitch), t0, dur, gVal, out);
 }
 
-/** A tuned voice: oscillators, a filter, an envelope, and sends to the echo and hall. */
+/** A tuned voice: oscillators, a filter, an envelope, stereo placement, and sends to echo/hall. */
 function voice(
-  inst: Inst,
+  inst: Timbre,
   freq: number,
   t0: number,
   dur: number,
@@ -533,15 +570,22 @@ function voice(
   const f = ac.createBiquadFilter();
   f.type = 'lowpass';
   const oscs: OscillatorNode[] = [];
-  const add = (type: OscillatorType, mult: number, detune: number, level: number) => {
+  const add = (
+    type: OscillatorType,
+    mult: number,
+    detune: number,
+    level: number,
+    dest: AudioNode = f,
+  ) => {
     const o = ac.createOscillator();
     o.type = type;
     o.frequency.value = freq * mult;
     o.detune.value = detune;
     const og = ac.createGain();
     og.gain.value = level;
-    o.connect(og).connect(f);
+    o.connect(og).connect(dest);
     oscs.push(o);
+    return o;
   };
   let attack = 0.01;
   let release = 0.12;
@@ -549,6 +593,9 @@ function voice(
   let hold = dur;
   let echo = 0;
   let hall = 0.4;
+  let pan = 0;
+  let useChoirFormants = false;
+
   switch (inst) {
     case 'lead':
       add('triangle', 1, -4, 0.6);
@@ -557,6 +604,62 @@ function voice(
       attack = 0.02;
       release = 0.18;
       echo = 0.5;
+      pan = -0.12;
+      break;
+    case 'celesta':
+      // Elfman wonder: crystalline bell harmonics with gentle stereo shimmer.
+      add('sine', 1, 0, 0.56);
+      add('sine', 2, 2, 0.22);
+      add('sine', 3, -2, 0.09);
+      add('sine', 4, 0, 0.03);
+      f.frequency.value = 7200;
+      attack = 0.003;
+      release = 0.78;
+      sustain = 0.14;
+      hold = Math.min(dur, 0.22);
+      echo = 0.42;
+      hall = 0.75;
+      pan = Math.max(-0.35, Math.min(0.35, (freq - 520) / 900));
+      break;
+    case 'woodwind': {
+      // Playful clarinet/oboe: warm odd-harmonic body with breathy attack and gentle vibrato.
+      const o1 = add('triangle', 1, -2, 0.58);
+      const o2 = add('sawtooth', 1, 3, 0.16);
+      add('sine', 3, 0, 0.06);
+      f.frequency.setValueAtTime(1100, t0);
+      f.frequency.linearRampToValueAtTime(2200, t0 + 0.08);
+      f.frequency.setTargetAtTime(1600, t0 + 0.1, 0.15);
+      if (dur >= 0.35) {
+        const vib = ac.createOscillator();
+        vib.frequency.value = 5.2;
+        const vg = ac.createGain();
+        vg.gain.value = 9;
+        vib.connect(vg);
+        vg.connect(o1.detune);
+        vg.connect(o2.detune);
+        oscs.push(vib);
+      }
+      attack = 0.045;
+      release = 0.16;
+      sustain = 0.82;
+      echo = 0.28;
+      hall = 0.55;
+      pan = -0.18;
+      break;
+    }
+    case 'pizz':
+      // Bouncy Elfman pizzicato strings: woody pluck with fast filter close.
+      add('triangle', 1, 0, 0.56);
+      add('sawtooth', 1, -4, 0.28);
+      f.frequency.setValueAtTime(2200, t0);
+      f.frequency.exponentialRampToValueAtTime(360, t0 + 0.14);
+      attack = 0.004;
+      release = 0.18;
+      sustain = 0.12;
+      hold = Math.min(dur, 0.14);
+      echo = 0.2;
+      hall = 0.35;
+      pan = 0.22;
       break;
     case 'pluck':
       add('sawtooth', 1, 0, 0.35);
@@ -568,6 +671,32 @@ function voice(
       sustain = 0.15;
       hold = Math.min(dur, 0.3);
       echo = 0.35;
+      pan = 0.18;
+      break;
+    case 'sub':
+      // Dune atmospheric depth: warm filtered sub-bass drone with slow breath.
+      add('sine', 1, 0, 0.72);
+      add('triangle', 1, 0, 0.22);
+      add('sawtooth', 1, 4, 0.08);
+      f.frequency.setValueAtTime(200, t0);
+      f.frequency.linearRampToValueAtTime(330, t0 + Math.min(1.5, dur * 0.45));
+      f.frequency.linearRampToValueAtTime(190, t0 + dur);
+      attack = Math.min(0.4, dur * 0.25);
+      release = 0.75;
+      sustain = 0.88;
+      hall = 0.25;
+      break;
+    case 'choir':
+      // Dune airy choral formant pad: detuned voices through parallel vowel formants.
+      useChoirFormants = true;
+      add('sawtooth', 1, -9, 0.18, g);
+      add('sawtooth', 1, 9, 0.18, g);
+      add('triangle', 2, 0, 0.08, g);
+      f.frequency.value = 680;
+      attack = Math.min(0.9, dur * 0.4);
+      release = 1.0;
+      sustain = 0.9;
+      hall = 0.85;
       break;
     case 'bass':
       add('sine', 1, 0, 0.7);
@@ -600,6 +729,7 @@ function voice(
       hold = Math.min(dur, 0.25);
       echo = 0.4;
       hall = 0.8;
+      pan = 0.15;
       break;
     case 'brass':
       add('sawtooth', 1, -5, 0.3);
@@ -623,17 +753,44 @@ function voice(
   const end = t0 + hold;
   g.gain.setValueAtTime(peak * sustain, end);
   g.gain.exponentialRampToValueAtTime(0.0001, end + release);
-  f.connect(g);
-  g.connect(out);
+
+  let tailOut: AudioNode = g;
+  if (useChoirFormants) {
+    // Route raw voices through warm lowpass + two vowel bandpass formants ("ah/oh").
+    const f1 = ac.createBiquadFilter();
+    f1.type = 'bandpass';
+    f1.frequency.value = 720;
+    f1.Q.value = 3.2;
+    const f2 = ac.createBiquadFilter();
+    f2.type = 'bandpass';
+    f2.frequency.value = 1180;
+    f2.Q.value = 4.0;
+    const mix = ac.createGain();
+    mix.gain.value = 0.7;
+    g.connect(f).connect(mix);
+    g.connect(f1).connect(mix);
+    g.connect(f2).connect(mix);
+    tailOut = mix;
+  } else {
+    f.connect(g);
+  }
+
+  if (pan !== 0 && typeof ac.createStereoPanner === 'function') {
+    const panner = ac.createStereoPanner();
+    panner.pan.value = pan;
+    tailOut.connect(panner).connect(out);
+  } else {
+    tailOut.connect(out);
+  }
   if (echo > 0 && delaySend) {
     const s = ac.createGain();
     s.gain.value = echo;
-    g.connect(s).connect(delaySend);
+    tailOut.connect(s).connect(delaySend);
   }
   if (hall > 0 && reverbSend) {
     const s = ac.createGain();
     s.gain.value = hall;
-    g.connect(s).connect(reverbSend);
+    tailOut.connect(s).connect(reverbSend);
   }
   for (const o of oscs) {
     o.start(t0);

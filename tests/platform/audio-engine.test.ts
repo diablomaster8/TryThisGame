@@ -390,6 +390,23 @@ describe('the song sequencer', () => {
     audio.suspendAudio();
     expect(ctx.suspends).toBe(2); // once on the first hide, once more after the return
   });
+
+  it('plays orchestral celesta, woodwind, pizz, sub, choir, and taiko voices without error', async () => {
+    const { audio, ctx } = await boot();
+    for (const name of ['grove', 'night', 'hollow', 'title'] as const) {
+      audio.playSong(name);
+      const before = ctx.nodes.length;
+      for (let i = 0; i < 32; i++) {
+        ctx.currentTime += 0.25;
+        timers.tick();
+      }
+      const made = ctx.nodes.slice(before);
+      expect(made.some((n) => n.kind === 'BiquadFilter'), name).toBe(true);
+      expect(made.some((n) => n.kind === 'StereoPanner'), name).toBe(true);
+      audio.stopMusic();
+      timers.flush();
+    }
+  });
 });
 
 describe('the music duck', () => {

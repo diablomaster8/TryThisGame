@@ -76,33 +76,41 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(160, 0, 160, 'sawtooth', 0.07, 60);
       break;
     case 'hatch':
-      tone(523, 0, 90);
-      tone(659, 90, 90);
-      tone(784, 180, 160);
+      tone(523, 0, 90, 'triangle', 0.055);
+      tone(659, 90, 90, 'triangle', 0.055);
+      tone(784, 180, 140, 'triangle', 0.06);
+      tone(1047, 260, 260, 'sine', 0.05, 1060);
+      tone(2093, 260, 220, 'sine', 0.02);
       break;
     case 'evolve':
-      tone(523, 0, 110);
-      tone(659, 110, 110);
-      tone(784, 220, 110);
-      tone(1047, 330, 320, 'triangle', 0.1);
+      tone(523, 0, 110, 'triangle', 0.055);
+      tone(659, 110, 110, 'triangle', 0.06);
+      tone(784, 220, 110, 'triangle', 0.065);
+      tone(1047, 330, 340, 'triangle', 0.09);
+      tone(1568, 330, 320, 'sine', 0.035);
+      tone(2093, 350, 280, 'sine', 0.02);
       break;
     case 'pet':
-      tone(900, 0, 70, 'sine', 0.06, 1200);
+      tone(784, 0, 70, 'sine', 0.05, 1120);
+      tone(1175, 45, 90, 'sine', 0.025, 1480);
       break;
     case 'buy':
-      tone(700, 0, 60, 'triangle');
-      tone(1050, 70, 100, 'triangle');
+      tone(700, 0, 60, 'triangle', 0.055);
+      tone(1050, 70, 110, 'triangle', 0.06);
+      tone(2100, 70, 90, 'sine', 0.02);
       break;
     case 'cheer':
-      tone(500, 0, 60, 'square', 0.06);
-      tone(750, 60, 60, 'square', 0.06);
-      tone(1000, 120, 120, 'square', 0.06);
+      tone(500, 0, 60, 'square', 0.05);
+      tone(750, 60, 60, 'square', 0.05);
+      tone(1000, 120, 120, 'square', 0.05);
+      tone(1500, 120, 140, 'sine', 0.025);
       break;
     case 'win':
-      tone(659, 0, 100);
-      tone(784, 100, 100);
-      tone(988, 200, 100);
-      tone(1319, 300, 300, 'triangle', 0.1);
+      tone(659, 0, 100, 'triangle', 0.06);
+      tone(784, 100, 100, 'triangle', 0.06);
+      tone(988, 200, 100, 'triangle', 0.065);
+      tone(1319, 300, 320, 'triangle', 0.09);
+      tone(1976, 300, 280, 'sine', 0.03);
       break;
     case 'drip':
       tone(1500, 0, 50, 'sine', 0.03, 700);
@@ -129,20 +137,23 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(440, 80, 180, 'sine', 0.04, 300);
       break;
     case 'stepDeck':
-      tone(210, 0, 40, 'triangle', 0.035, 170);
+      tone(195, 0, 44, 'triangle', 0.038, 145);
+      burst(0, 24, 0.015, 750);
       break;
     case 'stepStone':
-      tone(1400, 0, 18, 'triangle', 0.012);
+      tone(1350, 0, 18, 'triangle', 0.014, 980);
+      burst(0, 16, 0.012, 2400);
       break;
     // R0351: a muffled "hey" from inside a shaken egg: two low, soft rising notes.
     case 'eggHey':
-      tone(330, 0, 70, 'sine', 0.03, 420);
-      tone(392, 80, 90, 'sine', 0.025, 520);
+      tone(330, 0, 70, 'sine', 0.032, 420);
+      tone(392, 80, 90, 'sine', 0.028, 520);
+      burst(10, 40, 0.01, 600);
       break;
     // R0001: a soft slosh for each stride waded through the stream.
     case 'stepWade':
-      burst(0, 140, 0.025, 1800);
-      tone(520, 20, 80, 'sine', 0.012, 300);
+      burst(0, 150, 0.028, 1900);
+      tone(520, 20, 85, 'sine', 0.014, 290);
       break;
     case 'plop':
       tone(260, 0, 70, 'sine', 0.06, 160);
@@ -202,8 +213,9 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(800, 0, 28, 'sine', 0.02, 640);
       break;
     case 'ding':
-      tone(1568, 0, 500, 'sine', 0.05);
-      tone(2093, 0, 300, 'triangle', 0.015);
+      tone(1568, 0, 540, 'sine', 0.05);
+      tone(3136, 0, 320, 'sine', 0.016);
+      tone(2093, 0, 300, 'triangle', 0.014);
       break;
     // R0450 (TECH-08): the high jump's second, higher tone after the jump's own.
     case 'jumpHigh':
@@ -211,23 +223,28 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(900, 90, 120, 'square', 0.04, 1350);
       break;
     case 'sparkle':
-      for (let i = 0; i < 4; i++) tone(1760 + i * 330, i * 45, 120, 'sine', 0.025);
+      for (let i = 0; i < 4; i++) {
+        tone(1760 + i * 330, i * 45, 130, 'sine', 0.024);
+        tone((1760 + i * 330) * 2, i * 45 + 10, 90, 'sine', 0.008);
+      }
       break;
     case 'bubblePop':
       tone(400, 0, 35, 'sine', 0.06, 1400);
       burst(30, 40, 0.03, 4000);
       break;
     case 'levelUp':
-      tone(659, 0, 70, 'triangle', 0.06);
-      tone(880, 70, 70, 'triangle', 0.06);
-      tone(1319, 140, 220, 'triangle', 0.07);
+      tone(659, 0, 75, 'triangle', 0.055);
+      tone(880, 75, 75, 'triangle', 0.055);
+      tone(1319, 150, 240, 'triangle', 0.07);
+      tone(2637, 150, 200, 'sine', 0.022);
       break;
     case 'fanfare':
-      tone(523, 0, 120, 'triangle', 0.07);
-      tone(659, 120, 120, 'triangle', 0.07);
-      tone(784, 240, 120, 'triangle', 0.07);
-      tone(1047, 360, 420, 'triangle', 0.08);
-      tone(784, 360, 420, 'sine', 0.03);
+      tone(523, 0, 120, 'triangle', 0.065);
+      tone(659, 120, 120, 'triangle', 0.065);
+      tone(784, 240, 120, 'triangle', 0.065);
+      tone(1047, 360, 440, 'triangle', 0.08);
+      tone(784, 360, 440, 'sine', 0.03);
+      tone(1568, 370, 380, 'sine', 0.022);
       break;
     case 'thup':
       tone(140, 0, 80, 'sine', 0.07, 80);
