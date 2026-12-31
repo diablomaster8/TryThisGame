@@ -1039,15 +1039,21 @@ export const BOOK3_SCENES: Scene[] = [
       N(
         'Dusty is digging a new bed by the old wall, for reasons they won’t explain. Nova has brought seeds from somewhere you’ve never heard of.',
       ),
-      N(
-        'Clover is crying already, and says it’s the cold. Byte has a clipboard and has not written anything on it.',
-      ),
+      {
+        ...N(
+          'Clover is crying already, and says it’s the cold. Byte has a clipboard and has not written anything on it.',
+        ),
+        gag: true,
+      },
       N(
         'Pixel and Byte argue about where Hazel would want them to stand. They settle it by standing there together.',
       ),
-      N(
-        'Marina sits on the edge of the pond with her feet in the water, which is freezing, and says it’s lovely.',
-      ),
+      {
+        ...N(
+          'Marina sits on the edge of the pond with her feet in the water, which is freezing, and says it’s lovely.',
+        ),
+        gag: true,
+      },
       N('Ember stands by the gate with Ash.'),
       N('At first light Ash ran at the gate, the way she used to.'),
       N('Not full tilt, only half. She bounced off it.'),

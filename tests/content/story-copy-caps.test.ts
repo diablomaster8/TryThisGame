@@ -2,16 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { ATLAS_A01 } from '../../src/content/atlas-a01';
 import { ATLAS_A17 } from '../../src/content/atlas-a17';
 import { ATLAS_A29 } from '../../src/content/atlas-a29';
+import { BARKS, BYTE_LACE_BARKS } from '../../src/content/barks';
 import { BOOK1_CHAPTERS } from '../../src/content/campaign-book1';
 import { BOOK2_CHAPTERS } from '../../src/content/campaign-book2';
 import { BOOK3_CHAPTERS } from '../../src/content/campaign-book3';
+import { CHATTER } from '../../src/content/chatter';
 import { EDU_CAMPAIGN_2_SPROUT } from '../../src/content/edu-campaign-2-sprout';
 import { EDU_LANG_HEBREW_SPROUT } from '../../src/content/edu-lang-hebrew-sprout';
 import { EDU_LANG_JAPANESE_SPROUT } from '../../src/content/edu-lang-japanese-sprout';
+import { FESTIVAL_GAGS } from '../../src/content/festival-gags';
 import { LINE_LK_EDU } from '../../src/content/lines-lk';
 import { SIDE_STORY_S24 } from '../../src/content/side-stories-s24';
 import { SIDE_STORY_S30 } from '../../src/content/side-stories-s30';
 import type { EduScene, Quest } from '../../src/content/types';
+import { WORLD_GAGS } from '../../src/content/world-gags';
 import { aloneWarning } from '../../src/ui/co-play';
 
 function wordCount(text: string): number {
@@ -98,6 +102,38 @@ describe('Story & Learning Grove copy length caps', () => {
         for (const line of lesson.lines ?? []) {
           expect(aloneWarning(line.text, line.childSay), `${sc.id} do: ${line.text}`).toBeNull();
         }
+      }
+    }
+  });
+
+  it('keeps Keeper barks, chatter, and world/festival gags crisp for mobile viewports', () => {
+    for (const [keeper, sets] of Object.entries(BARKS)) {
+      for (const set of sets) {
+        for (const line of set.lines) {
+          expect(line.length, `bark ${keeper}: ${line}`).toBeLessThanOrEqual(100);
+        }
+      }
+    }
+    for (const [kind, lines] of Object.entries(BYTE_LACE_BARKS)) {
+      for (const line of lines) {
+        expect(line.length, `byte lace ${kind}: ${line}`).toBeLessThanOrEqual(100);
+      }
+    }
+    for (const [pair, exchanges] of Object.entries(CHATTER)) {
+      for (const ex of exchanges) {
+        for (const line of ex.lines) {
+          expect(line.text.length, `chatter ${pair}: ${line.text}`).toBeLessThanOrEqual(120);
+        }
+      }
+    }
+    for (const gag of WORLD_GAGS) {
+      for (const line of gag.lines) {
+        expect(line.text.length, `world gag ${gag.id}: ${line.text}`).toBeLessThanOrEqual(160);
+      }
+    }
+    for (const [season, scene] of Object.entries(FESTIVAL_GAGS)) {
+      for (const line of scene.lines) {
+        expect(line.text.length, `festival gag ${season}: ${line.text}`).toBeLessThanOrEqual(160);
       }
     }
   });
