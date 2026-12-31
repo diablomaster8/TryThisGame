@@ -198,6 +198,7 @@ function resetClosedGraph(): void {
   ambienceBus = null;
   streamGain = null;
   rainGain = null;
+  windGain = null;
   cricketGain = null;
   noiseBuffer = null;
   lastMusicTarget = -1;
@@ -507,8 +508,9 @@ function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): vo
   if (!ctx) return;
   const ac = ctx;
   const kind = track.timbre ?? track.inst;
-  // Subtle musical phrasing: downbeats lean forward, off-beats breathe softly.
-  const phrase = n.t % 3 === 0 || n.t % 4 === 0 ? 1.05 : n.t % 1 !== 0 ? 0.88 : 0.96;
+  // Subtle musical phrasing: downbeats lean forward, off-beats breathe softly, plus a gentle 16-beat arc.
+  const beatArc = 1 + Math.sin((n.t / 16) * Math.PI * 2) * 0.04;
+  const phrase = (n.t % 3 === 0 || n.t % 4 === 0 ? 1.05 : n.t % 1 !== 0 ? 0.88 : 0.96) * beatArc;
   const gVal = track.gain * phrase;
   switch (kind) {
     case 'kick': {
@@ -639,21 +641,31 @@ function voice(
       echo = 0.5;
       pan = -0.12;
       break;
-    case 'celesta':
-      // Elfman wonder: crystalline bell harmonics with gentle stereo shimmer.
-      add('sine', 1, 0, 0.56);
+    case 'celesta': {
+      // Elfman wonder: crystalline bell harmonics, delicate hammer transient, and gentle stereo shimmer.
+      add('sine', 1, 0, 0.54);
       add('sine', 2, 2, 0.22);
       add('sine', 3, -2, 0.09);
-      add('sine', 4, 0, 0.03);
+      add('sine', 4, 0, 0.035);
+      const hammer = ac.createOscillator();
+      hammer.type = 'sine';
+      hammer.frequency.value = freq * 4.2;
+      const hg = ac.createGain();
+      hg.gain.setValueAtTime(0.0001, t0);
+      hg.gain.exponentialRampToValueAtTime(0.16, t0 + 0.002);
+      hg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.022);
+      hammer.connect(hg).connect(f);
+      oscs.push(hammer);
       f.frequency.value = 7200;
       attack = 0.003;
-      release = 0.78;
+      release = 0.85;
       sustain = 0.14;
       hold = Math.min(dur, 0.22);
       echo = 0.42;
       hall = 0.75;
       pan = Math.max(-0.35, Math.min(0.35, (freq - 520) / 900));
       break;
+    }
     case 'woodwind': {
       // Playful clarinet/oboe: warm odd-harmonic body with breathy attack and gentle vibrato.
       const o1 = add('triangle', 1, -2, 0.58);
@@ -681,7 +693,7 @@ function voice(
       break;
     }
     case 'pizz':
-      // Bouncy Elfman pizzicato strings: woody pluck with fast filter close.
+      // Bouncy Elfman pizzicato strings: woody pluck with fast filter close and stereo spread.
       add('triangle', 1, 0, 0.56);
       add('sawtooth', 1, -4, 0.28);
       f.frequency.setValueAtTime(2200, t0);
@@ -692,7 +704,7 @@ function voice(
       hold = Math.min(dur, 0.14);
       echo = 0.2;
       hall = 0.35;
-      pan = 0.22;
+      pan = Math.max(-0.32, Math.min(0.32, (freq - 440) / 800));
       break;
     case 'pluck':
       add('sawtooth', 1, 0, 0.35);
@@ -704,15 +716,16 @@ function voice(
       sustain = 0.15;
       hold = Math.min(dur, 0.3);
       echo = 0.35;
-      pan = 0.18;
+      pan = Math.max(-0.28, Math.min(0.28, (freq - 440) / 900));
       break;
     case 'sub':
-      // Dune atmospheric depth: warm filtered sub-bass drone with slow breath.
-      add('sine', 1, 0, 0.72);
+      // Dune atmospheric depth: warm filtered sub-bass drone with slow breath and sub-octave weight.
+      add('sine', 1, 0, 0.7);
       add('triangle', 1, 0, 0.22);
       add('sawtooth', 1, 4, 0.08);
+      if (freq >= 60) add('sine', 0.5, 0, 0.16);
       f.frequency.setValueAtTime(200, t0);
-      f.frequency.linearRampToValueAtTime(330, t0 + Math.min(1.5, dur * 0.45));
+      f.frequency.linearRampToValueAtTime(340, t0 + Math.min(1.5, dur * 0.45));
       f.frequency.linearRampToValueAtTime(190, t0 + dur);
       attack = Math.min(0.4, dur * 0.25);
       release = 0.75;
@@ -789,15 +802,19 @@ function voice(
 
   let tailOut: AudioNode = g;
   if (useChoirFormants) {
-    // Route raw voices through warm lowpass + two vowel bandpass formants ("ah/oh").
+    // Route raw voices through warm lowpass + two vowel bandpass formants that morph "ah" -> "oo".
     const f1 = ac.createBiquadFilter();
     f1.type = 'bandpass';
-    f1.frequency.value = 720;
+    f1.frequency.setValueAtTime(720, t0);
     f1.Q.value = 3.2;
     const f2 = ac.createBiquadFilter();
     f2.type = 'bandpass';
-    f2.frequency.value = 1180;
+    f2.frequency.setValueAtTime(1180, t0);
     f2.Q.value = 4.0;
+    if (dur > 0.5) {
+      f1.frequency.linearRampToValueAtTime(540, t0 + dur);
+      f2.frequency.linearRampToValueAtTime(920, t0 + dur);
+    }
     const mix = ac.createGain();
     mix.gain.value = 0.7;
     g.connect(f).connect(mix);
@@ -887,10 +904,11 @@ export function playSqueakStep(step: number): void {
   }
 }
 
-/** A Hollow sconce catching from the Keeper's lamp: a soft rising whoosh. */
+/** A Hollow sconce catching from the Keeper's lamp: a soft rising whoosh and flame breath. */
 export function playKindle(): void {
   if (!sfxEnabled || !unlocked || !ctx) return;
   try {
+    burst(0, 140, 0.022, 1600);
     tone(220, 0, 260, 'triangle', 0.05, 520);
     tone(660, 120, 220, 'sine', 0.03, 880);
   } catch {
@@ -1018,6 +1036,7 @@ let ambienceBus: GainNode | null = null;
 let noiseBuffer: AudioBuffer | null = null;
 let streamGain: GainNode | null = null;
 let rainGain: GainNode | null = null;
+let windGain: GainNode | null = null;
 let cricketGain: GainNode | null = null;
 let birdTimer = 0;
 let currentScene: AmbienceScene | null = null;
@@ -1099,6 +1118,24 @@ function ensureAmbience(): boolean {
   rainGain.gain.value = 0;
   rain.connect(rhp).connect(rainGain).connect(ambienceBus);
   rain.start();
+  // Dune-like soft wind: band-passed noise with a slow sweeping filter for snow and still nights.
+  const wind = ac.createBufferSource();
+  wind.buffer = noise(ac);
+  wind.loop = true;
+  const wbp = ac.createBiquadFilter();
+  wbp.type = 'bandpass';
+  wbp.frequency.value = 460;
+  wbp.Q.value = 1.1;
+  const windLfo = ac.createOscillator();
+  windLfo.frequency.value = 0.11;
+  const windLfoGain = ac.createGain();
+  windLfoGain.gain.value = 160;
+  windLfo.connect(windLfoGain).connect(wbp.frequency);
+  windLfo.start();
+  windGain = ac.createGain();
+  windGain.gain.value = 0;
+  wind.connect(wbp).connect(windGain).connect(ambienceBus);
+  wind.start();
   // Crickets: a high tone pulsed at about thirty times a second.
   const cricket = ac.createOscillator();
   cricket.type = 'triangle';
@@ -1165,6 +1202,14 @@ function applyAmbience(scene: AmbienceScene | null): void {
   try {
     ramp(streamGain, scene?.stream ? 0.05 : 0);
     ramp(rainGain, scene?.weather === 'rain' ? 0.045 : 0);
+    ramp(
+      windGain,
+      scene?.weather === 'snow'
+        ? 0.022
+        : scene?.phase === 'night' && scene.weather === 'clear'
+          ? 0.008
+          : 0,
+    );
     ramp(cricketGain, scene?.phase === 'night' && scene.weather !== 'rain' ? 0.012 : 0);
     scheduleBird();
   } catch {

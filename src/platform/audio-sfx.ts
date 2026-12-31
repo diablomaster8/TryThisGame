@@ -83,6 +83,7 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(2093, 260, 220, 'sine', 0.02);
       break;
     case 'evolve':
+      tone(130.8, 0, 320, 'triangle', 0.04, 261.6);
       tone(523, 0, 110, 'triangle', 0.055);
       tone(659, 110, 110, 'triangle', 0.06);
       tone(784, 220, 110, 'triangle', 0.065);
@@ -91,6 +92,7 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(2093, 350, 280, 'sine', 0.02);
       break;
     case 'pet':
+      tone(392, 15, 110, 'triangle', 0.022, 523);
       tone(784, 0, 70, 'sine', 0.05, 1120);
       tone(1175, 45, 90, 'sine', 0.025, 1480);
       break;
