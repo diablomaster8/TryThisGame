@@ -39,6 +39,8 @@ export interface RunState {
   holding: boolean;
   /** Remaining pre-landing jump buffer (ms); triggers a jump on touchdown. */
   jumpBufferMs: number;
+  /** Remaining post-ground coyote window (ms); allows a brief late jump. */
+  coyoteMs: number;
   /** Track x where the next pattern spawns. */
   nextSpawnX: number;
   things: Thing[];
@@ -83,6 +85,8 @@ export interface RunFun {
 
 export const RUNNER_W = 20;
 export const RUNNER_H = 26;
+/** Forgiving post-ground jump window (ms) so near-edge taps never feel dropped. */
+export const EXPEDITION_COYOTE_MS = 65;
 
 export function createRun(seed: number, kid = false): RunState {
   return {
@@ -100,6 +104,7 @@ export function createRun(seed: number, kid = false): RunState {
     holdMs: 0,
     holding: false,
     jumpBufferMs: 0,
+    coyoteMs: EXPEDITION_COYOTE_MS,
     nextSpawnX: 360,
     things: [],
     nextId: 1,
@@ -125,11 +130,12 @@ export function jumpPressed(run: RunState): void {
   if (run.finished) return;
   // R0689: a sprout's jump is one height; holding does nothing.
   run.holding = !run.kid;
-  if (run.onGround) {
+  if (run.onGround || (run.coyoteMs > 0 && run.runnerVy >= 0)) {
     run.onGround = false;
     run.runnerVy = -EXPEDITION.jumpVelocity;
     run.holdMs = 0;
     run.jumpBufferMs = 0;
+    run.coyoteMs = 0;
   } else {
     run.jumpBufferMs = EXPEDITION.jumpBufferMs;
   }
@@ -207,7 +213,10 @@ export function stepRun(run: RunState, dtMs: number): void {
   run.distance += run.speed * dt;
 
   // Runner physics with a variable-height jump.
-  if (!run.onGround) {
+  if (run.onGround) {
+    run.coyoteMs = EXPEDITION_COYOTE_MS;
+  } else {
+    if (run.coyoteMs > 0) run.coyoteMs = Math.max(0, run.coyoteMs - dtMs);
     if (run.jumpBufferMs > 0) run.jumpBufferMs = Math.max(0, run.jumpBufferMs - dtMs);
     let g = EXPEDITION.gravity;
     if (run.holding && run.runnerVy < 0 && run.holdMs < EXPEDITION.holdMaxMs) {
@@ -221,6 +230,7 @@ export function stepRun(run: RunState, dtMs: number): void {
       run.runnerY = EXPEDITION.groundY;
       run.runnerVy = 0;
       run.onGround = true;
+      run.coyoteMs = EXPEDITION_COYOTE_MS;
       run.fun.longestAirMs = Math.max(run.fun.longestAirMs, run.fun.airMs);
       run.fun.airMs = 0;
       run.fun.jumps += 1;
@@ -229,6 +239,7 @@ export function stepRun(run: RunState, dtMs: number): void {
         run.runnerVy = -EXPEDITION.jumpVelocity;
         run.holdMs = 0;
         run.jumpBufferMs = 0;
+        run.coyoteMs = 0;
       }
     }
   }

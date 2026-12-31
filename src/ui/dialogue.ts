@@ -194,10 +194,32 @@ export class Dialogue {
         this.skip();
         return;
       }
-      if (this.root.hidden || this.choices.childElementCount > 0 || this.waiting()) return;
+      if (this.root.hidden || this.waiting()) return;
+      if (this.choices.childElementCount > 0) {
+        const btns = [...this.choices.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+        if (btns.length === 0) return;
+        if (e.key >= '1' && e.key <= '9' && !isControlTarget(e.target)) {
+          const pick = btns[Number(e.key) - 1];
+          if (pick) {
+            e.preventDefault();
+            pick.click();
+          }
+          return;
+        }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const idx = btns.indexOf(document.activeElement as HTMLButtonElement);
+          const next =
+            e.key === 'ArrowDown'
+              ? btns[(idx + 1) % btns.length]
+              : btns[(idx <= 0 ? btns.length : idx) - 1];
+          next?.focus();
+        }
+        return;
+      }
       // A focused button or field keeps its own Space and Enter.
       if (isControlTarget(e.target)) return;
-      if (e.key === ' ' || e.key === 'Enter') {
+      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight' || e.key === 'ArrowDown') {
         e.preventDefault();
         if (this.held) {
           this.hooks.skip?.();

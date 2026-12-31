@@ -403,9 +403,16 @@ export class StatsSheet {
     this.eggRing.hidden = !isEgg;
     if (isEgg) {
       const f = hatchFraction(n);
+      const shakes = n.eggShakes ?? 0;
+      const prevShakes = Number(this.eggRing.dataset.shakes ?? '0');
       this.eggRing.style.setProperty('--hatch', `${Math.round(f * 360)}deg`);
       this.eggRing.classList.toggle('egg-ready', n.hatchRemainingMs <= 0);
-      this.eggRing.dataset.shakes = String(n.eggShakes ?? 0);
+      this.eggRing.dataset.shakes = String(shakes);
+      if (shakes > prevShakes) {
+        this.eggRing.classList.remove('egg-shaken');
+        void this.eggRing.offsetWidth;
+        this.eggRing.classList.add('egg-shaken');
+      }
       this.eggRing.setAttribute('aria-label', SHEET_TABS_TEXT.hatchRing(Math.round(f * 100)));
     }
     this.faces.hidden = young;
@@ -614,7 +621,7 @@ export class StatsSheet {
       : `${UI_TEXT.feed} (${world.inventory.fruit})`;
     this.feedBtn.classList.toggle('is-full', full);
     this.feedBtn.disabled = world.inventory.fruit <= 0;
-    this.shakeBtn.hidden = !isEgg;
+    this.shakeBtn.hidden = !isEgg || n.hatchRemainingMs <= 0;
     this.more.hidden = isEgg || n.stage === 'cocoon' || !this.moreOpen;
     this.refreshLayout(n);
     this.heartBtn.hidden = n.stage !== 'adult' || !!n.eternal;
