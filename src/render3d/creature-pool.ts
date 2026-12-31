@@ -1,3 +1,4 @@
+import { tideModifier } from './tide-models';
 import { nubbinArtId } from '../render/sprites/stage-art';
 import {
   Box3,
@@ -88,7 +89,7 @@ export function nubbinLook(n: Nubbin): Look {
     // Lane F r11 (EVO): the Radiant top stage and a single's juvenile look have their own art.
     const artId = nubbinArtId(n);
     const art = speciesArt(artId);
-    if (art) return { key: `art:${artId}${shade}`, height: GROVE3D.nubbinHeight * art.size };
+    if (art) return { key: `art:${artId}${tideModifier(artId,n)}${shade}`, height: GROVE3D.nubbinHeight * art.size };
     stubOnce(`species:${n.species}`, 'no recipe; drawn as the base Nubbin');
     return { key: `nubbin${shade}`, height };
   }

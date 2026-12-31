@@ -1,3 +1,4 @@
+import { tideSpecies } from './tide-models';
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import { toonMaterial, TOON } from './art/creatures';
@@ -41,6 +42,10 @@ const loaded = new Map<string, State>();
 export function glbArtId(key: string): string | null {
   if (!key.startsWith('art:')) return null;
   const id = key.slice(4).split('~')[0] ?? '';
+  if (tideSpecies.has(id)) {
+    const tier = /~tide:(uncommon|rare|mythical)(?:~|$)/.exec(key)?.[1];
+    if (tier) return id + '_' + tier;
+  }
   return id || null;
 }
 
