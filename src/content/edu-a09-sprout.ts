@@ -2504,7 +2504,7 @@ const A11 = quest(
           'edu:hold:hand:friend',
           [
             N('Holding a friend’s hand can help a worry feel smaller.'),
-            N('(Hold hands with the grown-up reading, and take three slow breaths.)'),
+            { ...N('(Hold hands with the grown-up reading, and take three slow breaths.)'), childSay: ['Take three slow breaths in and out!'] },
           ],
           'Held a hand and breathed slowly, noticing how it helps with worries.',
           'ELOF: Social and Emotional Development',

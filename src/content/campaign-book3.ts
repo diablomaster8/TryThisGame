@@ -1029,10 +1029,13 @@ export const BOOK3_SCENES: Scene[] = [
       N('Every Keeper is here, and every Nubbin.'),
       N('Nobody planned it. Everybody just came.'),
       N('Sparks has brought a cake, which has collapsed on one side.'),
-      N('Pixel has fixed the cake. It is still collapsed, but now it lights up.'),
-      N(
-        'Fern has made lantern buns, and for the first time in living memory they have come out. She keeps showing people one, as evidence.',
-      ),
+      { ...N('Pixel has fixed the cake. It is still collapsed, but now it lights up.'), gag: true },
+      {
+        ...N(
+          'Fern has made lantern buns, and for the first time in living memory they have come out. She keeps showing people one, as evidence.',
+        ),
+        gag: true,
+      },
       N(
         'Dusty is digging a new bed by the old wall, for reasons they won’t explain. Nova has brought seeds from somewhere you’ve never heard of.',
       ),

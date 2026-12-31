@@ -620,7 +620,7 @@ const S15: EduQuest = quest(
           after: 5,
           check: 'edu:shine:light:fingers',
           lines: [
-            N('(With a grown-up, shine a torch through your fingers.)'),
+            { ...N('(With a grown-up, shine a torch through your fingers.)'), childSay: ['Shine a torch through your fingers if you have one!'] },
             N('(Look! Your fingers glow pink. Light shines through thin things.)'),
             BY('Eggshells are thin too. Let’s look!', 'happy'),
           ],

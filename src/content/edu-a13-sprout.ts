@@ -110,7 +110,12 @@ const split = (lines: Line[]): { lines: Line[]; map: number[] } => {
       else chunks.push(sentence);
     }
     chunks.forEach((text, i) =>
-      out.push(i === 0 && l.mood ? { who: l.who, text, mood: l.mood } : { who: l.who, text }),
+      out.push({
+        who: l.who,
+        text,
+        ...(i === 0 && l.mood ? { mood: l.mood } : {}),
+        ...(i === 0 && l.childSay ? { childSay: l.childSay } : {}),
+      }),
     );
     map.push(out.length - 1);
   }
@@ -295,7 +300,7 @@ const LOVE_LESSON: Beat = ask(
   'sel',
   'what love can feel like: being looked after and looked at',
   'CASEL: Social awareness',
-  [N('Who has shown love to you today?'), N('(Let your child think and answer.)')],
+  [N('Who has shown love to you today?'), { ...N('(Let your child think and answer.)'), childSay: ['Think for a moment and pick your answer!'] }],
   [
     o('Someone who cooks for me.', [N('Yes! Feeding someone is a kind of love.')], true),
     o('Someone who gives me a cuddle.', [N('Yes! A cuddle is love too.')], true),

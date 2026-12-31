@@ -1094,7 +1094,7 @@ const SPROUT: EduQuest[] = [
           act(4, m('science', 'shadows get bigger near the light', 'Your child moved a puppet nearer and further from a lamp and put the shadows in size order.', '1-PS4-2'), 'edu:order:shadows:size', [
             WU('Move the puppet near the lamp. Big shadow!'),
             WU('Now move it far from the lamp. Small shadow!'),
-            N('(Help your child put the shadows in order: small, middle, big.)'),
+            { ...N('(Help your child put the shadows in order: small, middle, big.)'), childSay: ['Put the shadows in order: small, middle, big!'] },
           ]),
         ],
       ),

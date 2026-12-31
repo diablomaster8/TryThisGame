@@ -1085,7 +1085,7 @@ const Q05 = quest(
           0,
           'edu:say:kind-words',
           [
-            N('(Tell a grown-up one kind thing about them.)'),
+            { ...N('(Tell a grown-up one kind thing about them.)'), childSay: ['Say one kind thing about someone you love!'] },
             N('Kind words feel warm. Gramma’s words stay with Moana.'),
           ],
           'Said one kind thing to a loved one, as Gramma did.',

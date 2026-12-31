@@ -91,7 +91,12 @@ const split = (lines: Line[]): { lines: Line[]; map: number[] } => {
       }
     }
     chunks.forEach((text, i) =>
-      out.push(i === 0 && l.mood ? { who: l.who, text, mood: l.mood } : { who: l.who, text }),
+      out.push({
+        who: l.who,
+        text,
+        ...(i === 0 && l.mood ? { mood: l.mood } : {}),
+        ...(i === 0 && l.childSay ? { childSay: l.childSay } : {}),
+      }),
     );
     map.push(out.length - 1);
   }
@@ -593,7 +598,7 @@ const A2: EduQuest = quest(
           [
             AN('In Ghana, many families name a baby for the day it was born.'),
             AN('Kwaku is a boy born on a Wednesday. Ama is a girl born on a Saturday.'),
-            N('(Do you know your birth day? Tell a grown-up.)'),
+            { ...N('(Do you know your birth day? Tell a grown-up.)'), childSay: ['Do you know what day you were born?'] },
           ],
           'Learned that many Ghanaian families give babies a day name, such as Kwaku for a Wednesday boy.',
         ),
@@ -1784,7 +1789,7 @@ const A8: EduQuest = quest(
           'SL.K.1',
           'edu:tell:story:grown-up',
           [
-            N('(Tell a grown-up one little story. It can be about your day!)'),
+            { ...N('(Tell a grown-up one little story. It can be about your day!)'), childSay: ['Tell a little story about your day out loud!'] },
             N('Now your story has travelled, from you to them.'),
           ],
           'Told a short story to a grown-up, passing it on the way storytellers do.',

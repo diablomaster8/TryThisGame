@@ -176,7 +176,7 @@ const CH5: EduScene[] = [
         check: 'edu:count:stopwatches:4',
         lines: [
           BYTE('Tap my stopwatches and count them with me!', 'happy'),
-          N('(Count together as your child taps: one, two, three, four.)'),
+          { ...N('(Count together as your child taps: one, two, three, four.)'), childSay: ['Tap and count along: one, two, three, four!'] },
           BYTE('Four! Three, and one more, makes four. Click!'),
         ],
         parentNote: 'Counted four objects and saw that three and one more makes four.',
