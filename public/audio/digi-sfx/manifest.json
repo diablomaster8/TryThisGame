@@ -8,42 +8,42 @@
     {
       "id": "egg_hatch",
       "file": "egg_hatch.wav",
-      "duration_s": 0.64
+      "duration_s": 0.65
     },
     {
       "id": "care_call",
       "file": "care_call.wav",
-      "duration_s": 0.4
+      "duration_s": 0.41
     },
     {
       "id": "feed_crunch",
       "file": "feed_crunch.wav",
-      "duration_s": 0.19
+      "duration_s": 0.175
     },
     {
       "id": "feed_full",
       "file": "feed_full.wav",
-      "duration_s": 0.28
+      "duration_s": 0.29
     },
     {
       "id": "sleep_chime",
       "file": "sleep_chime.wav",
-      "duration_s": 0.58
+      "duration_s": 0.62
     },
     {
       "id": "wake_chirp",
       "file": "wake_chirp.wav",
-      "duration_s": 0.32
+      "duration_s": 0.33
     },
     {
       "id": "clean_sparkle",
       "file": "clean_sparkle.wav",
-      "duration_s": 0.31
+      "duration_s": 0.33
     },
     {
       "id": "heal_chime",
       "file": "heal_chime.wav",
-      "duration_s": 0.54
+      "duration_s": 0.56
     },
     {
       "id": "happy_trill",
@@ -58,12 +58,12 @@
     {
       "id": "train_hit",
       "file": "train_hit.wav",
-      "duration_s": 0.14
+      "duration_s": 0.15
     },
     {
       "id": "train_perfect",
       "file": "train_perfect.wav",
-      "duration_s": 0.46
+      "duration_s": 0.47
     },
     {
       "id": "digivolve_charge",
@@ -73,22 +73,22 @@
     {
       "id": "digivolve_rookie",
       "file": "digivolve_rookie.wav",
-      "duration_s": 0.59
+      "duration_s": 0.61
     },
     {
       "id": "digivolve_champion",
       "file": "digivolve_champion.wav",
-      "duration_s": 0.72
+      "duration_s": 0.74
     },
     {
       "id": "digivolve_ultimate",
       "file": "digivolve_ultimate.wav",
-      "duration_s": 1.0
+      "duration_s": 1.02
     },
     {
       "id": "level_up",
       "file": "level_up.wav",
-      "duration_s": 0.44
+      "duration_s": 0.46
     },
     {
       "id": "atk_claw",
@@ -103,7 +103,7 @@
     {
       "id": "atk_ice",
       "file": "atk_ice.wav",
-      "duration_s": 0.32
+      "duration_s": 0.33
     },
     {
       "id": "atk_thunder",
@@ -123,12 +123,12 @@
     {
       "id": "atk_dark",
       "file": "atk_dark.wav",
-      "duration_s": 0.36
+      "duration_s": 0.38
     },
     {
       "id": "atk_holy",
       "file": "atk_holy.wav",
-      "duration_s": 0.59
+      "duration_s": 0.61
     },
     {
       "id": "atk_metal",
@@ -143,12 +143,12 @@
     {
       "id": "battle_victory",
       "file": "battle_victory.wav",
-      "duration_s": 0.78
+      "duration_s": 0.8
     },
     {
       "id": "portal_warp",
       "file": "portal_warp.wav",
-      "duration_s": 0.42
+      "duration_s": 0.44
     }
   ]
 }
