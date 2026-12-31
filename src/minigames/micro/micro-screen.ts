@@ -77,6 +77,12 @@ export class MicroScreen {
     this.done = onDone;
     this.reduce = reduceMotion;
     this.stage.textContent = '';
+    this.stage.onkeydown = null;
+    this.stage.onpointerdown = null;
+    this.stage.onpointermove = null;
+    this.stage.onpointerup = null;
+    this.stage.onpointercancel = null;
+    this.stage.removeAttribute('tabindex');
     this.status.textContent = flavour;
     this.row.replaceChildren(
       button(MICRO_TEXT.skip, () => this.finish(), 'btn btn-small micro-skip'),
@@ -97,9 +103,9 @@ export class MicroScreen {
     cancelAnimationFrame(this.raf);
     playSound('win');
     this.status.textContent = text;
-    this.row.replaceChildren(
-      button(MICRO_TEXT.finish, () => this.finish(), 'btn btn-primary micro-go'),
-    );
+    const doneBtn = button(MICRO_TEXT.finish, () => this.finish(), 'btn btn-primary micro-go');
+    this.row.replaceChildren(doneBtn);
+    doneBtn.focus({ preventScroll: true });
   }
 
   private finish(): void {
@@ -252,6 +258,18 @@ export class MicroScreen {
     this.stage.append(field);
     const place = (): void => {
       basket.style.left = `${basketLane * 33.3 + 16.6}%`;
+    };
+    this.stage.tabIndex = 0;
+    this.stage.onkeydown = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        e.preventDefault();
+        basketLane = Math.max(0, basketLane - 1);
+        place();
+      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        e.preventDefault();
+        basketLane = Math.min(2, basketLane + 1);
+        place();
+      }
     };
     place();
     let caught = 0;

@@ -1,7 +1,8 @@
 import { TEN_TEXT, UI_TEXT } from '../../config/strings';
-import { TANK } from '../../config/tuning';
+import { SIM, TANK } from '../../config/tuning';
 import { createTank, steer, stepTank, type TankState, type TankThing } from '../../sim/tank';
-import { button, el } from '../../ui/dom';
+import { button, dialogFocus, el } from '../../ui/dom';
+import { minigameFrameMs, resetMinigameTime } from '../frame-time';
 
 /**
  * The Beetle Run on a canvas: a side-on cave with three lanes stacked in depth, the
@@ -34,6 +35,8 @@ export class TankScreen {
   private accMs = 0;
   private flashMs = 0;
   private onDone: ((s: TankState) => void) | null = null;
+  private readonly abort = new AbortController();
+  private readonly resultsFocus: ReturnType<typeof dialogFocus>;
 
   constructor(parent: HTMLElement) {
     this.root = el('div', 'expedition tank');
@@ -50,35 +53,54 @@ export class TankScreen {
     const quit = button('✕', () => this.finish(), 'btn btn-icon quit');
     quit.setAttribute('aria-label', UI_TEXT.quitMinigame);
     quit.title = UI_TEXT.quitMinigame;
-    this.results = el('div', 'expedition-results');
+    this.results = el('div', 'modal');
     this.results.hidden = true;
+    const card = el('div', 'modal-card');
+    const heading = el('h2', undefined, TEN_TEXT.tank);
+    card.appendChild(heading);
     this.resultsBody = el('div');
-    this.results.append(
-      el('h2', undefined, TEN_TEXT.tank),
+    card.append(
       this.resultsBody,
       button(UI_TEXT.close, () => this.closeResults(), 'btn btn-primary'),
     );
-    // The results card joins the DOM only when shown: no hidden duplicate "Back to the Grove".
+    this.results.appendChild(card);
+    this.resultsFocus = dialogFocus(this.results, card, heading, () => this.closeResults());
+    // The results card joins the DOM only when shown: no hidden duplicate "Close".
     this.root.append(this.canvas, this.hud, quit);
     parent.appendChild(this.root);
-    this.canvas.addEventListener('pointerdown', (e) => {
-      if (!this.state) return;
-      const rect = this.canvas.getBoundingClientRect();
-      const y = (e.clientY - rect.top) / rect.height;
-      const laneY = this.laneY(this.state.lane, this.state) / VIEW_H;
-      steer(this.state, y < laneY ? -1 : 1);
-    });
-    window.addEventListener('keydown', (e) => {
-      if (!this.state || this.root.hidden) return;
-      // Escape leaves the run (keeping the cargo, like ✕), then closes the results.
-      if (e.key === 'Escape' && !e.repeat) {
-        if (this.results.hidden) this.finish();
-        else this.closeResults();
-        return;
-      }
-      if (e.key === 'ArrowUp' || e.key === 'w') steer(this.state, -1);
-      if (e.key === 'ArrowDown' || e.key === 's') steer(this.state, 1);
-    });
+    const { signal } = this.abort;
+    this.canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!this.state || this.state.finished || !this.results.hidden) return;
+        const rect = this.canvas.getBoundingClientRect();
+        const y = (e.clientY - rect.top) / rect.height;
+        const laneY = this.laneY(this.state.lane, this.state) / VIEW_H;
+        steer(this.state, y < laneY ? -1 : 1);
+      },
+      { signal },
+    );
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (!this.state || this.root.hidden) return;
+        // Escape leaves the run (keeping the cargo, like ✕), then closes the results.
+        if (e.key === 'Escape' && !e.repeat) {
+          if (this.results.hidden) this.finish();
+          else this.closeResults();
+          return;
+        }
+        if (!this.results.hidden || e.repeat) return;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          steer(this.state, -1);
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          steer(this.state, 1);
+        }
+      },
+      { signal },
+    );
   }
 
   get isOpen(): boolean {
@@ -91,8 +113,9 @@ export class TankScreen {
     this.results.hidden = true;
     this.results.remove();
     this.root.hidden = false;
-    this.lastMs = performance.now();
+    this.lastMs = 0;
     this.accMs = 0;
+    resetMinigameTime();
     cancelAnimationFrame(this.rafId);
     this.rafId = requestAnimationFrame(this.frame);
   }
@@ -104,16 +127,17 @@ export class TankScreen {
     return from + (to - from) * s.laneT;
   }
 
-  private readonly frame = (now: number): void => {
+  private readonly frame = (rawMs: number): void => {
+    const now = minigameFrameMs(rawMs);
     const s = this.state;
     if (!s) return;
-    const dt = Math.min(100, now - this.lastMs);
+    const dt = this.lastMs === 0 ? 0 : Math.min(100, now - this.lastMs);
     this.lastMs = now;
     this.accMs += dt;
-    while (this.accMs >= 16) {
-      const hits = stepTank(s, 16);
+    while (this.accMs >= SIM.stepMs) {
+      const hits = stepTank(s, SIM.stepMs);
       for (const h of hits) if (h.hit) this.flashMs = 200;
-      this.accMs -= 16;
+      this.accMs -= SIM.stepMs;
     }
     this.flashMs = Math.max(0, this.flashMs - dt);
     this.draw(s);
@@ -256,10 +280,12 @@ export class TankScreen {
       : TEN_TEXT.tankLost(s.cargo.shells);
     this.root.appendChild(this.results);
     this.results.hidden = false;
+    this.resultsFocus.opened();
   }
 
   private closeResults(): void {
     const s = this.state;
+    if (!this.results.hidden) this.resultsFocus.closed();
     this.results.hidden = true;
     this.results.remove();
     this.root.hidden = true;
@@ -275,5 +301,10 @@ export class TankScreen {
     if (!s) return;
     s.finished = true;
     this.showResults(s);
+  }
+
+  dispose(): void {
+    this.abort.abort();
+    cancelAnimationFrame(this.rafId);
   }
 }
