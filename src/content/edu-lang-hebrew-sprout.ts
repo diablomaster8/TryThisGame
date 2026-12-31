@@ -394,7 +394,7 @@ const LH1: EduQuest = quest(
           6,
           'edu:chant:he:lh1',
           [
-            N('(Say the chant line by line. Your child says each line back.)'),
+            { ...N('(Say the chant line by line. Your child says each line back.)'), childSay: ['Say each line of the chant out loud!'] },
             N('(Stretch up on “boker tov”. Wave on “shalom”. Yawn on “laila tov”.)'),
             O('Again! Louder! The Nubbins are joining in!', 'happy'),
           ],
@@ -766,7 +766,7 @@ const LH3: EduQuest = quest(
           'edu:say:he:numbers:6-10',
           [
             O('I say shesh. You say shesh!'),
-            N('(Ori says each number. Your child says it back.)'),
+            { ...N('(Ori says each number. Your child says it back.)'), childSay: ['Say each number back after Ori!'] },
             O('Shesh! Sheva! Shmone! Tesha! Eser!'),
             O('Perfect! You count like a referee.', 'happy'),
           ],
@@ -1793,7 +1793,7 @@ const LH6: EduQuest = quest(
             O('kochav, yareach, stars at night,'),
             O('ima, aba, savta too,'),
             O('shalom, shalom, and toda to you!”', 'happy'),
-            N('(Say each line. Your child says it back. Wave on “shalom”!)'),
+            { ...N('(Say each line. Your child says it back. Wave on “shalom”!)'), childSay: ['Say each line back and wave on “shalom”!'] },
           ],
           'Joined in an original Hebrew review chant: colours, star and moon, family, hello and thank you.',
           'ELOF: Language and Communication',

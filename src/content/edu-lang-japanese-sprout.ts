@@ -111,7 +111,7 @@ const LJ1: EduQuest = quest(
         NO('This is Hana. She raced me here!', 'happy'),
         HA('I won. By a lot.'),
         HA('こんにちは (konnichiwa, “hello”)!', 'happy'),
-        N('(Say it: kon-nee-chee-WAH. Your child says it back.)'),
+        { ...N('(Say it: kon-nee-chee-WAH. Your child says it back.)'), childSay: ['Say it out loud: kon-nee-chee-WAH!'] },
         N('Hana bows. A quick little dip, then up again.'),
         HA('はじめまして (hajimemashite, “nice to meet you”)!'),
         N('(Say it: hah-jee-meh-MASH-teh. Say it slowly, together.)'),
@@ -178,9 +178,9 @@ const LJ1: EduQuest = quest(
           lines: [
             HA('Silly questions! Answer hai or iie.', 'happy'),
             HA('Is a Nubbin a teapot?'),
-            N('(Your child answers: iie! Shake your head.)'),
+            { ...N('(Your child answers: iie! Shake your head.)'), childSay: ['Answer iie and shake your head!'] },
             HA('Do you like plums?'),
-            N('(Your child answers hai or iie. Both are fine!)'),
+            { ...N('(Your child answers hai or iie. Both are fine!)'), childSay: ['Answer hai or iie. Both are fine!'] },
           ],
           parentNote: 'Answered silly questions with hai (“yes”) and iie (“no”), nodding and shaking their head.',
         },
@@ -433,7 +433,7 @@ const LJ2: EduQuest = quest(
           after: 5,
           check: 'edu:say:ja:vowel-sounds',
           lines: [
-            N('(You say a sound. Your child says it back and hops.)'),
+            { ...N('(You say a sound. Your child says it back and hops.)'), childSay: ['Say each sound out loud and hop!'] },
             HA('Ah! Ee! Oo! Eh! Oh!', 'happy'),
           ],
           parentNote: 'Said the five Japanese vowel sounds (ah, ee, oo, eh, oh) back to Hana, hopping on each one.',
@@ -631,7 +631,7 @@ const LJ2: EduQuest = quest(
           after: 5,
           check: 'edu:act:ja:pond-words',
           lines: [
-            N('(You say a word. Your child does the action!)'),
+            { ...N('(You say a word. Your child does the action!)'), childSay: ['Listen to each word and do the action!'] },
             N('(Ue: jump up. Ike: point to water. Kao: silly face.)'),
             N('(Aka: find red. Ao: find blue. Hana: be a flower!)'),
           ],
@@ -1149,7 +1149,7 @@ const LJ4: EduQuest = quest(
           after: 7,
           check: 'edu:quiz:ja:colours',
           lines: [
-            N('(You say a colour word. Your child finds that colour in the room!)'),
+            { ...N('(You say a colour word. Your child finds that colour in the room!)'), childSay: ['Spot each colour in the room around you!'] },
             HA('Aka, ao, kiiro, midori, shiro, kuro, pinku, orenji, murasaki!', 'happy'),
           ],
           parentNote: 'Played a find-the-colour game with nine Japanese colour words.',
@@ -1471,7 +1471,7 @@ const LJ6: EduQuest = quest(
           kind: 'notice',
           after: 4,
           lines: [
-            N('(Tell your child: families all over the world remember people who have died.)'),
+            { ...N('(Tell your child: families all over the world remember people who have died.)'), childSay: ['Families everywhere remember people who have died.'] },
             N('(Some tell stories. Some look at photos. Some float lanterns.)'),
           ],
           parentNote: 'Heard that Hana’s family floats a paper lantern in summer to remember her grandpa, and that families everywhere remember people in their own ways.',
@@ -1559,7 +1559,7 @@ const LJ6: EduQuest = quest(
         {
           id: 'remember',
           label: 'Write the name of someone I remember.',
-          then: [HA('Write it big. So it shows from far away.', 'soft'), N('(A grown-up can help write the name.)')],
+          then: [HA('Write it big. So it shows from far away.', 'soft'), { ...N('(A grown-up can help write the name.)'), childSay: ['Ask someone nearby if you need help writing!'] }],
         },
         {
           id: 'love',
@@ -1569,7 +1569,7 @@ const LJ6: EduQuest = quest(
         {
           id: 'word',
           label: 'Ask Hana to help write the name.',
-          then: [HA('Say it slowly. I’ll write it, and you go over it.', 'soft'), N('(A grown-up can help too.)')],
+          then: [HA('Say it slowly. I’ll write it, and you go over it.', 'soft'), { ...N('(A grown-up can help too.)'), childSay: ['Ask someone nearby if you need a hand!'] }],
         },
       ],
     ),

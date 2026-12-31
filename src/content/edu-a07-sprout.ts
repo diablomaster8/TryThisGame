@@ -1497,7 +1497,7 @@ const Q07: EduQuest = quest(
           'edu:cut:paper:snip-pattern',
           [
             N('Fold a piece of paper. Snip little shapes into the edges.'),
-            N('Open it up. Look at the pattern! (Ask a grown-up to help.)'),
+            { ...N('Open it up. Look at the pattern! (Ask a grown-up to help.)'), childSay: ['Open it up! Ask someone nearby if you need a hand.'] },
           ],
           'Cut shapes into folded paper to make a papel picado style pattern.',
         ),

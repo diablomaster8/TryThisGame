@@ -896,7 +896,7 @@ const Q03: EduQuest = quest(
           'calm and wait together',
           'CASEL: Self-management',
           'edu:breathe:slow:10',
-          [N('(Sit beside a grown-up. Take ten slow breaths together.)')],
+          [{ ...N('(Sit beside a grown-up. Take ten slow breaths together.)'), childSay: ['Sit still and take ten slow breaths!'] }],
           'Practised sitting calmly beside someone and breathing slowly.',
         ),
       ],
