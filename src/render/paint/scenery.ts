@@ -4,6 +4,7 @@ import { frameKey } from '../sprites/animations';
 import type { SpriteSheet } from '../sprites/atlas';
 import { RasterAtlas } from './atlas';
 import {
+  barrel,
   cone,
   eaveShadow,
   flowerBox,
@@ -175,6 +176,7 @@ function paintCottage(lit = false): Raster {
     windowPane(r, wx, wallTop + 16, 24, 22, 48, lit);
     flowerBox(r, rng, wx - 2, wallTop + 38, 26);
   }
+  barrel(r, h.x + 10, h.y + h.h);
   return finish(r);
 }
 

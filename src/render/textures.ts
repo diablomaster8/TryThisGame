@@ -190,28 +190,31 @@ export function makeCliffTexture(): CanvasTexture {
   return texture;
 }
 
-/** The pond and stream: a 16×16 tile with wave crests, troughs and a glint, scrolled slowly. */
+/** The pond and stream: a 16×16 tile with sparkling caustic crests and subtle depth bands, scrolled slowly. */
 export function makeWaterTexture16(repeat: number): CanvasTexture {
   const pc = new PixelCanvas(16, 16);
   pc.rect(0, 0, 16, 16, C.water);
-  // Deeper patches.
-  pc.ellipse(4, 4, 3, 1.6, C.deepWater);
-  pc.ellipse(12, 11, 3.2, 1.8, C.deepWater);
-  // Crests: short arcs, lit on top, dark under.
+  // Subtle horizontal skyDeep depth bands (no heavy dark ovals).
+  pc.thinLine(1, 4, 6, 4, C.skyDeep);
+  pc.thinLine(9, 12, 14.5, 12, C.skyDeep);
+  pc.thinLine(3, 14.5, 7, 14.5, C.skyDeep);
+  // Sparkling caustic crests: crisp shallows + skyLight highlights with subtle skyDeep troughs.
   const crest = (x: number, y: number, len: number) => {
     pc.thinLine(x, y + 0.5, x + 1, y, C.shallows);
     pc.thinLine(x + 1, y, x + len - 1, y, C.shallows);
     pc.thinLine(x + len - 1, y, x + len, y + 0.5, C.shallows);
     pc.dot(x + 1.5, y - 0.5, C.skyLight);
-    pc.thinLine(x + 0.5, y + 1, x + len - 0.5, y + 1, C.deepWater);
+    pc.dot(x + len - 1.5, y - 0.5, C.skyLight);
+    pc.thinLine(x + 0.5, y + 1, x + len - 0.5, y + 1, C.skyDeep);
   };
   crest(1, 2, 5);
   crest(9, 6, 5);
-  crest(3, 10, 4);
-  crest(11, 14, 4);
-  crest(6, 7, 3);
+  crest(3, 9.5, 4);
+  crest(10.5, 14, 4);
+  crest(6, 6.5, 3);
   pc.dot(14, 2, C.skyLight);
   pc.dot(1, 13, C.skyLight);
+  pc.dot(7.5, 1.5, C.shallows);
   const texture = pc.toTexture({ repeat: true });
   texture.repeat.set(repeat, repeat);
   return texture;
@@ -262,18 +265,23 @@ export function makeGrassTopTexture(repeat: number): CanvasTexture {
   return texture;
 }
 
-/** Plank bridge, top-down: boards across, two rails along the sides. */
+/** Plank bridge, top-down: alternating warm boards with nail heads, bevels, and rails. */
 export function makeBridgeTexture(): CanvasTexture {
   const pc = new PixelCanvas(16, 24);
   pc.rect(0, 0, 16, 24, C.wood);
   for (let y = 0; y < 24; y += 3) {
-    pc.rect(0, y, 16, 1, C.bark);
-    pc.dot(2, y + 1.5, C.darkBark);
+    // Alternating plank tone for subtle hand-laid variety.
+    if ((y / 3) % 2 === 1) pc.rect(2, y + 1, 12, 2, C.sandDeep);
+    pc.thinLine(2, y + 1, 13.5, y + 1, C.sand);
+    pc.rect(0, y, 16, 1, C.darkBark);
+    pc.dot(2.5, y + 1.5, C.darkBark);
     pc.dot(13, y + 1.5, C.darkBark);
   }
   pc.rect(0, 0, 2, 24, C.bark);
   pc.rect(14, 0, 2, 24, C.bark);
-  pc.thinLine(0.5, 0, 0.5, 24, C.sand);
+  pc.thinLine(0, 0, 0, 24, C.darkBark);
+  pc.thinLine(15.5, 0, 15.5, 24, C.darkBark);
+  pc.thinLine(1, 0, 1, 24, C.sand);
   pc.thinLine(14.5, 0, 14.5, 24, C.sand);
   return pc.toTexture();
 }

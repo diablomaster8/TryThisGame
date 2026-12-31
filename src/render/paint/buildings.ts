@@ -166,13 +166,13 @@ export function windowPane(
         r.set(wx + x, wy + y, mix(hex('#4a3018'), hex('#7a5230'), ridged(x / 3, y / 3, 2, salt)));
       else {
         const wave = vnoise(x / 5 + wx, y / 3, salt + 1);
-        r.set(
-          wx + x,
-          wy + y,
-          glow
-            ? mix(hex('#ffb04a'), hex('#fff1b8'), wave)
-            : mix(hex('#7fb0e0'), hex('#d4ecff'), wave),
-        );
+        let c = glow
+          ? mix(hex('#ffa838'), hex('#fff3be'), wave)
+          : mix(hex('#5f92c8'), hex('#b8dcf8'), wave);
+        // Diagonal glass reflection streak on unlit panes; warm core on lit panes.
+        if (!glow && Math.abs(x - y * 0.8 - 2) < 1.2) c = mix(c, hex('#ffffff'), 0.65);
+        if (glow && Math.hypot(x - w / 2, y - h / 2) < w * 0.28) c = mix(c, hex('#fffbe6'), 0.45);
+        r.set(wx + x, wy + y, c);
       }
     }
   }
@@ -214,7 +214,13 @@ export function plankDoor(
       r.set(x, y, c);
     }
   }
+  // Iron hinge straps on the left edge.
+  for (const hy of [dy + Math.round(h * 0.28), dy + Math.round(h * 0.72)]) {
+    r.rect(dx + 1, hy, 5, 2, hex('#2b2440'));
+    r.rect(dx + 1, hy, 5, 1, hex('#4a4063'));
+  }
   r.disc(dx + w - 5, dy + h / 2, 1.6, hex('#f3d088'));
+  r.set(dx + w - 5.5, dy + h / 2 - 0.5, hex('#fffbe6'));
 }
 
 export function stoneStep(r: Raster, x: number, y: number, w: number): void {
@@ -222,11 +228,33 @@ export function stoneStep(r: Raster, x: number, y: number, w: number): void {
     r.rect(x - i, y + i, w + i * 2, 1, mix(hex('#9a9aa6'), hex('#5f5f6a'), i / 3));
 }
 
+/** A cozy wooden barrel with iron hoops and a sunlit lid rim. */
+export function barrel(r: Raster, cx: number, baseY: number): void {
+  const w = 12;
+  const h = 14;
+  for (let y = 0; y < h; y++) {
+    const bulge = Math.sin((y / (h - 1)) * Math.PI) * 1.5;
+    const hw = w / 2 + bulge;
+    for (let x = -Math.ceil(hw); x <= Math.ceil(hw); x++) {
+      if (Math.abs(x) > hw) continue;
+      const hoop = y === 3 || y === h - 4;
+      const lit = clamp01(0.75 - (x / hw) * 0.35);
+      let c = hoop
+        ? mix(hex('#2b2440'), hex('#7a6f8c'), lit)
+        : mix(hex('#5a361a'), hex('#b47e46'), lit);
+      if (!hoop && Math.abs(x) % 3 === 0) c = shade(c, 0.75);
+      r.set(cx + x, baseY - h + y, c);
+    }
+  }
+  r.ellipse(cx, baseY - h, w / 2, 2, hex('#c99456'));
+  r.ellipse(cx - 1, baseY - h, w / 2 - 1.5, 1.2, hex('#8c5a2c'));
+}
+
 /** The dark band a roof throws onto the wall just under its eave. */
 export function eaveShadow(r: Raster, x0: number, y0: number, w: number, depth: number): void {
   for (let y = 0; y < depth; y++) {
-    const f = 0.42 + (y / depth) * 0.58;
-    for (let x = x0; x < x0 + w; x++) r.multiply(x, y0 + y, [f, f, f * 1.05]);
+    const f = 0.36 + (y / depth) * 0.64;
+    for (let x = x0; x < x0 + w; x++) r.multiply(x, y0 + y, [f, f, f * 1.06]);
   }
 }
 
@@ -266,7 +294,8 @@ export function roofThatch(r: Raster, rng: Rng, roof: Roof, salt: number): void 
       const t = clamp01((y - roof.ridgeY) / (roof.eaveY - roof.ridgeY));
       const cy = (y - roof.ridgeY) % course;
       const strand = fbm(x / 2.2, y / 15, 3, salt + 2);
-      const lit = x < mid ? 1 : 0.68;
+      const slopeT = clamp01((x - (mid - 6)) / 12);
+      const lit = 1.04 - slopeT * 0.24;
       let c = mix(hex('#8c5a24'), hex('#d9a24e'), strand);
       c = mix(c, hex('#e9c276'), (1 - t) * 0.25); // sun on the upper slope
       c = shade(c, 0.78 + ((course - cy) / course) * 0.28); // each course lit at its top

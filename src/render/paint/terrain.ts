@@ -23,18 +23,46 @@ export function paintCliffTexture(): CanvasTexture {
   const w = 96;
   const h = 48;
   const r = new Raster(w, h, hex('#4a4150'));
+  const courseH = 11;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      // Strata: bands that undulate; cracks from ridged noise; a lit lip at the top.
-      const band = fbm(x / 40, y / 5 + fbm(x / 20, 0, 2, 61) * 2, 3, 62);
-      const rockN = ridged(x / 11, y / 11, 4, 63);
-      let c = mix(hex('#5a5066'), hex('#b4a8bc'), band * 0.55 + rockN * 0.45);
-      const crack = ridged(x / 6, y / 9, 3, 64);
-      if (crack > 0.82) c = shade(c, 0.55);
-      if (y < 4) c = mix(c, hex('#b9a8c0'), ((4 - y) / 4) * 0.6);
-      if (y > h - 10 && fbm(x / 7, y / 7, 2, 65) > 0.55)
-        c = mix(c, hex('#4f8a3a'), ((y - (h - 10)) / 10) * 0.8);
-      if (fbm(x / 5, y / 5, 2, 66) > 0.74 && y < h - 8) c = mix(c, hex('#6a7a5a'), 0.35);
+      // Staggered stone cliff courses with top-left bevels, deep fissures, and mossy bases.
+      const row = Math.floor(y / courseH);
+      const off = (row % 2) * 8;
+      const colW = 14 + (Math.floor((row * 7 + 3) % 3) * 2);
+      const wx = (x + off) % w;
+      const col = Math.floor(wx / colW);
+      const fx = (wx % colW) / colW;
+      const fy = (y % courseH) / courseH;
+
+      const blockHash = ((col * 37 + row * 17) & 15) / 15;
+      const rockN = ridged(x / 10, y / 10, 3, 63);
+      let c = mix(hex('#544b62'), hex('#a89eb4'), blockHash * 0.45 + rockN * 0.45);
+
+      // Top-left bevel highlight on each stone course.
+      if (fy < 0.16 || fx < 0.1) c = mix(c, hex('#d4cadc'), 0.45);
+      // Dark mortar / underside shadow between courses.
+      if (fy > 0.86 || fx > 0.92) c = mix(c, hex('#2b2440'), 0.65);
+
+      // Deep vertical/diagonal fissures.
+      const crack = ridged(x / 6 + row * 0.4, y / 9, 3, 64);
+      if (crack > 0.83) c = hex('#2b2440');
+
+      // Mossy base creeping up from the foot of the cliff.
+      const mossReach = 10 + fbm(x / 7, y / 7, 2, 65) * 8;
+      if (y > h - mossReach) {
+        const mt = Math.min(1, (y - (h - mossReach)) / 10);
+        c = mix(c, mt > 0.55 ? hex('#4f9c3f') : hex('#2f6b3a'), mt * 0.85);
+      }
+
+      // Overhanging scalloped grass turf lip along the top with a dark shadow band under it.
+      const lip = 3 + Math.round(fbm(x / 5, 0, 2, 66) * 3);
+      if (y < lip) {
+        c = y < lip - 1 ? hex('#6eb846') : hex('#4f9c3f');
+        if (y === 0) c = hex('#86c94a');
+      } else if (y < lip + 2) {
+        c = hex('#2b2440');
+      }
       r.set(x, y, c);
     }
   }
@@ -47,8 +75,8 @@ export function paintCliffTexture(): CanvasTexture {
 export function paintGrassTopTexture(): CanvasTexture {
   const s = 128;
   const r = new Raster(s, s, hex('#5f9e3c'));
-  const grassA = hex('#4d9440');
-  const grassB = hex('#8fcf62');
+  const grassA = hex('#4b923e');
+  const grassB = hex('#8cc958');
   for (let y = 0; y < s; y++) {
     for (let x = 0; x < s; x++) {
       // Sampled on a torus so the tile wraps.
@@ -59,15 +87,34 @@ export function paintGrassTopTexture(): CanvasTexture {
       const n = fbm(ax + bx + 10, ay + by + 10, 4, 71);
       const fine = fbm(x / 9, y / 9, 2, 72);
       let c = mix(grassA, grassB, Math.max(0, Math.min(1, (n - 0.3) * 1.8)));
-      c = shade(c, 0.86 + fine * 0.3);
+      c = shade(c, 0.88 + fine * 0.26);
       r.set(x, y, c);
     }
   }
-  for (let i = 0; i < 1400; i++) {
+  // 3-blade grass tufts.
+  for (let i = 0; i < 420; i++) {
     const x = Math.floor(Math.abs(Math.sin(i * 12.9898) * 43758.5453) % s);
     const y = Math.floor(Math.abs(Math.sin(i * 78.233) * 12345.678) % s);
     const base = r.get(x, y);
-    r.line(x, y, x, y - 2, shade(base, 1.22), 0.9);
+    const tip = shade(base, 1.24);
+    const mid = shade(base, 1.12);
+    r.set(x, y, shade(base, 0.78));
+    r.set(x, y - 1, mid);
+    r.set(x, y - 2, tip);
+    r.set(x - 1, y - 1, tip);
+    r.set(x + 1, y - 1, mid);
+  }
+  // Small 4-petal wildflowers on the plateau.
+  const petals = [hex('#fff1c9'), hex('#f2d34c'), hex('#f7a3c2'), hex('#8fd6f0')];
+  for (let i = 0; i < 36; i++) {
+    const x = Math.floor(Math.abs(Math.sin(i * 45.164) * 29183.17) % s);
+    const y = Math.floor(Math.abs(Math.sin(i * 93.719) * 17429.83) % s);
+    const p = petals[i % petals.length]!;
+    r.set(x, y - 1, p);
+    r.set(x, y + 1, p);
+    r.set(x - 1, y, p);
+    r.set(x + 1, y, p);
+    r.set(x, y, hex('#f29c2e'));
   }
   const tex = r.toTexture(true);
   tex.wrapS = RepeatWrapping;
@@ -81,13 +128,23 @@ export function paintWaterfallTexture(): CanvasTexture {
   const r = new Raster(w, h, hex('#3f8fe0'));
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      // Vertical streaks, sampled so the tile wraps top to bottom.
+      // Smooth vertical waterfall streaks, sampled on a cylinder so the tile wraps top to bottom.
       const ty = (y / h) * Math.PI * 2;
-      const streak = fbm(x / 4, Math.sin(ty) * 3 + Math.cos(ty) * 3, 3, 81);
-      const flow = fbm(x / 9 + Math.cos(ty) * 1.5, Math.sin(ty) * 1.5 + 5, 2, 82);
-      let c = mix(hex('#2b6fc2'), hex('#7fc0e8'), flow);
-      if (streak > 0.5) c = mix(c, hex('#f4fbff'), Math.min(1, (streak - 0.5) * 3.5));
-      if (streak < 0.42) c = shade(c, 0.6);
+      const col = Math.sin(ty) * 1.4;
+      const col2 = Math.cos(ty) * 1.4;
+      const streak = fbm(x / 2.6, col * 0.5 + col2 * 0.5, 3, 81);
+      const flow = fbm(x / 7 + col2 * 0.4, col * 0.4 + 5, 2, 82);
+      let c = mix(hex('#2e5ca8'), hex('#8fd6f0'), flow * 0.85);
+      // Crisp bright vertical foam threads.
+      if (streak > 0.54) c = mix(c, hex('#cdf0fb'), Math.min(1, (streak - 0.54) * 4.2));
+      if (streak > 0.68) c = hex('#ffffff');
+      if (streak < 0.36) c = mix(c, hex('#2c5f9c'), 0.45);
+      // Frothy foam pool band near the bottom.
+      if (y > h - 10) {
+        const ft = (y - (h - 10)) / 10;
+        const f = fbm(x / 3, y / 3, 2, 83);
+        if (f + ft * 0.5 > 0.65) c = mix(c, hex('#ffffff'), ft * 0.85);
+      }
       r.set(x, y, c);
     }
   }
