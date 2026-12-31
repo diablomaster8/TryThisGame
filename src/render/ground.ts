@@ -243,9 +243,12 @@ export function paintGround(
   const grassA = hex('#4d9440');
   const grassB = hex('#8fcf62');
   const dry = hex('#b8c06a');
-  const pathDark = hex('#9a8358');
-  const pathLight = hex('#d9c08f');
-  const stone = hex('#7f7f88');
+  const pathDark = hex('#8c6b42');
+  const pathLight = hex('#dfb77d');
+  const pathEdgeGrass = hex('#347036');
+  const stone = hex('#9a9aa6');
+  const stoneLight = hex('#c2c2cc');
+  const stoneRim = hex('#4a4063');
   const sandWet = hex('#8c7b55');
   const sandDry = hex('#c9b784');
   const bankEdge = hex('#8f9a62');
@@ -324,15 +327,25 @@ export function paintGround(
         const widthW =
           (bestW / 2) * wide * (1 + (fbm(bestT * 9 + x * 0.1, z * 0.1, 3, 7) - 0.5) * 0.7);
         const edgeW = widthW * (0.75 + 0.5 * fbm(px / 14, py / 14, 3, 8));
-        if (best < edgeW + 0.3) {
+        if (best < edgeW + 0.36) {
           const wear = fbm(px / 7, py / 7, 3, 9);
-          if (best > edgeW) {
-            c = mix(c, hex('#5a6a33'), 0.5 * (1 - (best - edgeW) / 0.3));
+          // Bold scalloped grass-overhang border along the road edge.
+          const scallop = edgeW + 0.04 + (fbm(px / 4, py / 4, 2, 11) - 0.5) * 0.22;
+          if (best > scallop) {
+            const tEdge = clamp01(1 - (best - scallop) / 0.32);
+            c = mix(c, pathEdgeGrass, 0.72 * tEdge);
           } else {
-            const centre = clamp01(1 - best / edgeW);
-            let p = mix(pathDark, pathLight, centre * 0.7 + wear * 0.3 - wearK * 0.18);
-            if (wear > 0.68) p = mix(p, stone, 0.6);
-            if (wear < 0.3) p = shade(p, 0.86);
+            const centre = clamp01(1 - best / Math.max(0.01, scallop));
+            let p = mix(pathDark, pathLight, centre * 0.72 + wear * 0.28 - wearK * 0.16);
+            // Stepping stones along the middle of the path.
+            const stepN = ridged(px / 8, py / 8, 2, 12);
+            if (centre > 0.35 && stepN > 0.84) {
+              p = stepN > 0.9 ? stoneLight : stone;
+            } else if (centre > 0.3 && stepN > 0.81 && stepN <= 0.84) {
+              p = mix(p, stoneRim, 0.55);
+            }
+            if (wear > 0.7 && centre <= 0.35) p = mix(p, stone, 0.55);
+            if (wear < 0.28) p = shade(p, 0.86);
             c = p;
           }
         }
@@ -373,30 +386,42 @@ export function paintGround(
     }
   }
 
-  // Blades where a finer field is high; flowers in drifts. Paths and sand are skipped.
+  // 3-blade grass tufts where a finer field is high; 4-petal wildflowers in drifts. Paths and sand are skipped.
   const rng = new Rng(seed);
   const isGrass = (c: RGB) => c[1] > c[0];
-  const blades = Math.round(size * size * 0.05);
+  const blades = Math.round(size * size * 0.028);
   for (let i = 0; i < blades; i++) {
-    const px = rng.int(0, size - 1);
-    const py = rng.int(0, size - 1);
+    const px = rng.int(1, size - 2);
+    const py = rng.int(3, size - 2);
     const n = fbm(px / 22, py / 22, 3, 4);
-    if (rng.next() > n * 1.3) continue;
+    if (rng.next() > n * 1.25) continue;
     const base = r.get(px, py);
     if (!isGrass(base)) continue;
-    const len = 1 + Math.round(n * 2);
-    r.line(px, py, px + rng.float(-1, 1), py - len, shade(base, 1.22), 0.9);
-    r.set(px, py + 1, shade(base, 0.8), 0.5);
+    const tip = shade(base, 1.26);
+    const mid = shade(base, 1.12);
+    const dark = shade(base, 0.76);
+    r.set(px, py, dark);
+    r.set(px, py - 1, mid);
+    r.set(px, py - 2, tip);
+    r.set(px - 1, py - 1, tip, 0.9);
+    r.set(px + 1, py - 1, mid, 0.9);
+    if (n > 0.58) r.set(px + rng.int(-1, 1), py - 3, tip, 0.75);
   }
-  for (let i = 0; i < Math.round(size * 0.8); i++) {
-    const px = rng.int(0, size - 1);
-    const py = rng.int(0, size - 1);
+  const flowerPetals = [hex('#ff8ab0'), hex('#ffe066'), hex('#ffffff'), hex('#c9a0ff')];
+  for (let i = 0; i < Math.round(size * 0.55); i++) {
+    const px = rng.int(2, size - 3);
+    const py = rng.int(2, size - 3);
     if (fbm(px / 40 + 3, py / 40, 3, 5) < 0.6) continue;
     if (!isGrass(r.get(px, py))) continue;
-    const c = [hex('#ff8ab0'), hex('#ffe066'), hex('#ffffff'), hex('#c9a0ff')][rng.int(0, 3)]!;
-    r.set(px, py, c);
-    r.set(px + 1, py, shade(c, 0.85), 0.8);
-    r.set(px, py + 1, hex('#2f6f32'), 0.6);
+    const petal = flowerPetals[rng.int(0, 3)]!;
+    const center = petal === flowerPetals[1] ? hex('#f29c2e') : hex('#ffe066');
+    r.set(px, py + 2, hex('#2f6f32'), 0.8);
+    r.set(px - 1, py + 1, hex('#4f9c3f'), 0.7);
+    r.set(px, py - 1, petal);
+    r.set(px, py + 1, petal);
+    r.set(px - 1, py, petal);
+    r.set(px + 1, py, petal);
+    r.set(px, py, center);
   }
 
   // Stone pads under the buildings and the well.
@@ -418,26 +443,49 @@ export function paintGround(
     }
   }
 
-  // A crop plot by the cottage: dark soil rows with sprouts.
+  // A crop plot by the cottage: timber border frame, deeply furrowed soil ridges, and lush 3 px leafy sprout rosettes.
   {
     const px0 = toPx(BUILDINGS.cottage!.x - 3);
     const py0 = toPx(BUILDINGS.cottage!.z + 3);
     const w = 4 * ppu;
     const h = 3 * ppu;
-    const rowH = ppu * 0.75;
-    for (let y = -1; y < h + 1; y++) {
-      for (let x = -1; x < w + 1; x++) {
-        const edge = x < 0 || y < 0 || x >= w || y >= h;
-        const row = Math.floor(y / rowH);
-        const fy = (y % rowH) / rowH;
-        let c = mix(hex('#3a2616'), hex('#6e4a2a'), fbm(x / 5, y / 5, 2, 41));
-        if (fy < 0.35) c = shade(c, 1.25);
-        if (edge) c = hex('#2f4d26');
-        r.set(px0 + x, py0 + y, c);
-        if (!edge && fy > 0.4 && fy < 0.6 && (x + row * 3) % 5 === 0) {
-          r.set(px0 + x, py0 + y - 1, hex('#8fd262'));
-          r.set(px0 + x, py0 + y - 2, hex('#b9e884'));
+    const rowH = Math.max(4, Math.round(ppu * 0.75));
+    const timberDark = hex('#3b2416');
+    const timberMid = hex('#6b3f22');
+    const timberLit = hex('#a06a3b');
+    for (let y = -2; y < h + 2; y++) {
+      for (let x = -2; x < w + 2; x++) {
+        const outerEdge = x < -1 || y < -1 || x >= w + 1 || y >= h + 1;
+        const innerEdge = x < 0 || y < 0 || x >= w || y >= h;
+        if (outerEdge) {
+          r.set(px0 + x, py0 + y, timberDark);
+          continue;
         }
+        if (innerEdge) {
+          const corner = (x < 2 || x >= w - 2) && (y < 2 || y >= h - 2);
+          r.set(px0 + x, py0 + y, corner ? timberDark : y < 0 || x < 0 ? timberLit : timberMid);
+          continue;
+        }
+        const fy = (y % rowH) / rowH;
+        const n = fbm(x / 5, y / 5, 2, 41);
+        let c = mix(hex('#3a2415'), hex('#6e4828'), n);
+        // Deeply furrowed soil ridge: bright ridge crest, dark furrow trough.
+        if (fy < 0.25) c = shade(c, 1.32);
+        else if (fy > 0.75) c = shade(c, 0.62);
+        r.set(px0 + x, py0 + y, c);
+      }
+    }
+    // Lush 3 px leafy sprout rosettes planted along the ridges.
+    for (let row = 0; row * rowH + 3 < h; row++) {
+      const ry = Math.round(row * rowH + rowH * 0.35);
+      for (let sx = 4; sx < w - 3; sx += 7) {
+        const jx = sx + ((row * 3) % 3) - 1;
+        r.set(px0 + jx, py0 + ry + 1, hex('#241608'), 0.75);
+        r.set(px0 + jx, py0 + ry, hex('#4f9c3f'));
+        r.set(px0 + jx - 1, py0 + ry - 1, hex('#86c94a'));
+        r.set(px0 + jx + 1, py0 + ry - 1, hex('#86c94a'));
+        r.set(px0 + jx, py0 + ry - 1, hex('#c6ec6a'));
+        r.set(px0 + jx, py0 + ry - 2, hex('#c6ec6a'), 0.85);
       }
     }
   }

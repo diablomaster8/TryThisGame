@@ -144,19 +144,21 @@ export function bush(r: Raster, rng: Rng, x: number, base: number, s = 1, tones 
   }
 }
 
-/** A rock: a blob displaced by ridged noise, shaded by a guessed normal, mossy below. */
+/** A rock: a blob displaced by ridged noise, 4-plane faceted shading, mossy below. */
 export function rock(r: Raster, x: number, y: number, rx: number, ry: number, salt: number): void {
   for (let yy = -ry - 4; yy <= ry + 4; yy++) {
     for (let xx = -rx - 4; xx <= rx + 4; xx++) {
       const a = Math.atan2(yy / ry, xx / rx);
-      const disp = (fbm(Math.cos(a) * 2 + salt, Math.sin(a) * 2, 3, salt) - 0.5) * 0.6;
+      const disp = (fbm(Math.cos(a) * 2 + salt, Math.sin(a) * 2, 3, salt) - 0.5) * 0.55;
       const rr = Math.hypot(xx / rx, yy / ry) - disp;
       if (rr > 1) continue;
       const crease = ridged(xx / 5 + salt, yy / 5, 3, salt + 1);
-      const lit = clamp01(0.6 - (xx / rx) * 0.3 - (yy / ry) * 0.45);
-      let c = mix(hex('#4a4a56'), hex('#9c9ca8'), lit);
-      c = mix(c, hex('#2e2e38'), crease * 0.45);
-      if (fbm(xx / 4, yy / 4, 2, salt + 2) > 0.62 && yy > 0) c = mix(c, hex('#5f8a3a'), 0.5);
+      // 4-plane faceted shading: top-left sunlit, upper-mid, lower-mid, cool shadow base.
+      const litRaw = clamp01(0.62 - (xx / rx) * 0.34 - (yy / ry) * 0.48);
+      const plane = litRaw > 0.72 ? 1.0 : litRaw > 0.48 ? 0.68 : litRaw > 0.25 ? 0.36 : 0.1;
+      let c = mix(hex('#444056'), hex('#b4aebf'), plane);
+      if (crease > 0.78) c = mix(c, hex('#2b2440'), 0.65);
+      if (fbm(xx / 4, yy / 4, 2, salt + 2) > 0.6 && yy > 0) c = mix(c, hex('#4f8a3a'), 0.58);
       r.set(x + xx, y + yy, c);
     }
   }
@@ -213,21 +215,24 @@ export function fencePost(r: Raster, rng: Rng, x: number, base: number): void {
 }
 
 export function lanternPost(r: Raster, x: number, base: number, lit: boolean): void {
-  for (let i = 0; i < 32; i++) {
-    const t = i / 32;
-    stamp(r, x + (vnoise(t * 3, 9, 50) - 0.5) * 2, base - i, 1.2, hex('#2a2030'));
-  }
-  r.rect(x - 5, base - 38, 11, 10, hex('#3a2a30'));
+  // Crisp straight iron post with a subtle highlight edge and base plinth.
+  r.rect(x - 2, base - 3, 5, 3, hex('#2b2440'));
+  r.rect(x - 1, base - 32, 3, 30, hex('#2b2440'));
+  r.rect(x - 1, base - 32, 1, 29, hex('#4a4063'));
+  // Cross-arm bracket under the lantern housing.
+  r.rect(x - 4, base - 30, 9, 2, hex('#2b2440'));
+  r.rect(x - 5, base - 39, 11, 10, hex('#2b2440'));
   // Lit: a bright glass with a white core and a flame bead. Out: dull cold glass with a
   // dark wick (H3), so a lamp that has gone out reads as out by shape and brightness.
-  r.rect(x - 4, base - 37, 9, 8, lit ? hex('#fff1b8') : hex('#7d869c'));
+  r.rect(x - 4, base - 38, 9, 8, lit ? hex('#fff1b8') : hex('#7d869c'));
   if (lit) {
-    r.rect(x - 2, base - 36, 5, 6, hex('#fffbe6'));
-    r.rect(x - 1, base - 35, 3, 3, hex('#ffd25a'));
+    r.rect(x - 2, base - 37, 5, 6, hex('#fffbe6'));
+    r.rect(x - 1, base - 36, 3, 3, hex('#ffd25a'));
   } else {
-    r.rect(x, base - 36, 1, 5, hex('#3a3646'));
+    r.rect(x, base - 37, 1, 5, hex('#3a3646'));
   }
-  r.tri(x - 7, base - 38, x + 8, base - 38, x + 0.5, base - 44, hex('#2a2030'));
+  r.tri(x - 7, base - 39, x + 8, base - 39, x + 0.5, base - 45, hex('#2b2440'));
+  r.rect(x, base - 46, 1, 2, hex('#4a4063'));
 }
 
 export function well(r: Raster, x: number, y: number): void {
