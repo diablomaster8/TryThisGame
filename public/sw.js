@@ -209,8 +209,8 @@ async function rangeFromCache(req) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(req.url, ANY);
   if (!hit) return fetch(req);
-  const body = await hit.arrayBuffer();
-  const len = body.byteLength;
+  const blob = await hit.blob();
+  const len = blob.size;
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get('range') || '');
   let start = m && m[1] ? Number(m[1]) : 0;
   let end = m && m[2] ? Math.min(Number(m[2]), len - 1) : len - 1;
@@ -222,7 +222,7 @@ async function rangeFromCache(req) {
   if (start >= len || start > end) {
     return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${len}` } });
   }
-  return new Response(body.slice(start, end + 1), {
+  return new Response(blob.slice(start, end + 1), {
     status: 206,
     headers: {
       'Content-Type': hit.headers.get('Content-Type') || 'application/octet-stream',
@@ -252,7 +252,13 @@ async function navigate(event, req) {
   });
   try {
     const first = await Promise.race([network, slow]);
-    if (first !== 'slow') return first;
+    if (first !== 'slow') {
+      if (first.status >= 500) {
+        const cached = await held();
+        if (cached) return cached;
+      }
+      return first;
+    }
     const cached = await held();
     return cached ?? (await network);
   } catch {
