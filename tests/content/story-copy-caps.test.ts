@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { ATLAS_A01 } from '../../src/content/atlas-a01';
+import { ATLAS_A17 } from '../../src/content/atlas-a17';
+import { ATLAS_A29 } from '../../src/content/atlas-a29';
+import { BOOK1_CHAPTERS } from '../../src/content/campaign-book1';
+import { BOOK2_CHAPTERS } from '../../src/content/campaign-book2';
+import { BOOK3_CHAPTERS } from '../../src/content/campaign-book3';
 import { EDU_CAMPAIGN_2_SPROUT } from '../../src/content/edu-campaign-2-sprout';
 import { LINE_LK_EDU } from '../../src/content/lines-lk';
 import { SIDE_STORY_S24 } from '../../src/content/side-stories-s24';
 import { SIDE_STORY_S30 } from '../../src/content/side-stories-s30';
-import type { EduScene } from '../../src/content/types';
+import type { EduScene, Quest } from '../../src/content/types';
 
 function wordCount(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
@@ -25,22 +31,35 @@ function assertSproutSceneWordCap(scene: EduScene, maxWords = 14): void {
   }
 }
 
-describe('Story & Learning Grove copy length caps', () => {
-  it('keeps S24 and S30 side-story lines within 160 characters for mobile viewports', () => {
-    for (const quest of [...SIDE_STORY_S24, ...SIDE_STORY_S30]) {
-      const scenes = [
-        ...quest.steps.flatMap((step) => [step.scene, ...(step.done ? [step.done] : [])]),
-        quest.complete,
+function assertQuestLinesCap(quests: readonly Quest[], maxChars = 160): void {
+  for (const quest of quests) {
+    const scenes = [
+      ...quest.steps.flatMap((step) => [step.scene, ...(step.done ? [step.done] : [])]),
+      quest.complete,
+    ];
+    for (const scene of scenes) {
+      const lines = [
+        ...scene.lines,
+        ...(scene.choices ?? []).flatMap((choice) => choice.then ?? []),
       ];
-      for (const scene of scenes) {
-        const lines = [
-          ...scene.lines,
-          ...(scene.choices ?? []).flatMap((choice) => choice.then ?? []),
-        ];
-        for (const line of lines) {
-          expect(line.text.length, `${quest.id}/${scene.id}: ${line.text}`).toBeLessThanOrEqual(160);
-        }
+      for (const line of lines) {
+        expect(line.text.length, `${quest.id}/${scene.id}: ${line.text}`).toBeLessThanOrEqual(
+          maxChars,
+        );
       }
+    }
+  }
+}
+
+describe('Story & Learning Grove copy length caps', () => {
+  it('keeps S24, S30, and Atlas A01/A17/A29 lines within 160 characters for mobile viewports', () => {
+    assertQuestLinesCap([...SIDE_STORY_S24, ...SIDE_STORY_S30, ...ATLAS_A01, ...ATLAS_A17, ...ATLAS_A29]);
+  });
+
+  it('keeps campaign chapter goalText <= 60 chars and hint <= 70 chars', () => {
+    for (const ch of [...BOOK1_CHAPTERS, ...BOOK2_CHAPTERS, ...BOOK3_CHAPTERS]) {
+      expect(ch.goalText.length, `ch ${ch.n} goalText: ${ch.goalText}`).toBeLessThanOrEqual(60);
+      expect(ch.hint.length, `ch ${ch.n} hint: ${ch.hint}`).toBeLessThanOrEqual(70);
     }
   });
 

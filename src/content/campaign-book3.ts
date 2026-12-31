@@ -49,7 +49,7 @@ export const BOOK3_CHAPTERS: Chapter[] = [
     title: 'Corvin’s Garden',
     opening: 'c9-open',
     goal: 'corvinChoice',
-    goalText: 'Go up the valley to Corvin’s garden, and decide what to do.',
+    goalText: 'Walk up to Corvin’s garden and decide what to do.',
     hint: 'The choice is made in the scene; something comes home either way.',
     closing: 'c9-close',
   },

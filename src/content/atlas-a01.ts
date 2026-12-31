@@ -2088,7 +2088,7 @@ export const ATLAS_A01: Quest[] = [
         scene: {
           id: 'a01-18-reverse',
           lines: [
-            N('Hohenheim sends you up the stairs with a stub of chalk. In the city, Scar has a circle of his own. His brother spent his life working it out: a circle that runs the other way.'),
+            N('Hohenheim sends you up the stairs with a stub of chalk. In the city, Scar has a circle of his own—his brother’s life’s work, drawn to run the other way.'),
             SC('It needs one more line. There. The rubble broke it. Bring me the chalk.'),
             N('You run. Your Nubbin runs ahead of you, the chalk in its mouth, white dust all down its front.'),
             SC('My brother’s work. Never finished. Let it be finished now.'),
