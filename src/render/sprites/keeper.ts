@@ -4,6 +4,7 @@ import { CLIPS, frameKey } from './animations';
 import { DRAWN_ANGLES, type DrawnAngle } from './angles';
 import { AtlasBuilder, type SpriteSheet } from './atlas';
 import { C, lightOf, shadeOf } from './palette';
+import { shadedBlob } from './chao';
 import { drawFace, type Expression } from './faces';
 import { PixelCanvas } from './pixel-canvas';
 import { KEEPER_LEAN_CLIP, leanFrame } from './keeper-lean';
@@ -41,35 +42,57 @@ export const MOON_KEEPER: KeeperColors = {
 
 function drawHat(pc: PixelCanvas, col: KeeperColors, headCx: number, headCy: number): void {
   const brimY = headCy - 3;
+  const hatLight = lightOf(col.hat);
+  const hatShade = shadeOf(col.hat);
   switch (col.hatStyle) {
     case 'sun':
       pc.rect(headCx - 8, brimY, 17, 2, col.hat);
+      pc.thinLine(headCx - 7, brimY, headCx + 2, brimY, hatLight);
       pc.rect(headCx - 8, brimY + 1, 17, 1, col.hatBand);
-      pc.ellipse(headCx, brimY - 2, 5, 3, col.hat);
+      shadedBlob(pc, headCx, brimY - 2, 5, 3, col.hat, hatShade, hatLight, shadeOf(hatShade));
       pc.rect(headCx - 5, brimY - 1, 11, 1, col.hatBand);
       break;
     case 'cap':
-      pc.ellipse(headCx, brimY - 1, 5, 3.5, col.hat);
+      shadedBlob(pc, headCx, brimY - 1, 5, 3.5, col.hat, hatShade, hatLight, shadeOf(hatShade));
       pc.rect(headCx - 2, brimY + 1, 9, 2, col.hatBand);
+      pc.thinLine(headCx - 1, brimY + 1, headCx + 5, brimY + 1, lightOf(col.hatBand));
       pc.px(headCx, brimY - 4, col.hatBand);
       break;
     case 'beanie':
-      pc.ellipse(headCx, brimY - 1, 5.5, 4, col.hat);
+      shadedBlob(pc, headCx, brimY - 1, 5.5, 4, col.hat, hatShade, hatLight, shadeOf(hatShade));
       pc.rect(headCx - 5, brimY + 1, 11, 2, col.hatBand);
-      pc.disc(headCx, brimY - 5, 1.6, col.hatBand);
+      shadedBlob(
+        pc,
+        headCx,
+        brimY - 5,
+        1.6,
+        1.6,
+        col.hatBand,
+        shadeOf(col.hatBand),
+        lightOf(col.hatBand),
+      );
       break;
     case 'hood':
-      pc.ellipse(headCx, headCy - 1, 6.5, 6, col.hat);
-      pc.ellipse(headCx, headCy, 4.5, 4.2, col.skin);
+      shadedBlob(pc, headCx, headCy - 1, 6.5, 6, col.hat, hatShade, hatLight, shadeOf(hatShade));
+      shadedBlob(pc, headCx, headCy, 4.5, 4.2, col.skin, shadeOf(col.skin), lightOf(col.skin));
       pc.px(headCx, headCy - 6, col.hatBand);
       break;
     case 'band':
-      pc.ellipse(headCx, brimY - 1, 5, 2.5, col.hair);
+      shadedBlob(
+        pc,
+        headCx,
+        brimY - 1,
+        5,
+        2.5,
+        col.hair,
+        shadeOf(col.hair),
+        lightOf(col.hair),
+      );
       pc.rect(headCx - 5, brimY + 1, 11, 2, col.hatBand);
       pc.px(headCx + 4, brimY, col.hat);
       break;
     case 'none':
-      pc.ellipse(headCx, brimY, 5, 3, col.hair);
+      shadedBlob(pc, headCx, brimY, 5, 3, col.hair, shadeOf(col.hair), lightOf(col.hair));
       pc.px(headCx - 3, brimY + 2, col.hair);
       break;
   }
@@ -800,13 +823,30 @@ function drawKeeper(
     pc.finish(col.outline, [col.outline, C.white]);
     return pc;
   }
-  pc.ellipse(headCx, headCy, 4.5, 4, col.skin);
-  pc.ellipse(headCx + 1, headCy + 1.5, 3.5, 2.2, skinShade);
-  pc.ellipse(headCx, headCy, 3.8, 3.4, col.skin);
-  // Hair showing around the hat line and over the ears.
-  pc.ellipse(headCx, headCy - 2.2, 4.6, 1.6, col.hair);
+  shadedBlob(
+    pc,
+    headCx,
+    headCy,
+    4.5,
+    4,
+    col.skin,
+    skinShade,
+    lightOf(col.skin),
+    shadeOf(skinShade),
+  );
+  // Hair showing around the hat line and over the ears, with 3-step locks.
+  shadedBlob(
+    pc,
+    headCx,
+    headCy - 2.2,
+    4.6,
+    1.6,
+    col.hair,
+    shadeOf(col.hair),
+    lightOf(col.hair),
+  );
   pc.rect(headCx - 5, headCy - 1.5, 1, 3, col.hair);
-  pc.rect(headCx + 4, headCy - 1.5, 1, 3, col.hair);
+  pc.rect(headCx + 4, headCy - 1.5, 1, 3, shadeOf(col.hair));
   if (angle !== 'back' && blink) {
     pc.thinLine(headCx - 2.5, headCy, headCx - 1, headCy, col.outline);
     pc.thinLine(headCx + 1, headCy, headCx + 2.5, headCy, col.outline);
@@ -831,10 +871,30 @@ function drawKeeper(
       pc.dot(headCx + 4.5, headCy + 2.5, skinShade);
     }
   } else {
-    pc.ellipse(headCx, headCy - 1, 4.5, 3, col.hair);
+    shadedBlob(
+      pc,
+      headCx,
+      headCy - 1,
+      4.5,
+      3,
+      col.hair,
+      shadeOf(col.hair),
+      lightOf(col.hair),
+      shadeOf(shadeOf(col.hair)),
+    );
     pc.thinLine(headCx - 3, headCy, headCx + 3, headCy, shadeOf(col.hair));
   }
-  if (angle === 'backQuarter') pc.ellipse(headCx - 1, headCy - 1, 4, 3, col.hair);
+  if (angle === 'backQuarter')
+    shadedBlob(
+      pc,
+      headCx - 1,
+      headCy - 1,
+      4,
+      3,
+      col.hair,
+      shadeOf(col.hair),
+      lightOf(col.hair),
+    );
 
   // K8: a portrait expression repaints the front face before the hat goes on.
   if (expr && angle === 'front') drawFace(pc, headCx, headCy, col, expr);
@@ -920,27 +980,36 @@ function drawGrandchildHead(
 ): void {
   const skinShade = shadeOf(col.skin);
   const hairLight = lightOf(col.hair);
-  pc.ellipse(cx, cy, 5.2, 4.8, col.skin);
-  pc.ellipse(cx + 1, cy + 2, 4, 2.6, skinShade);
-  pc.ellipse(cx, cy + 0.5, 4.6, 4.2, col.skin);
+  const hairShade = shadeOf(col.hair);
+  shadedBlob(
+    pc,
+    cx,
+    cy,
+    5.2,
+    4.8,
+    col.skin,
+    skinShade,
+    lightOf(col.skin),
+    shadeOf(skinShade),
+  );
   const back = angle === 'back';
   const side = angle === 'side';
-  // The mop: a full round cap of hair over the top half of the head.
-  pc.ellipse(cx, cy - 2.4, 5.8, 3.4, col.hair);
+  // The mop: a full round cap of hair over the top half of the head with 3-step volume.
+  shadedBlob(pc, cx, cy - 2.4, 5.8, 3.4, col.hair, hairShade, hairLight, shadeOf(hairShade));
   pc.rect(cx - 6, cy - 2, 2, 4, col.hair);
-  pc.rect(cx + 4, cy - 2, 2, side ? 2 : 4, col.hair);
+  pc.rect(cx + 4, cy - 2, 2, side ? 2 : 4, hairShade);
   // The cowlick: a curl sprouting from the crown, leaning back.
   const ck = side ? cx - 2 : cx + 1;
   pc.px(ck, cy - 7, col.hair);
-  pc.px(ck + (side ? -1 : 1), cy - 8, col.hair);
+  pc.px(ck + (side ? -1 : 1), cy - 8, hairLight);
   pc.px(ck + (side ? -2 : 2), cy - 8, col.hair);
   if (back) {
-    pc.ellipse(cx, cy - 0.5, 5.6, 4.4, col.hair);
-    pc.thinLine(cx - 3, cy + 1, cx + 3, cy + 1, shadeOf(col.hair));
+    shadedBlob(pc, cx, cy - 0.5, 5.6, 4.4, col.hair, hairShade, hairLight, shadeOf(hairShade));
+    pc.thinLine(cx - 3, cy + 1, cx + 3, cy + 1, hairShade);
     return;
   }
   if (angle === 'backQuarter') {
-    pc.ellipse(cx - 0.5, cy, 5.4, 4.6, col.hair);
+    shadedBlob(pc, cx - 0.5, cy, 5.4, 4.6, col.hair, hairShade, hairLight, shadeOf(hairShade));
     pc.px(cx + 4, cy + 1, col.skin);
     return;
   }

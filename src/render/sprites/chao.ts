@@ -1798,12 +1798,15 @@ function drawFace(
     default:
       return;
   }
-  // Soft cheeks, only while loved (a Chao wears no blush at rest, LOOK-12).
+    // Soft cheeks, only while loved (a Chao wears no blush at rest, LOOK-12).
   if (pose.blush && angle === 'front') {
-    pc.ellipse(L.headCx - 6, eyeY + 2.6, 1.2, 0.7, C.roseLight);
-    pc.ellipse(L.headCx + 6, eyeY + 2.6, 1.2, 0.7, C.roseLight);
+    pc.ellipse(L.headCx - 6, eyeY + 2.6, 1.3, 0.75, C.blush);
+    pc.ellipse(L.headCx + 6, eyeY + 2.6, 1.3, 0.75, C.blush);
   } else if (pose.blush && angle === 'frontQuarter') {
-    pc.ellipse(L.headCx - 3.5, eyeY + 2.6, 1.2, 0.7, C.roseLight);
+    pc.ellipse(L.headCx - 3.5, eyeY + 2.6, 1.2, 0.7, C.blush);
+    pc.ellipse(L.headCx + 5.2, eyeY + 2.6, 0.85, 0.6, C.blush);
+  } else if (pose.blush && angle === 'side') {
+    pc.ellipse(L.headCx + 4.8, eyeY + 2.6, 1.1, 0.65, C.blush);
   }
   const my = eyeY + 4;
   switch (pose.mouth) {
@@ -1920,6 +1923,40 @@ function drawGemFacets(pc: PixelCanvas, L: SpriteLayout, col: ChaoColors): void 
   pc.dot(L.bodyCx - L.bodyRx * 0.3, L.bodyCy - L.bodyRy * 0.4, C.white);
 }
 
+/**
+ * 3-to-4-step directional volume blob (light top-left, base, shade, deep bottom-right).
+ * Stays strictly within the (cx, cy, rx, ry) ellipse so cell bounds are preserved.
+ */
+export function shadedBlob(
+  pc: PixelCanvas,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  base: number,
+  shade: number,
+  light: number,
+  deep: number = shadeOf(shade),
+): void {
+  if (rx <= 0 || ry <= 0) return;
+  pc.ellipse(cx, cy, rx, ry, deep);
+  if (rx >= 1.5 && ry >= 1.5)
+    pc.ellipse(cx - 0.35, cy - 0.35, Math.max(0.5, rx - 0.45), Math.max(0.5, ry - 0.45), shade);
+  if (rx >= 1.2 && ry >= 1.2)
+    pc.ellipse(cx - 0.55, cy - 0.55, Math.max(0.5, rx - 0.9), Math.max(0.5, ry - 0.9), base);
+  if (rx >= 2.8 && ry >= 2.8) {
+    pc.ellipse(
+      cx - rx * 0.36,
+      cy - ry * 0.36,
+      Math.max(0.9, rx * 0.25),
+      Math.max(0.7, ry * 0.2),
+      light,
+    );
+  } else if (rx >= 1.8 && ry >= 1.8) {
+    pc.px(cx - rx * 0.3, cy - ry * 0.3, light);
+  }
+}
+
 /** Draw one frame into a fresh 32×32 canvas. */
 export function drawChao(angle: DrawnAngle, pose: ChaoPose, look: ChaoLook): PixelCanvas {
   // LOOK-64: a wary Shadow Nubbin carries its head a pixel low in every frame.
@@ -1970,9 +2007,17 @@ export function drawChao(angle: DrawnAngle, pose: ChaoPose, look: ChaoLook): Pix
   // Legs and body.
   drawLegs(pc, angle, pose, L, tellType === 'run' ? { ...col, shade: tell } : col);
   if (!pose.waterline) {
-    pc.ellipse(L.bodyCx, L.bodyCy, L.bodyRx, L.bodyRy, col.body);
-    pc.ellipse(L.bodyCx + 1, L.bodyCy + 1, L.bodyRx - 1, L.bodyRy - 1, col.shade);
-    pc.ellipse(L.bodyCx, L.bodyCy, L.bodyRx - 1, L.bodyRy - 1, col.body);
+    shadedBlob(
+      pc,
+      L.bodyCx,
+      L.bodyCy,
+      L.bodyRx,
+      L.bodyRy,
+      col.body,
+      col.shade,
+      lightOf(col.body),
+      shadeOf(col.shade),
+    );
     // A belly patch only where a look asks for one: the two-tone eggs' signature. A Chao's
     // belly is its body colour (LOOK-12).
     if (col.bellyPatch !== undefined && (angle === 'front' || angle === 'frontQuarter')) {
@@ -2004,19 +2049,17 @@ export function drawChao(angle: DrawnAngle, pose: ChaoPose, look: ChaoLook): Pix
     tellType === 'swim' ? { ...col, shade: tell } : col,
     look.shape.headFins,
   );
-  pc.ellipse(L.headCx, L.headCy, L.headRx, L.headRy, col.body);
-  pc.ellipse(L.headCx + 1, L.headCy + 2, L.headRx - 1, L.headRy - 1, col.shade);
-  pc.ellipse(L.headCx, L.headCy, L.headRx - 1, L.headRy - 1, col.body);
-  pc.ellipse(
-    L.headCx - 2,
-    L.headCy - 2,
-    Math.max(1, L.headRx - 4),
-    Math.max(1, L.headRy - 4),
+  shadedBlob(
+    pc,
+    L.headCx,
+    L.headCy,
+    L.headRx,
+    L.headRy,
+    col.body,
+    col.shade,
     col.belly,
+    shadeOf(col.shade),
   );
-  pc.ellipse(L.headCx, L.headCy, L.headRx - 1, L.headRy - 1, col.body);
-  pc.px(L.headCx - 3, L.headCy - 4, col.belly);
-  pc.px(L.headCx - 4, L.headCy - 3, col.belly);
   if (col.rim !== undefined && angle !== 'back') {
     // Just inside the outline, from the brow round to the crown's foot.
     for (let a = 2.8; a <= 4.5; a += 0.22) {

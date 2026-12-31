@@ -1,7 +1,7 @@
 import type { DrawnAngle } from './angles';
-import type { ChaoPose } from './chao';
+import { shadedBlob, type ChaoPose } from './chao';
 import type { Anchors, CreatureSpec } from './creature';
-import { C } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -77,11 +77,7 @@ export function birdAnchors(spec: CreatureSpec, pose: ChaoPose, b: Base): Anchor
 
 function blob(pc: PixelCanvas, spec: CreatureSpec, cx: number, cy: number, rx: number, ry: number) {
   const col = spec.colors;
-  if (rx <= 0 || ry <= 0) return;
-  pc.ellipse(cx, cy, rx, ry, col.body);
-  pc.ellipse(cx + 1, cy + 1, rx - 1, ry - 1, col.shade);
-  pc.ellipse(cx, cy, rx - 1, ry - 1, col.body);
-  pc.px(cx - Math.round(rx * 0.5), cy - Math.round(ry * 0.5), col.belly);
+  shadedBlob(pc, cx, cy, rx, ry, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
 }
 
 /** One wing from the shoulder: `d` is the side (1 right), `far` shades the far wing. */
