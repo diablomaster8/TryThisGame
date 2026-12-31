@@ -313,11 +313,12 @@ export class MegaAtlas {
     // This frame's and last frame's sheets pack together, tallest first, on the pages
     // already open; only what still does not fit opens the next page (64 MB on a phone).
     const now = [...pinned, incoming];
+    const nowSet = new Set(now);
     const keep = [...now, ...recent].sort(tallest);
     const over = keep.filter((sheet) => !this.fit(sheet, this.size, false));
     // Only sheets drawn this frame open a page; last frame's that do not fit are dropped,
     // and if they come straight back the churn check below opens it for them.
-    for (const sheet of over) if (now.includes(sheet)) this.fit(sheet, this.size, true);
+    for (const sheet of over) if (nowSet.has(sheet)) this.fit(sheet, this.size, true);
     // More on screen than every page holds: this frame's sheets come first after all.
     if (now.some((sheet) => !this.slots.has(sheet))) {
       this.clearPages();
@@ -333,9 +334,15 @@ export class MegaAtlas {
     const next = this.pages.find((p) => !p.surface);
     if (churn && next) this.ensureSurface(next);
     // Refill with older sheets only up to the headroom line, so the next new sheets land
-    // in free space instead of each forcing another repack and full upload.
+    // in free space instead of each forcing another repack and full upload. Continue past
+    // oversized sheets so smaller recently-used sheets still pack into remaining shelf gaps.
     const limit = this.size * (1 - ATLAS.headroom);
-    for (const sheet of rest) if (!this.fit(sheet, limit, false)) break;
+    for (const sheet of rest) this.fit(sheet, limit, false);
+    // Secondary pages that ended up empty after repack need no full 4096^2 GPU upload.
+    for (let i = 1; i < this.pages.length; i++) {
+      const page = this.pages[i]!;
+      if (page.shelves.length === 0) page.fullUpload = false;
+    }
     for (const [sheet] of entries) if (!this.slots.has(sheet)) this.dropped.set(sheet, this.frame);
     this.lastUsed.clear();
     this.generation++;

@@ -14,12 +14,15 @@ export type PixelShedName = (typeof PIXEL_GOV.order)[number];
 export class PixelGovernor {
   private readonly gov = new FrameGovernor(0);
   private readonly memory: GovMemory | null;
+  private notedShed: number;
+  private lastNoteMs = -Infinity;
 
   /** `remember` false for tests: no storage. */
   constructor(remember = true) {
     this.memory = remember ? new GovMemory(GOV_MEMORY.keyPx) : null;
-    const start = this.memory?.read()?.shed ?? 0;
-    this.gov.setShedSteps(PIXEL_GOV.order.length, 'pixel', PIXEL_GOV, Math.round(start));
+    const start = Math.round(this.memory?.read()?.shed ?? 0);
+    this.notedShed = start;
+    this.gov.setShedSteps(PIXEL_GOV.order.length, 'pixel', PIXEL_GOV, start);
   }
 
   get level(): number {
@@ -44,7 +47,12 @@ export class PixelGovernor {
   sample(intervalMs: number, nowMs: number): boolean {
     const was = this.gov.shedLevel;
     this.gov.sample(intervalMs);
-    this.memory?.note({ shed: this.gov.shedLevel }, nowMs);
-    return this.gov.shedLevel !== was;
+    const level = this.gov.shedLevel;
+    if (this.memory && level !== this.notedShed && nowMs - this.lastNoteMs >= GOV_MEMORY.everyMs) {
+      this.memory.note({ shed: level }, nowMs);
+      this.notedShed = level;
+      this.lastNoteMs = nowMs;
+    }
+    return level !== was;
   }
 }
