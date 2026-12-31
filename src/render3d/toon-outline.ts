@@ -34,7 +34,9 @@ HULL.onBeforeCompile = (shader) => {
       // LOOK-18: thin the hull to 40% where the surface faces down (a head's underside over
       // the body), so the neck reads as a crease, not a black collar; the outer line keeps its width.
       w *= mix( 1.0, 0.4, smoothstep( -0.3, -0.7, normal.y ) );
-      mvPosition.xyz += normalize( normalMatrix * normal ) * w;
+      vec3 nView = normalMatrix * normal;
+      float nLen = length( nView );
+      mvPosition.xyz += ( nLen > 1e-5 ? nView / nLen : vec3( 0.0 ) ) * w;
       gl_Position = projectionMatrix * mvPosition;`,
     );
 };

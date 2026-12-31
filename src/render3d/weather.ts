@@ -120,19 +120,26 @@ export class GroveWeather {
       const n = 220;
       const flies = new QuadCloud(this.scene, n, 'hover');
       const r = lcg(11);
-      const c = new THREE.Color('#ffe08a');
-      for (let i = 0; i < n; i++)
+      const palette = [
+        new THREE.Color('#ffe08a'),
+        new THREE.Color('#ffd275'),
+        new THREE.Color('#e8f598'),
+      ];
+      for (let i = 0; i < n; i++) {
+        const c = palette[i % palette.length]!;
+        const size = 0.2 + r() * 0.12;
         flies.set(
           (r() - 0.5) * 40,
           r() * 3 + 0.3,
           (r() - 0.5) * 40 + 6,
           c,
           1,
-          0.26,
+          size,
           'glow',
           { additive: true },
           i,
         );
+      }
       flies.commit(n);
       this.fireflies = flies;
     }
@@ -159,12 +166,15 @@ export class GroveWeather {
       p.mesh.visible = want && !still && share > 0;
       p.draw(Math.round(p.max * share * rate));
       // The column follows the camera's focus; the drops fall in the shader.
-      if (p.mesh.visible) p.mesh.position.set(camTarget.x, 0, camTarget.z - 6);
+      if (p.mesh.visible && Number.isFinite(camTarget.x) && Number.isFinite(camTarget.z)) {
+        p.mesh.position.set(camTarget.x, 0, camTarget.z - 6);
+      }
     }
     // Fireflies keep their number at any density, as the pixel spawner does.
     if (this.fireflies) this.fireflies.mesh.visible = this.wants.flies && !still;
     this.leaves.points.visible = this.wants.leaves && !still;
-    if (this.leaves.points.visible) this.leaves.update(trees, groveHeight, dt, dens);
+    const safeDt = Number.isFinite(dt) && dt > 0 ? dt : 0;
+    if (this.leaves.points.visible) this.leaves.update(trees, groveHeight, safeDt, dens);
 
     void t;
   }

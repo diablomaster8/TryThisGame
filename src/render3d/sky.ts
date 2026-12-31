@@ -64,7 +64,7 @@ const SKY_VERT = /* glsl */ `
   }
 `;
 
-const SKY_FRAG = /* glsl */ `
+export const SKY_FRAG = /* glsl */ `
   uniform vec3 uZenith;
   uniform vec3 uHorizon;
   uniform vec3 uGround;
@@ -114,7 +114,8 @@ const SKY_FRAG = /* glsl */ `
     // A wide warm halo, a tighter glow, and the disc with a soft rim.
     // At night this is the moon's glow, dimmer toward the new moon (uStars is the night share).
     float moonK = mix( 1.0, 0.25 + 0.75 * uMoonLit, uStars );
-    col += uSunColor * moonK * ( pow( sd, 6.0 ) * 0.22 + pow( sd, 80.0 ) * 0.5 );
+    float horizonScatter = pow( sd, 3.0 ) * ( 1.0 - smoothstep( 0.0, 0.38, abs( h ) ) ) * 0.14;
+    col += uSunColor * moonK * ( pow( sd, 6.0 ) * 0.22 + pow( sd, 80.0 ) * 0.5 + horizonScatter );
     col = mix( col, uSunColor * 2.2, smoothstep( 1.0 - uSunSize, 1.0 - uSunSize * 0.55, sd ) );
     // K24: the moon's disc with its phase, craters and the faint earthshine on the dark part.
     if ( uStars > 0.0 && sd > 0.9 ) {
@@ -132,15 +133,19 @@ const SKY_FRAG = /* glsl */ `
         col = mix( col, mix( earth, face * 1.5, lit ), smoothstep( 1.0, 0.92, rr ) * uStars );
       }
     }
-    // Stars, in cells on the dome, a few twinkling.
+    // Stars, in aspect-corrected cells on the dome, two magnitude tiers with warm/cool tint.
     if ( uStars > 0.0 && h > 0.0 ) {
-      vec2 q = vec2( atan( dir.z, dir.x ) * 60.0, h * 120.0 );
+      float cosLat = max( 0.18, sqrt( max( 0.0, 1.0 - h * h ) ) );
+      vec2 q = vec2( atan( dir.z, dir.x ) * 60.0 * cosLat, h * 120.0 );
       vec2 cell = floor( q );
       float r = skyHash( cell );
       float d = length( fract( q ) - 0.5 );
-      float star = step( 0.985, r ) * smoothstep( 0.22, 0.0, d );
+      float bright = step( 0.985, r );
+      float faint = step( 0.968, r ) * 0.42;
+      float star = max( bright, faint ) * smoothstep( 0.22, 0.0, d );
       star *= 0.6 + 0.4 * sin( uTime * 2.0 + r * 50.0 );
-      col += vec3( 0.9, 0.95, 1.0 ) * star * uStars * uStarGain * smoothstep( 0.02, 0.2, h );
+      vec3 starTint = mix( vec3( 1.0, 0.92, 0.80 ), vec3( 0.82, 0.90, 1.0 ), fract( r * 97.3 ) );
+      col += starTint * star * uStars * uStarGain * smoothstep( 0.02, 0.2, h );
     }
     // Clouds: a layer seen through the dome, painted in two tones with a soft edge.
     if ( h > 0.0 ) {
@@ -154,8 +159,8 @@ const SKY_FRAG = /* glsl */ `
         float lit = skyFbm( p - uSunDir.xz * 0.35 );
         float shade = smoothstep( edge + 0.05, edge + 0.3, lit );
         vec3 cloud = mix( uCloudLit, uCloudShade, step( 0.5, shade * 0.6 + ( n - edge ) * 1.4 ) * 0.85 );
-        // A rim where the sun is behind the cloud.
-        cloud += uSunColor * pow( sd, 10.0 ) * ( 1.0 - c ) * 0.6;
+        // A rim where the sun or moon is behind the cloud.
+        cloud += uSunColor * moonK * pow( sd, 10.0 ) * ( 1.0 - c ) * 0.6;
         col = mix( col, cloud, c * 0.92 );
       }
     }
@@ -291,7 +296,7 @@ export class GroveSky {
 
   /** Drift the clouds and twinkle the stars; every frame, from the scene's clock. */
   tick(t: number): void {
-    this.material.uniforms.uTime!.value = t * GROVE3D.sky.cloudSpeed;
+    this.material.uniforms.uTime!.value = (Number.isFinite(t) ? t : 0) * GROVE3D.sky.cloudSpeed;
   }
 
   /** Apply the hour and the sim's daylight and weather; re-bakes the sky when needed. */
