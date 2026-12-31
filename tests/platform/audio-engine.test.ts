@@ -159,6 +159,19 @@ describe('one-shot sounds', () => {
     expect(sources(ctx).length).toBeGreaterThan(once);
   });
 
+  it('skips identical non-comic sounds triggered within 20 ms to prevent phase pile-up', async () => {
+    const { audio, ctx } = await boot();
+    ctx.currentTime = 1;
+    audio.playSound('tap');
+    const afterFirst = sources(ctx).length;
+    ctx.currentTime = 1.005; // 5 ms later: skipped
+    audio.playSound('tap');
+    expect(sources(ctx).length).toBe(afterFirst);
+    ctx.currentTime = 1.025; // 25 ms later: plays
+    audio.playSound('tap');
+    expect(sources(ctx).length).toBeGreaterThan(afterFirst);
+  });
+
   it('dips the music under a big sting and brings it back after', async () => {
     const { audio, ctx } = await boot();
     const musicBus = ctx.all('Gain')[1]!;
@@ -517,6 +530,19 @@ describe('the ambience layer', () => {
     const amb = audio.ambienceOut()!;
     expect(amb.bus).not.toBe(sfx.bus);
     expect((amb.bus as unknown as FakeNode).reaches(contexts[0]!.destination as never)).toBe(true);
+  });
+
+  it('applies an ambience scene set before the first gesture once unlocked', async () => {
+    const audio = await import('../../src/platform/audio');
+    audio.setAmbience(scene({ weather: 'rain', stream: true }));
+    expect(contexts).toHaveLength(0);
+    audio.unlockAudio();
+    await Promise.resolve();
+    const ctx = contexts[0]!;
+    const targets = (g: FakeNode) =>
+      g.param('gain').events.filter((e) => e.kind === 'target').map((e) => e.value);
+    expect(ctx.all('Gain').flatMap(targets)).toContain(0.05); // stream
+    expect(ctx.all('Gain').flatMap(targets)).toContain(0.045); // rain
   });
 });
 

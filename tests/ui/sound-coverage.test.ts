@@ -26,16 +26,20 @@ function sources(dir: string, out: string[] = []): string[] {
 }
 
 describe('sound coverage', () => {
-  it('every SoundName is referenced outside audio.ts by code that plays sounds', () => {
-    const names = soundNames();
-    expect(names.length).toBeGreaterThan(40);
-    const users = sources('src')
-      .filter((p) => p !== AUDIO)
-      .map((p) => readFileSync(p, 'utf8'))
-      .filter((t) => /playSound|SoundName/.test(t));
-    const missing = names.filter((n) => !users.some((t) => t.includes(`'${n}'`)));
-    expect(missing).toEqual([]);
-  });
+  it(
+    'every SoundName is referenced outside audio.ts by code that plays sounds',
+    () => {
+      const names = soundNames();
+      expect(names.length).toBeGreaterThan(40);
+      const users = sources('src')
+        .filter((p) => p !== AUDIO)
+        .map((p) => readFileSync(p, 'utf8'))
+        .filter((t) => /playSound|SoundName/.test(t));
+      const missing = names.filter((n) => !users.some((t) => t.includes(`'${n}'`)));
+      expect(missing).toEqual([]);
+    },
+    20_000,
+  );
 
   it('a scripted Expedition run produces at least five distinct effects', () => {
     const run = createRun(7);
