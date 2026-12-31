@@ -170,6 +170,7 @@ function paintCottage(lit = false): Raster {
   eaveShadow(r, h.x, wallTop + 8, h.w, 10);
   stoneWall(r, h.x + h.w - 36, h.y - 14, 14, 28, 45, false, true);
   r.rect(h.x + h.w - 38, h.y - 16, 18, 3, hex('#45454f'));
+  r.rect(h.x + h.w - 38, h.y - 16, 18, 1, hex('#9a9aa6'));
   plankDoor(r, h.x + h.w / 2 - 12, h.y + h.h - 36, 24, 36, 46);
   stoneStep(r, h.x + h.w / 2 - 16, h.y + h.h, 32);
   for (const wx of [h.x + 14, h.x + h.w - 38]) {
@@ -313,6 +314,17 @@ function paintDojo(lit = false): Raster {
     30,
   );
   eaveShadow(r, x0 + 28, base - 110, w - 56, 7);
+  // Brass ridge-end finials on both roof tiers.
+  for (const [fx, fy] of [
+    [x0 + 8, base - 86],
+    [x0 + w - 12, base - 86],
+    [x0 + 58, base - 136],
+    [x0 + w - 62, base - 136],
+  ] as const) {
+    r.rect(fx, fy, 4, 3, hex('#c7862a'));
+    r.rect(fx + 1, fy, 2, 2, hex('#f2d34c'));
+    r.set(fx + 1, fy, hex('#fff3a6'));
+  }
   return finish(r);
 }
 

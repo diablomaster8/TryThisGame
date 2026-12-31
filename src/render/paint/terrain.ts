@@ -134,16 +134,16 @@ export function paintWaterfallTexture(): CanvasTexture {
       const col2 = Math.cos(ty) * 1.4;
       const streak = fbm(x / 2.6, col * 0.5 + col2 * 0.5, 3, 81);
       const flow = fbm(x / 7 + col2 * 0.4, col * 0.4 + 5, 2, 82);
-      let c = mix(hex('#2e5ca8'), hex('#8fd6f0'), flow * 0.85);
-      // Crisp bright vertical foam threads.
-      if (streak > 0.54) c = mix(c, hex('#cdf0fb'), Math.min(1, (streak - 0.54) * 4.2));
-      if (streak > 0.68) c = hex('#ffffff');
-      if (streak < 0.36) c = mix(c, hex('#2c5f9c'), 0.45);
+      let c = mix(hex('#3468b4'), hex('#8fd6f0'), flow * 0.85);
+      // Soft vertical foam ribbons with crisp bright crests.
+      if (streak > 0.52) c = mix(c, hex('#cdf0fb'), Math.min(1, (streak - 0.52) * 3.4));
+      if (streak > 0.72) c = mix(c, hex('#ffffff'), Math.min(1, (streak - 0.72) * 4.5));
+      if (streak < 0.34) c = mix(c, hex('#2c5f9c'), 0.38);
       // Frothy foam pool band near the bottom.
-      if (y > h - 10) {
-        const ft = (y - (h - 10)) / 10;
+      if (y > h - 14) {
+        const ft = (y - (h - 14)) / 14;
         const f = fbm(x / 3, y / 3, 2, 83);
-        if (f + ft * 0.5 > 0.65) c = mix(c, hex('#ffffff'), ft * 0.85);
+        if (f + ft * 0.55 > 0.64) c = mix(c, hex('#ffffff'), Math.min(1, ft * 0.9));
       }
       r.set(x, y, c);
     }
