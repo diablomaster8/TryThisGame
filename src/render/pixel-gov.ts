@@ -21,8 +21,13 @@ export class PixelGovernor {
   constructor(remember = true) {
     this.memory = remember ? new GovMemory(GOV_MEMORY.keyPx) : null;
     const start = Math.round(this.memory?.read()?.shed ?? 0);
-    this.notedShed = start;
     this.gov.setShedSteps(PIXEL_GOV.order.length, 'pixel', PIXEL_GOV, start);
+    this.notedShed = this.gov.shedLevel;
+  }
+
+  /** Hold at full quality for deterministic visual tests. */
+  pin(): void {
+    this.gov.pin();
   }
 
   get level(): number {

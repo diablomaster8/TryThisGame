@@ -225,26 +225,35 @@ export class MegaAtlas {
 
   dispose(): void {
     for (const page of this.pages) page.texture.dispose();
+    this.scratch.dispose();
   }
 
   /**
-   * First-fit shelf packing below row `limit`: the first shelf tall enough with room
-   * left takes the sheet (HOT-2: the old packer only ever filled the last shelf, and the
-   * gaps it left were what pushed a crowded Grove over one page); else the last shelf
-   * grows if it can, else a new shelf opens under it. Null when nothing has room.
+   * Best-fit-height shelf packing below row `limit`: among shelves tall enough with room
+   * left, pick the shortest shelf that fits `h` so small sheets do not fragment tall
+   * creature shelves; else grow the last shelf if it can, else open a new shelf under it.
+   * Null when nothing has room.
    */
   private alloc(page: Page, w: number, h: number, limit: number): AtlasPlacement | null {
     if (w > this.size) return null;
     const shelves = page.shelves;
     const last = shelves[shelves.length - 1];
+    let best: { y: number; h: number; x: number } | null = null;
     for (const s of shelves) {
-      const fits = s.h >= h || (s === last && s.y + h <= limit);
-      if (fits && s.x + w <= this.size && s.y + h <= limit) {
-        const at = { x: s.x, y: s.y };
-        s.x += w;
-        s.h = Math.max(s.h, h);
-        return at;
+      if (s.h >= h && s.x + w <= this.size && s.y + h <= limit) {
+        if (!best || s.h < best.h) best = s;
       }
+    }
+    if (best) {
+      const at = { x: best.x, y: best.y };
+      best.x += w;
+      return at;
+    }
+    if (last && last.x + w <= this.size && last.y + h <= limit) {
+      const at = { x: last.x, y: last.y };
+      last.x += w;
+      last.h = Math.max(last.h, h);
+      return at;
     }
     const y = last ? last.y + last.h : 0;
     if (y + h > limit) return null;

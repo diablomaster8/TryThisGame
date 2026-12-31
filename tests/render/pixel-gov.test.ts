@@ -52,4 +52,15 @@ describe('Pixel governor', () => {
     PIXEL_WIND.shed = false;
     PIXEL_WIND.lean = 0;
   });
+
+  it('pins at full quality for visual tests even under slow frames', () => {
+    const g = new PixelGovernor(false);
+    for (let i = 0; i < 100; i++) g.sample(50, i * 50);
+    expect(g.level).toBeGreaterThan(0);
+    g.pin();
+    expect(g.level).toBe(0);
+    expect(g.targetHeight).toBe(RENDER.targetHeight);
+    for (let i = 0; i < 100; i++) g.sample(50, 10_000 + i * 50);
+    expect(g.level).toBe(0);
+  });
 });
