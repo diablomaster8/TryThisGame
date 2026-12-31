@@ -157,11 +157,14 @@ let reverbSend: GainNode | null = null;
 
 /**
  * Call from user gestures: pointerup, touchend, click and keydown (iOS Safari does not
- * count pointerdown as one). Safe on every gesture: it builds the context once, then only
- * resumes it when it is not running, which also brings sound back after an interruption
- * (a phone call, Siri, another app's audio).
+ * count pointerdown as one). Safe on every gesture: it builds the context once (or rebuilds
+ * if the OS closed it), then only resumes it when it is not running, which also brings sound
+ * back after an interruption (a phone call, Siri, another app's audio).
  */
 export function unlockAudio(): void {
+  if (ctx && ctx.state === 'closed') {
+    resetClosedGraph();
+  }
   if (!ctx) {
     try {
       const Ctor =
@@ -177,6 +180,32 @@ export function unlockAudio(): void {
     }
   }
   resumeAudio();
+}
+
+function resetClosedGraph(): void {
+  if (current) {
+    clearInterval(current.timer);
+    current = null;
+  }
+  window.clearTimeout(birdTimer);
+  ctx = null;
+  unlocked = false;
+  master = null;
+  musicBus = null;
+  sfxBus = null;
+  delaySend = null;
+  reverbSend = null;
+  ambienceBus = null;
+  streamGain = null;
+  rainGain = null;
+  cricketGain = null;
+  noiseBuffer = null;
+  lastMusicTarget = -1;
+  lastMusicBus = null;
+  sfxVolBus = null;
+  lastComicAt = -Infinity;
+  lastSoundAt.clear();
+  ambienceSynced = false;
 }
 
 /**
@@ -211,6 +240,10 @@ function onStateChange(): void {
   if (!unlocked) {
     unlocked = true;
     if (pendingSong) playSong(pendingSong);
+  }
+  // If ambience was configured before unlock (or after a closed-context rebuild), apply it now.
+  if (currentScene && !ambienceSynced) {
+    applyAmbience(currentScene);
   }
   // Back from a hidden tab: carry on the song where it paused, and the birds.
   const p = current;
@@ -943,12 +976,19 @@ export async function renderSongOffline(
   }
 }
 
+const SAME_SOUND_COOLDOWN_MS = 20;
+const lastSoundAt = new Map<SoundName, number>();
+
 export function playSound(name: SoundName): void {
   if (!sfxEnabled || !unlocked || !ctx) return;
+  const now = ctx.currentTime * 1000;
   if (COMIC_SOUNDS.includes(name)) {
-    const now = ctx.currentTime * 1000;
-    if (now - lastComicAt < 100) return;
+    if (now >= lastComicAt && now - lastComicAt < 100) return;
     lastComicAt = now;
+  } else {
+    const prev = lastSoundAt.get(name);
+    if (prev !== undefined && now >= prev && now - prev < SAME_SOUND_COOLDOWN_MS) return;
+    lastSoundAt.set(name, now);
   }
   // R0464: a big sting dips the song so it is heard.
   if (MUSIC_DUCK.stingSounds.includes(name)) duckMusic(MUSIC_DUCK.sting, MUSIC_DUCK.stingMs);
@@ -981,6 +1021,7 @@ let rainGain: GainNode | null = null;
 let cricketGain: GainNode | null = null;
 let birdTimer = 0;
 let currentScene: AmbienceScene | null = null;
+let ambienceSynced = false;
 
 /**
  * R0302 (FUN-13): one typewriter blip in a speaker's voice. Quiet, short, and silent with
@@ -1118,6 +1159,19 @@ function ramp(g: GainNode | null, v: number): void {
   g.gain.setTargetAtTime(v, ctx.currentTime, 0.8);
 }
 
+function applyAmbience(scene: AmbienceScene | null): void {
+  if (!unlocked || !ensureAmbience()) return;
+  ambienceSynced = true;
+  try {
+    ramp(streamGain, scene?.stream ? 0.05 : 0);
+    ramp(rainGain, scene?.weather === 'rain' ? 0.045 : 0);
+    ramp(cricketGain, scene?.phase === 'night' && scene.weather !== 'rain' ? 0.012 : 0);
+    scheduleBird();
+  } catch {
+    // Audio problems must never break the game.
+  }
+}
+
 /** Set the ambient layer: birds by day, crickets at night, rain, the stream. Null silences it. */
 export function setAmbience(scene: AmbienceScene | null): void {
   const changed =
@@ -1127,16 +1181,12 @@ export function setAmbience(scene: AmbienceScene | null): void {
     scene.weather !== currentScene.weather ||
     scene.stream !== currentScene.stream;
   currentScene = scene ? { ...scene } : null;
-  if (!unlocked || !ensureAmbience()) return;
-  if (!changed) return;
-  try {
-    ramp(streamGain, scene?.stream ? 0.05 : 0);
-    ramp(rainGain, scene?.weather === 'rain' ? 0.045 : 0);
-    ramp(cricketGain, scene?.phase === 'night' && scene.weather !== 'rain' ? 0.012 : 0);
-    scheduleBird();
-  } catch {
-    // Audio problems must never break the game.
+  if (!unlocked) {
+    ambienceSynced = false;
+    return;
   }
+  if (!changed && ambienceSynced) return;
+  applyAmbience(scene);
 }
 
 export function setAmbienceEnabled(on: boolean): void {

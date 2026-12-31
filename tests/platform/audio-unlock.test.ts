@@ -126,4 +126,19 @@ describe('audio unlock (TECH-43)', () => {
     expect(ctx.state).toBe('running');
     expect(ctx.resumes).toBe(2);
   });
+
+  it('rebuilds a closed AudioContext on the next gesture', async () => {
+    const a = await audio();
+    a.unlockAudio();
+    await settle();
+    expect(FakeContext.made).toBe(1);
+    expect(a.isAudioUnlocked()).toBe(true);
+    // Simulate OS / device disconnect closing the AudioContext.
+    made[0]!.state = 'closed';
+    a.unlockAudio();
+    await settle();
+    expect(FakeContext.made).toBe(2);
+    expect(made[1]!.state).toBe('running');
+    expect(a.isAudioUnlocked()).toBe(true);
+  });
 });

@@ -84,11 +84,21 @@ def fanfare(notes, vol=0.32):
 
 
 def save_wav(name, samples):
-    # Peak-normalize raw signal before mastering to avoid pre-master clipping
-    peak = float(np.max(np.abs(samples))) if len(samples) else 1.0
-    if peak > 0:
-        samples = samples / max(peak, 1.0) * 0.85
-    pcm = (np.clip(samples, -0.95, 0.95) * 32767.0).astype('<i2')
+    # Apply 3 ms edge fades and RMS-balance before mastering so peaks stay <= -1.4 dBFS
+    n = len(samples)
+    if n > 0:
+        fade = min(n // 4, int(SR * 0.003))
+        if fade > 1:
+            ramp = np.linspace(0.0, 1.0, fade)
+            samples = samples.copy()
+            samples[:fade] *= ramp
+            samples[-fade:] *= ramp[::-1]
+        rms = float(np.sqrt(np.mean(samples * samples)))
+        if rms > 1e-6:
+            # Target -16 dBFS RMS, capped so peak never exceeds -1.4 dBFS (0.85)
+            gain = min(0.1585 / rms, 0.85 / max(float(np.max(np.abs(samples))), 1e-6))
+            samples = samples * gain
+    pcm = (np.clip(samples, -0.85, 0.85) * 32767.0).astype('<i2')
     out_path = os.path.join(SFX_DIR, f'{name}.wav')
 
     if FFMPEG:
@@ -110,7 +120,7 @@ def save_wav(name, samples):
                     '-i',
                     tmp_path,
                     '-af',
-                    'loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.89',
+                    'alimiter=limit=0.85:level=disabled',
                     '-ar',
                     str(SR),
                     '-ac',
