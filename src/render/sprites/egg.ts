@@ -1,9 +1,9 @@
 import { frameKey } from './animations';
 import { AtlasBuilder, type SpriteSheet } from './atlas';
 import { isJewel } from '../../sim/nubbin';
-import { JEWEL_COLORS } from './chao';
+import { JEWEL_COLORS, shadedBlob } from './chao';
 import { PLAIN_EGG_PALETTES, type EggPalette } from './egg-palette';
-import { C } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import { PixelCanvas } from './pixel-canvas';
 
 export const EGG_SIZE = 32;
@@ -88,13 +88,41 @@ function drawShell(
   pal: EggPalette,
   family: string,
 ): void {
-  // Egg: a taller ellipse, slightly pointed at the top.
-  pc.ellipse(cx, cy, 7, 9, pal.shell);
-  pc.ellipse(cx, cy - 3, 6, 5, pal.shell);
-  pc.ellipse(cx + 2, cy + 2, 5, 6, pal.shade);
-  pc.ellipse(cx - 0.5, cy, 5.5, 7.5, pal.shell);
+  // Egg: a taller ellipse, slightly pointed at the top, with 4-step directional volume.
+  shadedBlob(
+    pc,
+    cx,
+    cy,
+    7,
+    9,
+    pal.shell,
+    pal.shade,
+    lightOf(pal.shell),
+    shadeOf(pal.shade),
+  );
+  shadedBlob(
+    pc,
+    cx,
+    cy - 3,
+    6,
+    5,
+    pal.shell,
+    pal.shade,
+    lightOf(pal.shell),
+    pal.shade,
+  );
   // The coloured cap near the top.
-  pc.ellipse(cx + tilt * 0.4, cy - 6, 4, 2.5, pal.cap);
+  shadedBlob(
+    pc,
+    cx + tilt * 0.4,
+    cy - 6,
+    4,
+    2.5,
+    pal.cap,
+    shadeOf(pal.cap),
+    lightOf(pal.cap),
+    shadeOf(pal.cap),
+  );
   // LOOK-63: each line's own pattern. The Chao egg: a band of speckles round the middle.
   // The pocket egg: split in two tones with a band at the seam. The digital egg: a few big
   // spots, as on the original pet's egg.
@@ -122,9 +150,8 @@ function drawShell(
     ] as const)
       pc.px(cx + dx, cy + dy, pal.spot);
   }
-  // Highlight.
-  pc.px(cx - 3, cy - 4, C.white);
-  pc.px(cx - 4, cy - 3, C.white);
+  // Cohesive specular highlight cluster on the top-left curve.
+  pc.ellipse(cx - 2.8, cy - 3.6, 1.1, 0.8, C.white);
 }
 
 /**
@@ -264,12 +291,19 @@ export function buildCocoonSheet(
           break;
         }
     } else {
-      pc.ellipse(16, cy, 7, 10 - f * 0.5, pal.body);
-      pc.ellipse(18, cy + 2, 5, 7, pal.shade);
-      pc.ellipse(15.5, cy, 5.5, 8, pal.body);
+      shadedBlob(
+        pc,
+        16,
+        cy,
+        7,
+        10 - f * 0.5,
+        pal.body,
+        pal.shade,
+        pal.glint,
+        shadeOf(pal.shade),
+      );
       for (let i = 0; i < 4; i++) pc.line(10, cy - 6 + i * 4, 22, cy - 8 + i * 4, pal.thread);
-      pc.px(13, cy - 6, pal.glint);
-      pc.px(12, cy - 5, pal.glint);
+      pc.ellipse(13, cy - 5.5, 1.1, 0.8, pal.glint);
     }
     if (kind === 'rebirth') {
       // Petal motes rising round a warm cocoon.

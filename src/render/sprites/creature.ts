@@ -1,7 +1,7 @@
 import { BATTLE_CLIP_ANGLES, CLIPS, frameKey, isBattleClip, type ClipName } from './animations';
 import { DRAWN_ANGLES, type DrawnAngle } from './angles';
 import { AtlasBuilder, type SpriteSheet } from './atlas';
-import { drawHat, HELD_POSES, poseFor, type ChaoPose } from './chao';
+import { drawHat, HELD_POSES, poseFor, shadedBlob, type ChaoPose } from './chao';
 import {
   drawKitBody,
   drawKitExtras,
@@ -31,7 +31,7 @@ import {
   type SerpentLayout,
   type SerpentOpts,
 } from './creature-serpent';
-import { C, shadeOf } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import { PixelCanvas, PX } from './pixel-canvas';
 import { DINO_LEAN_PX } from '../../config/tuning-more/look-creature-fx';
 import { drawExtras, type Extra } from './creature-extras';
@@ -827,11 +827,7 @@ function drawMarks(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void {
 function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPose): void {
   const col = spec.colors;
   const blob = (cx: number, cy: number, rx: number, ry: number) => {
-    if (rx <= 0 || ry <= 0) return;
-    pc.ellipse(cx, cy, rx, ry, col.body);
-    pc.ellipse(cx + 1, cy + 1, rx - 1, ry - 1, col.shade);
-    pc.ellipse(cx, cy, rx - 1, ry - 1, col.body);
-    pc.px(cx - Math.round(rx * 0.5), cy - Math.round(ry * 0.5), col.belly);
+    shadedBlob(pc, cx, cy, rx, ry, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
   };
   switch (spec.plan) {
     case 'quad':
@@ -854,8 +850,17 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
           );
       }
       pc.ellipse(a.headCx, a.headCy + 2, a.headRx - 1, 3, col.body);
-      pc.ellipse(a.headCx, a.headCy - 1, a.headRx, a.headRy, col.accent2);
-      pc.ellipse(a.headCx - 1, a.headCy - 2, a.headRx - 2, a.headRy - 2, col.accent);
+      shadedBlob(
+        pc,
+        a.headCx,
+        a.headCy - 1,
+        a.headRx,
+        a.headRy,
+        col.accent,
+        col.accent2,
+        lightOf(col.accent),
+        shadeOf(col.accent2),
+      );
       if (spec.marks.includes('spots'))
         pc.ellipse(a.headCx, a.headCy - 1, a.headRx - 4, a.headRy - 4, col.accent2);
       return;
@@ -864,9 +869,7 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
       if (a.serpent) drawSerpentBody(pc, a, spec, a.serpent, blob);
       return;
     case 'slug': {
-      pc.ellipse(a.headCx, a.headCy, a.headRx, a.headRy, col.body);
-      pc.ellipse(a.headCx + 1, a.headCy + 1, a.headRx - 1, a.headRy - 1, col.shade);
-      pc.ellipse(a.headCx, a.headCy, a.headRx - 1, a.headRy - 1, col.body);
+      blob(a.headCx, a.headCy, a.headRx, a.headRy);
       pc.ellipse(a.headCx, a.headCy + a.headRy - 1, a.headRx, 1.5, col.shade);
       return;
     }
@@ -978,8 +981,8 @@ export function drawCreature(
   // The love pose's rosy cheeks, on the face side of the head.
   if (pose.blush && angle !== 'back' && angle !== 'backQuarter') {
     const cy = a.headCy + 2;
-    if (angle !== 'side') pc.px(a.headCx - a.headRx + 2, cy, C.rose);
-    pc.px(a.headCx + a.headRx - 2, cy, C.rose);
+    if (angle !== 'side') pc.ellipse(a.headCx - a.headRx + 2.2, cy, 1.1, 0.65, C.blush);
+    pc.ellipse(a.headCx + a.headRx - 2.2, cy, 1.1, 0.65, C.blush);
   }
   if (leansForward(spec)) leanPixels(pc, a, angle);
   pc.finish(spec.colors.outline, [spec.colors.eye, C.white]);

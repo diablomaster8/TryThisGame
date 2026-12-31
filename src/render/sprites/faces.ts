@@ -53,6 +53,7 @@ export function drawFace(
     if (big) {
       pc.rect(ex - 0.5, cy - 1, 2, 2, C.white);
       pc.rect(ex, cy - 0.5, 1, 1, ink);
+      pc.dot(ex - 0.25, cy - 0.5, C.white);
     } else {
       pc.rect(ex - 0.5, cy - 0.5, 1.5, 1.5, C.white);
       pc.dot(ex + 0.5, cy + 0.5, ink);
@@ -65,10 +66,12 @@ export function drawFace(
       eye(cx + 2, false);
       pc.thinLine(cx - 2.5, cy - 1, cx - 1, cy - 1.5, brow);
       pc.thinLine(cx + 1, cy - 1.5, cx + 2.5, cy - 1, brow);
-      // A curve: corners up, the middle low.
+      // A curve: corners up, the middle low, with warm rosy cheeks.
       pc.px(cx - 2, cy + 2, ink);
       pc.rect(cx - 1.5, cy + 2.5, 3, 1, ink);
       pc.px(cx + 1, cy + 2, ink);
+      pc.dot(cx - 3, cy + 1.5, C.blush);
+      pc.dot(cx + 2.5, cy + 1.5, C.blush);
       break;
     case 'frown':
       eye(cx - 2, false);
@@ -98,6 +101,8 @@ export function drawFace(
       pc.rect(cx + 1.5, cy - 0.5, 2, 1, ink);
       pc.px(cx + 3, cy, ink);
       pc.rect(cx - 1, cy + 2.5, 2, 1, ink);
+      pc.dot(cx - 3, cy + 1.5, C.blush);
+      pc.dot(cx + 2.5, cy + 1.5, C.blush);
       break;
   }
 }
