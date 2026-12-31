@@ -490,8 +490,11 @@ describe('the ambience layer', () => {
     expect(bedGains.flatMap(targets)).toContain(0.05); // the stream
     audio.setAmbience(scene({ weather: 'rain' }));
     expect(ctx.all('Gain').flatMap(targets)).toContain(0.045); // rain
+    audio.setAmbience(scene({ weather: 'snow' }));
+    expect(ctx.all('Gain').flatMap(targets)).toContain(0.022); // winter wind
     audio.setAmbience(scene({ phase: 'night' }));
     expect(ctx.all('Gain').flatMap(targets)).toContain(0.012); // crickets
+    expect(ctx.all('Gain').flatMap(targets)).toContain(0.008); // night breeze
   });
 
   it('calls birds by day in dry weather and not in rain or at night, and stops when switched off', async () => {
