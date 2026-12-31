@@ -70,10 +70,27 @@ function idbKv(): KvBackend {
             // A failed upgrade aborts the open; onerror answers null.
           }
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-        req.onblocked = () => resolve(null);
+        req.onsuccess = () => {
+          const db = req.result;
+          db.onclose = () => {
+            opening = null;
+          };
+          db.onversionchange = () => {
+            opening = null;
+            db.close();
+          };
+          resolve(db);
+        };
+        req.onerror = () => {
+          opening = null;
+          resolve(null);
+        };
+        req.onblocked = () => {
+          opening = null;
+          resolve(null);
+        };
       } catch {
+        opening = null;
         resolve(null);
       }
     });
@@ -142,7 +159,12 @@ function idbKv(): KvBackend {
       run(
         s,
         'readonly',
-        (o) => o.getAllKeys(),
+        (o) => {
+          if (prefix.length > 0 && typeof IDBKeyRange !== 'undefined') {
+            return o.getAllKeys(IDBKeyRange.bound(prefix, `${prefix}\uffff`, false, true));
+          }
+          return o.getAllKeys();
+        },
         (r) =>
           (r as IDBValidKey[]).filter(
             (x): x is string => typeof x === 'string' && x.startsWith(prefix),

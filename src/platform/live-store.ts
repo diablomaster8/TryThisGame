@@ -113,24 +113,28 @@ export function writeLive(
     .catch(() => false);
 }
 
-/** Once at boot: fetch every pointed-at save into the cache. Answers how many it found. */
+/** Once at boot: fetch every pointed-at save into the cache in parallel. Answers how many it found. */
 export async function preloadLive(
   entries: Array<{ key: string; raw: string | null }>,
 ): Promise<number> {
-  let found = 0;
+  const tasks: Array<Promise<boolean>> = [];
   for (const { key, raw } of entries) {
     const stub = parseStub(raw);
     if (!stub) continue;
-    try {
-      const json = await kv().get('live', stub.idb);
-      if (json !== null) {
-        cache.set(key, json);
-        found += 1;
-      }
-    } catch {
-      // Unfound: the pointer reads as unreadable, and IndexedDB keeps the data.
-    }
+    tasks.push(
+      kv()
+        .get('live', stub.idb)
+        .then((json) => {
+          if (json === null) return false;
+          if (!cache.has(key)) cache.set(key, json);
+          return true;
+        })
+        .catch(() => false),
+    );
   }
+  const results = await Promise.all(tasks);
+  let found = 0;
+  for (const ok of results) if (ok) found += 1;
   return found;
 }
 

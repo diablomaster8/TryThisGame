@@ -280,4 +280,13 @@ describe('service worker (TECH-43)', () => {
       has: [true, true, false, false],
     });
   });
+
+  it('falls back to the cached shell when navigation gets a 5xx server error', async () => {
+    const sw = boot({
+      network: () => Promise.resolve(new Response('bad gateway', { status: 502 })),
+    });
+    await sw.fire('install');
+    const res = await sw.get(`${ORIGIN}/`, {}, 'navigate');
+    expect(await res!.text()).toBe('shell');
+  });
 });

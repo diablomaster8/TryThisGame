@@ -92,6 +92,15 @@ export class CreatureImpostors {
   private readonly tmpBack = new THREE.Vector3();
   private readonly tmpClear = new THREE.Color();
   private readonly dueBuf: Far[] = [];
+  private readonly prev = {
+    target: null as THREE.WebGLRenderTarget | null,
+    alpha: 0,
+    background: null as THREE.Scene['background'],
+    fog: null as THREE.Scene['fog'],
+    auto: true,
+    shadowAuto: true,
+    shadowNeeds: false,
+  };
   /** Cells drawn on the last frame, for the readout. */
   drawn = 0;
 
@@ -203,16 +212,15 @@ export class CreatureImpostors {
     due.sort((a, b) => b.age - a.age);
     if (due.length > this.perFrame) due.length = this.perFrame;
     // Draw the cells with the scene's lights but no sky, fog or shadow redraw.
-    const prev = {
-      target: renderer.getRenderTarget(),
-      clear: renderer.getClearColor(this.tmpClear),
-      alpha: renderer.getClearAlpha(),
-      background: scene.background,
-      fog: scene.fog,
-      auto: scene.matrixWorldAutoUpdate,
-      shadowAuto: renderer.shadowMap.autoUpdate,
-      shadowNeeds: renderer.shadowMap.needsUpdate,
-    };
+    const prev = this.prev;
+    prev.target = renderer.getRenderTarget();
+    renderer.getClearColor(this.tmpClear);
+    prev.alpha = renderer.getClearAlpha();
+    prev.background = scene.background;
+    prev.fog = scene.fog;
+    prev.auto = scene.matrixWorldAutoUpdate;
+    prev.shadowAuto = renderer.shadowMap.autoUpdate;
+    prev.shadowNeeds = renderer.shadowMap.needsUpdate;
     scene.background = null;
     scene.fog = null;
     scene.matrixWorldAutoUpdate = false;
@@ -251,7 +259,7 @@ export class CreatureImpostors {
       this.drawn++;
     }
     renderer.setRenderTarget(prev.target);
-    renderer.setClearColor(prev.clear, prev.alpha);
+    renderer.setClearColor(this.tmpClear, prev.alpha);
     scene.background = prev.background;
     scene.fog = prev.fog;
     scene.matrixWorldAutoUpdate = prev.auto;
@@ -262,7 +270,7 @@ export class CreatureImpostors {
   /** Lights reach the impostor layer too (looked for again now and then: lamps come and go). */
   private scanLights(scene: THREE.Scene): void {
     this.lightScan = 120;
-    this.lights = [];
+    this.lights.length = 0;
     scene.traverse((o) => {
       if ((o as THREE.Light).isLight) this.lights.push(o as THREE.Light);
     });
