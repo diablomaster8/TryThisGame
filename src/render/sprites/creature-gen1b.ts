@@ -1,6 +1,7 @@
 import type { ChaoPose } from './chao';
+import { shadedBlob } from './chao';
 import type { Anchors, CreatureSpec } from './creature';
-import { C, shadeOf } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -194,7 +195,17 @@ export function drawGen1b(
       // ---- around and behind ----
       case 'shellPair':
         if (!behindPass(layer, a)) break;
-        pc.ellipse(a.headCx, a.headCy - 1, a.headRx + 4, a.headRy + 4, col.accent);
+        shadedBlob(
+          pc,
+          a.headCx,
+          a.headCy - 1,
+          a.headRx + 4,
+          a.headRy + 4,
+          col.accent,
+          shadeOf(col.accent),
+          lightOf(col.accent),
+          shadeOf(shadeOf(col.accent)),
+        );
         for (let k = -2; k <= 2; k++)
           pc.line(a.headCx + k * 1.5, a.headCy, a.headCx + k * 3.5, top - 4, col.accent2);
         pc.ellipse(a.headCx, a.headCy + a.headRy + 1, a.headRx + 3, 2.5, col.accent);
@@ -227,9 +238,17 @@ export function drawGen1b(
           const rocks = [...a.serpent.discs].filter((q) => q.z >= 0).sort((p, q) => p.z - q.z);
           for (const q of rocks) {
             pc.disc(q.x, q.y, q.r + 0.4, col.outline);
-            pc.disc(q.x, q.y, q.r - 0.2, col.body);
-            pc.disc(q.x + 0.7, q.y + 0.7, q.r - 1, col.shade);
-            pc.disc(q.x - 0.4, q.y - 0.4, q.r - 1.3, col.body);
+            shadedBlob(
+              pc,
+              q.x,
+              q.y,
+              Math.max(1, q.r - 0.2),
+              Math.max(1, q.r - 0.2),
+              col.body,
+              col.shade,
+              lightOf(col.body),
+              shadeOf(col.shade),
+            );
           }
           break;
         }
@@ -238,9 +257,7 @@ export function drawGen1b(
           const x = a.bodyCx + d * (i - 1) * 6;
           const y = a.bodyCy + 1 + (i === 1 ? 1 : 0);
           pc.disc(x, y, r + 0.6, col.outline);
-          pc.disc(x, y, r, col.body);
-          pc.disc(x + 0.8, y + 0.8, r - 1, col.shade);
-          pc.disc(x - 0.4, y - 0.4, r - 1.2, col.body);
+          shadedBlob(pc, x, y, r, r, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
         });
         break;
       }
@@ -278,7 +295,17 @@ export function drawGen1b(
         if (!behindPass(layer, a)) break;
         const rx = Math.max(a.bodyRx, a.headRx - 2) + 3;
         const cy = a.bodyRx > 0 ? a.bodyCy - 1 : a.headCy + 2;
-        pc.ellipse(a.bodyCx, cy, rx, (a.bodyRy || a.headRy - 2) + 2, col.accent);
+        shadedBlob(
+          pc,
+          a.bodyCx,
+          cy,
+          rx,
+          (a.bodyRy || a.headRy - 2) + 2,
+          col.accent,
+          shadeOf(col.accent),
+          lightOf(col.accent),
+          shadeOf(shadeOf(col.accent)),
+        );
         for (const dx of [-4, 0, 4]) pc.disc(a.bodyCx + dx, cy - 3, 1.3, col.accent2);
         break;
       }
@@ -368,17 +395,30 @@ export function drawGen1b(
         pc.ellipse(cx, cy, rx, 3, col.belly);
         if (part === 'pouchBaby') {
           // The baby peeks out 1.3x bigger than a bead, so it reads at a glance (LOOK-39).
-          pc.disc(cx, cy - 3, 3.1, col.body);
+          shadedBlob(pc, cx, cy - 3, 3.1, 3.1, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
           pc.px(cx - 1, cy - 3, col.eye);
           pc.px(cx + 1, cy - 3, col.eye);
+          pc.dot(cx - 1, cy - 3.5, C.white);
+          pc.dot(cx + 1, cy - 3.5, C.white);
         } else {
-          pc.ellipse(cx, cy - 1, 1.8, 2.2, C.white);
+          shadedBlob(pc, cx, cy - 1, 1.8, 2.2, C.white, C.pale, C.white, C.lilacGrey);
         }
         pc.line(cx - rx + 1, cy, cx + rx - 1, cy, col.shade);
         break;
       }
       case 'pearl':
-        if (layer === 'mid' && !a.back) pc.disc(a.headCx, a.headCy + a.headRy + 1, 1.4, C.skyLight);
+        if (layer === 'mid' && !a.back)
+          shadedBlob(
+            pc,
+            a.headCx,
+            a.headCy + a.headRy + 1,
+            1.5,
+            1.5,
+            C.skyLight,
+            C.shallows,
+            C.white,
+            C.skyDeep,
+          );
         break;
       // ---- on top ----
       case 'cyclops':
@@ -489,7 +529,17 @@ export function drawGen1b(
         if (layer !== 'front') break;
         for (const [x, y, d] of handsAt(a)) {
           const big = part === 'bigPincer' && d > 0 ? 1.6 : 1;
-          pc.disc(x, y - 1, 2.4 * big, col.accent);
+          shadedBlob(
+            pc,
+            x,
+            y - 1,
+            2.4 * big,
+            2.4 * big,
+            col.accent,
+            shadeOf(col.accent),
+            lightOf(col.accent),
+            shadeOf(shadeOf(col.accent)),
+          );
           pc.disc(x + d, y + 2 * big, 1.8 * big, col.accent);
           pc.line(x, y + 0.5 * big, x + d * 3 * big, y + 0.5 * big, col.outline);
         }
@@ -516,8 +566,17 @@ export function drawGen1b(
           const out = a.face >= 1 ? a.headRx * 0.7 + 2.5 : a.headRx * 0.8 + 3.8;
           const x = free ? a.headCx + d * out : hx;
           const hy = free ? a.headCy + a.headRy * 0.6 : y - 1;
-          pc.disc(x, hy, 3.2, col.shade);
-          pc.disc(x - d * 0.5, hy - 0.5, 2.7, col.body);
+          shadedBlob(
+            pc,
+            x - d * 0.3,
+            hy - 0.3,
+            2.9,
+            2.9,
+            col.body,
+            col.shade,
+            lightOf(col.body),
+            shadeOf(col.shade),
+          );
           for (const fy of [-1.7, 0.2, 2]) pc.disc(x + d * 2.5, hy + fy, 1.05, col.body);
           pc.disc(x - d * 0.6, hy - 3, 1, col.body);
         }
@@ -547,7 +606,7 @@ export function drawGen1b(
       case 'tongue':
         if (layer !== 'front' || a.back) break;
         pc.line(mx, ey + 4, mx + 2, ey + 8, C.rose);
-        pc.disc(mx + 2, ey + 9, 1.8, C.rose);
+        shadedBlob(pc, mx + 2, ey + 9, 1.8, 1.8, C.rose, C.roseDeep, C.blush, C.roseDeep);
         break;
       case 'beak':
         if (layer !== 'front' || a.back) break;

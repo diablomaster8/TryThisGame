@@ -17,6 +17,10 @@ import { PART_STYLES } from '../../src/render/sprites/parts';
 import { ALL_CRITTERS, partId } from '../../src/sim/critters';
 import type { NubbinParts } from '../../src/sim/types';
 import { C } from '../../src/render/sprites/palette';
+import { drawEmote, EMOTE_SHAPES } from '../../src/render/sprites/emote';
+import { drawParticle, PARTICLE_FRAMES, type ParticleKind } from '../../src/render/sprites/particles-art';
+import { drawCreature } from '../../src/render/sprites/creature';
+import { speciesArt } from '../../src/render/sprites/species-art';
 import { PixelCanvas, PX } from '../../src/render/sprites/pixel-canvas';
 
 describe('viewIndex', () => {
@@ -184,5 +188,54 @@ describe('drawChao', () => {
     expect(run.bounds()!.h).toBeGreaterThan(
       drawChao('side', poseFor('idle', 0), NEUTRAL).bounds()!.h,
     );
+  });
+});
+
+describe('emotes & particles', () => {
+  it('drawEmote renders all shapes with multi-tone shading on volumetric bubbles', () => {
+    for (const shape of EMOTE_SHAPES) {
+      if (shape === 'none') continue;
+      for (const f of [0, 1]) {
+        const pc = drawEmote(shape, f, C.sunYellow);
+        expect(pc.bounds(), `${shape}#${f}`).not.toBeNull();
+      }
+    }
+    expect(drawEmote('heart', 0, C.sunYellow, 'sun').bounds()).not.toBeNull();
+    expect(drawEmote('heart', 0, C.sunYellow, 'moon').bounds()).not.toBeNull();
+
+    for (const shape of ['ball', 'fruit', 'bulb', 'cloud'] as const) {
+      const pc = drawEmote(shape, 0, C.sunYellow);
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${shape} should have multi-tone shading`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('drawParticle renders every particle kind and frame', () => {
+    for (const kind of Object.keys(PARTICLE_FRAMES) as ParticleKind[]) {
+      for (let f = 0; f < PARTICLE_FRAMES[kind]; f++) {
+        const pc = drawParticle(kind, f);
+        expect(pc.bounds(), `${kind}#${f}`).not.toBeNull();
+      }
+    }
+  });
+
+  it('shaded extras and gen1b species render with multi-step directional tones', () => {
+    for (const id of ['bulbasaur', 'ivysaur', 'venusaur', 'gengar', 'lapras', 'kangaskhan']) {
+      const spec = speciesArt(id);
+      if (!spec) continue;
+      const pc = drawCreature('front', poseFor('idle', 0), spec);
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${id} should have rich multi-tone shading`).toBeGreaterThanOrEqual(5);
+    }
   });
 });

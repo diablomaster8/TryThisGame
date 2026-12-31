@@ -1,5 +1,6 @@
+import { shadedBlob } from './chao';
 import type { Anchors, CreatureSpec } from './creature';
-import { C } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -44,6 +45,7 @@ export function drawNeck(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void 
   const y1 = Math.round(a.bodyCy - a.bodyRy + 4);
   pc.rect(x - half, y0, half * 2, y1 - y0, col.shade);
   pc.rect(x - half + (a.face >= 1 ? 1 : 0), y0, half * 2 - 2, y1 - y0, col.body);
+  pc.rect(x - half + (a.face >= 1 ? 1 : 0), y0, 1, y1 - y0, lightOf(col.body));
   if (!a.back && a.face < 1) pc.rect(x - 1, y0, 3, y1 - y0, col.belly);
 }
 
@@ -65,15 +67,17 @@ export function drawBigWings(
     const f1 = [sx + d * Math.round(8.5 * k * span), sy - Math.round(2 * k)];
     const f2 = [sx + d * Math.round(6 * k * span), sy + Math.round(4 * k)];
     const f3 = [sx + d * Math.round(3 * k * span), sy + Math.round(6 * k)];
-    // The membrane, in the palette's inner colour.
+    // The membrane, in the palette's inner colour, with a lit upper-inner fold.
     pc.tri(sx, sy, tipX, tipY, f1[0]!, f1[1]!, col.accent2);
     pc.tri(sx, sy, f1[0]!, f1[1]!, f2[0]!, f2[1]!, col.accent2);
-    pc.tri(sx, sy, f2[0]!, f2[1]!, f3[0]!, f3[1]!, col.accent2);
-    // Bones: the leading arm thick and orange, the fingers thin and dark.
+    pc.tri(sx, sy, f2[0]!, f2[1]!, f3[0]!, f3[1]!, shadeOf(col.accent2));
+    pc.tri(sx, sy, Math.round((sx + tipX) / 2), Math.round((sy + tipY) / 2), f1[0]!, f1[1]!, lightOf(col.accent2));
+    // Bones: the leading arm thick and orange with a lit top edge, the fingers thin and dark.
+    pc.line(sx, sy - 1, tipX, tipY - 1, lightOf(col.body));
     pc.line(sx, sy, tipX, tipY, col.body);
     pc.line(sx, sy + 1, tipX, tipY + 1, col.shade);
     for (const f of [f1, f2, f3]) pc.thinLine(sx, sy, f[0]!, f[1]!, col.shade);
-    pc.disc(tipX, tipY, 1.4, col.accent);
+    shadedBlob(pc, tipX, tipY, 1.4, 1.4, col.accent, shadeOf(col.accent), lightOf(col.accent), shadeOf(col.accent));
   };
   if (a.face >= 1) wing(a.bodyCx - 1, -1, 0.85);
   else if (a.back) {
@@ -112,13 +116,8 @@ export function drawBigTail(
       Math.round(2 * k) * Math.sin(t * Math.PI) -
       (spec.tail === 'flame' ? 9 * k * t * t : 3 * k * t);
     const r = Math.max(1.2, 3.4 * k * (1 - t * 0.75));
-    pc.disc(px, py, r, col.shade);
-    pc.disc(
-      px - 0.3,
-      py - 0.4,
-      Math.max(0.8, r - 0.9),
-      bands && i % 3 === 1 ? C.deepWater : col.body,
-    );
+    const fill = bands && i % 3 === 1 ? C.deepWater : col.body;
+    shadedBlob(pc, px, py, r, r, fill, col.shade, lightOf(fill), shadeOf(col.shade));
     ex = px;
     ey = py;
   }
@@ -144,11 +143,12 @@ export function drawBigClaw(
   const col = spec.colors;
   const k = kOf(spec);
   pc.line(sx, sy, hx, hy, col.shade);
-  pc.line(sx, sy - 1, hx, hy - 1, col.body);
+  pc.line(sx, sy - 1, hx, hy - 1, lightOf(col.body));
   pc.line(sx, sy, hx, hy, col.body);
-  pc.disc(hx, hy, 2 * k, col.body);
+  shadedBlob(pc, hx, hy, 2 * k, 2 * k, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
   for (const dy of [-3, 0, 3]) {
     pc.tri(hx, hy + dy - 1, hx, hy + dy + 1, hx + d * 4 * k, hy + dy * 1.4 + 1, C.cream);
+    pc.thinLine(hx, hy + dy - 1, hx + d * 3.5 * k, hy + dy * 1.2, C.white);
   }
 }
 

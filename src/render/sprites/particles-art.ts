@@ -1,6 +1,6 @@
 import { frameKey } from './animations';
 import { AtlasBuilder, type SpriteSheet } from './atlas';
-import { C } from './palette';
+import { C, shadeOf } from './palette';
 import { PixelCanvas } from './pixel-canvas';
 
 export const PARTICLE_SIZE = 8;
@@ -46,7 +46,7 @@ export const PARTICLE_FRAMES: Record<ParticleKind, number> = {
   ember: 1,
 };
 
-function draw(kind: ParticleKind, f: number): PixelCanvas {
+export function drawParticle(kind: ParticleKind, f: number): PixelCanvas {
   const pc = new PixelCanvas(PARTICLE_SIZE, PARTICLE_SIZE);
   const c = 4;
   switch (kind) {
@@ -54,9 +54,12 @@ function draw(kind: ParticleKind, f: number): PixelCanvas {
       // A soft puff that thins out over its three frames.
       if (f === 0) {
         pc.disc(c, c, 2.4, C.sand);
+        pc.px(c + 1, c + 1, shadeOf(C.sand));
         pc.px(c - 1, c - 1, C.cream);
+        pc.px(c, c - 1, C.cream);
       } else if (f === 1) {
         pc.disc(c - 1, c, 1.6, C.sand);
+        pc.px(c - 1, c - 1, C.cream);
         pc.disc(c + 2, c - 1, 1.2, C.sand);
       } else {
         pc.px(c - 2, c, C.sand);
@@ -113,11 +116,14 @@ function draw(kind: ParticleKind, f: number): PixelCanvas {
       pc.disc(c - 1.3, c - 1, 1.4, C.rose);
       pc.disc(c + 1.3, c - 1, 1.4, C.rose);
       pc.tri(c - 2.8, c - 0.6, c + 2.8, c - 0.6, c, c + 3, C.rose);
+      pc.px(c + 1, c + 1, C.roseDeep);
+      pc.px(c + 2, c, C.roseDeep);
       pc.px(c - 2, c - 2, C.blush);
       if (f === 1) pc.px(c + 1, c - 2, C.blush);
       break;
     case 'petal':
       pc.ellipse(c, c, 2.2, 1.3, f === 0 ? C.blush : C.roseLight);
+      pc.px(c + 1, c + 1, C.rose);
       pc.px(c - 1, c - 1, C.white);
       break;
     case 'drop':
@@ -172,7 +178,7 @@ export function buildParticleSheet(): SpriteSheet {
   const atlas = new AtlasBuilder(PARTICLE_SIZE, PARTICLE_SIZE, 8);
   for (const kind of Object.keys(PARTICLE_FRAMES) as ParticleKind[]) {
     for (let f = 0; f < PARTICLE_FRAMES[kind]; f++) {
-      atlas.add(frameKey(kind, 'front', f), draw(kind, f));
+      atlas.add(frameKey(kind, 'front', f), drawParticle(kind, f));
     }
   }
   return atlas.build();
