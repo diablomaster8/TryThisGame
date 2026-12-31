@@ -1232,7 +1232,7 @@ export const ATLAS_A29: Quest[] = [
       lines: [
         J('You didn’t hear that.'),
         N('You don’t say anything. You hand him the umbrella, because he hasn’t got one.'),
-        N('He holds it like nobody has handed him anything in four hundred years. Then he and Derpy walk off into the rain under one umbrella, Derpy entirely outside it and perfectly content.'),
+        N('He holds it like nobody has given him anything in four hundred years. Then he and Derpy walk into the rain, Derpy outside the umbrella and perfectly content.'),
         N('Your Nubbin watches them go, and pulls its hat down, and sneezes.'),
       ],
     },

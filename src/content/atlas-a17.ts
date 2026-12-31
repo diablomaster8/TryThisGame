@@ -2041,7 +2041,7 @@ export const ATLAS_A17: Quest[] = [
         N('Later in the summer Mrs Kusakabe comes home. It was only a cold, and she is getting well.'),
         N('She comes up the road from the bus stop, slowly, and the girls run down to meet her. You watch from Granny’s step.'),
         N('Then the page goes soft under your hand, and it is the Grove, with Nova’s atlas on your knee.'),
-        N('Your Nubbin adds a leaf it will not take off, even in the bath, to its collection. By the lane stands a bench like a country bus stop; on the shelf, an ear of corn, dried gold.'),
+        N('Your Nubbin adds a stubborn leaf to its collection. By the lane stands a country bus-stop bench, and on the shelf, an ear of dried gold corn.'),
       ],
     },
     rewards: [
