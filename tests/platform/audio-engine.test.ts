@@ -584,4 +584,25 @@ describe('offline renders', () => {
     audio.playSound('pop'); // still works on the live context afterwards
     expect(ctx.nodes.length).toBeGreaterThan(liveNodes);
   });
+
+  it('spreads chord voices across stereo panners and gives sub-bass a breathing LFO', async () => {
+    const { audio, ctx } = await boot();
+    audio.playSong('hollow');
+    for (let i = 0; i < 8; i++) {
+      ctx.currentTime += 0.25;
+      timers.tick();
+    }
+    const panners = ctx.all('StereoPanner');
+    expect(panners.length).toBeGreaterThan(0);
+    const pans = panners.map((p) => p.param('pan').value);
+    expect(pans.some((v) => v < 0)).toBe(true);
+    expect(pans.some((v) => v > 0)).toBe(true);
+    // Sustained sub-bass notes in hollow attach a slow 0.18 Hz filter breath LFO.
+    const lfos = ctx
+      .all('Oscillator')
+      .filter((o) => Math.abs((o.param('frequency').value ?? 0) - 0.18) < 0.01);
+    expect(lfos.length).toBeGreaterThan(0);
+    audio.stopMusic();
+    timers.flush();
+  });
 });

@@ -75,7 +75,19 @@ export const SOUND_TO_SAMPLE: Partial<Record<SoundName, DigiSfxId>> = {
   win: 'battle_victory',
   fanfare: 'battle_victory',
   creak: 'portal_warp',
+  hmm: 'care_call',
 };
+
+const VARIED_PITCH_SAMPLES = new Set<SoundName>([
+  'munch',
+  'nom',
+  'bonk',
+  'woodblock',
+  'hit',
+  'swish',
+  'whoosh',
+  'splash',
+]);
 
 /** Maps Hollow encounter/discovery cues to layered WAV samples. */
 export const HOLLOW_CUE_TO_SAMPLE: Readonly<Record<string, DigiSfxId>> = {
@@ -144,6 +156,7 @@ export function playSampleById(
   ctx: BaseAudioContext,
   dest: AudioNode | null,
   gain = 0.42,
+  playbackRate = 1,
 ): boolean {
   if (!dest || !clipId || typeof fetch !== 'function' || isOfflineContext(ctx)) return false;
   const map = getCache(ctx);
@@ -173,6 +186,9 @@ export function playSampleById(
   try {
     const src = ctx.createBufferSource();
     src.buffer = state;
+    if (playbackRate !== 1 && src.playbackRate) {
+      src.playbackRate.value = Math.max(0.5, Math.min(2, playbackRate));
+    }
     const g = ctx.createGain();
     g.gain.value = Math.max(0, Math.min(1, gain));
     src.connect(g);
@@ -203,7 +219,8 @@ export function playLayeredSample(
 ): boolean {
   const clipId = SOUND_TO_SAMPLE[name];
   if (!clipId) return false;
-  return playSampleById(clipId, ctx, dest, gain);
+  const rate = VARIED_PITCH_SAMPLES.has(name) ? 0.96 + Math.random() * 0.08 : 1;
+  return playSampleById(clipId, ctx, dest, gain, rate);
 }
 
 /** Layer a matching WAV sample onto a Hollow cue (`waypoint`, `shrine`, `boss:*`, `drop:*`). */

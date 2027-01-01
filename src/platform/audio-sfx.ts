@@ -63,19 +63,24 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       for (let i = 0; i < 3; i++) tone(900 + i * 160, i * 90, 70, 'sine', 0.04, 1200 + i * 160);
       break;
     case 'tap':
-      tone(660, 0, 50, 'square', 0.04);
+      tone(660, 0, 42, 'triangle', 0.045, 720);
+      tone(1320, 0, 28, 'sine', 0.014);
       break;
     case 'pickup':
-      tone(880, 0, 60);
-      tone(1320, 60, 90);
+      tone(880, 0, 60, 'triangle', 0.055);
+      tone(1320, 60, 90, 'triangle', 0.06);
+      tone(2640, 60, 80, 'sine', 0.016);
       break;
     case 'jump':
-      tone(300, 0, 120, 'square', 0.06, 600);
+      tone(300, 0, 120, 'triangle', 0.06, 620);
+      tone(600, 10, 90, 'sine', 0.02, 1200);
       break;
     case 'hit':
       tone(160, 0, 160, 'sawtooth', 0.07, 60);
+      burst(0, 45, 0.035, 1100);
       break;
     case 'hatch':
+      tone(261.6, 0, 260, 'triangle', 0.03);
       tone(523, 0, 90, 'triangle', 0.055);
       tone(659, 90, 90, 'triangle', 0.055);
       tone(784, 180, 140, 'triangle', 0.06);
@@ -102,10 +107,11 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(2100, 70, 90, 'sine', 0.02);
       break;
     case 'cheer':
-      tone(500, 0, 60, 'square', 0.05);
-      tone(750, 60, 60, 'square', 0.05);
-      tone(1000, 120, 120, 'square', 0.05);
+      tone(500, 0, 60, 'triangle', 0.05);
+      tone(750, 60, 60, 'triangle', 0.05);
+      tone(1000, 120, 120, 'triangle', 0.055);
       tone(1500, 120, 140, 'sine', 0.025);
+      tone(2000, 130, 120, 'sine', 0.014);
       break;
     case 'win':
       tone(659, 0, 100, 'triangle', 0.06);
@@ -193,7 +199,10 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       for (let i = 0; i < 4; i++) tone(i % 2 ? 660 : 587, i * 140, 40, 'triangle', 0.025, 520);
       break;
     case 'patter':
-      for (let i = 0; i < 3; i++) tone(520 + i * 40, i * 55, 35, 'square', 0.03, 380);
+      for (let i = 0; i < 3; i++) {
+        tone(520 + i * 40, i * 55, 35, 'triangle', 0.032, 380);
+        burst(i * 55, 18, 0.01, 2200);
+      }
       break;
     // Tuckered out: a long, sleepy downward yawn.
     case 'yawn':
@@ -202,11 +211,14 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       break;
     case 'guardClunk':
       tone(180, 0, 110, 'triangle', 0.05, 120);
-      tone(300, 0, 60, 'square', 0.02, 200);
+      tone(300, 0, 60, 'triangle', 0.025, 200);
+      burst(0, 35, 0.02, 950);
       break;
     case 'critHit':
-      tone(880, 0, 70, 'square', 0.04, 1500);
-      tone(1320, 60, 160, 'triangle', 0.04, 1800);
+      tone(880, 0, 70, 'triangle', 0.045, 1500);
+      tone(1320, 60, 160, 'triangle', 0.045, 1800);
+      tone(2640, 60, 120, 'sine', 0.018);
+      burst(0, 45, 0.03, 2800);
       break;
     case 'tickOpen':
       tone(1100, 0, 28, 'sine', 0.02, 1300);
@@ -221,8 +233,9 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       break;
     // R0450 (TECH-08): the high jump's second, higher tone after the jump's own.
     case 'jumpHigh':
-      tone(600, 0, 90, 'square', 0.045, 900);
-      tone(900, 90, 120, 'square', 0.04, 1350);
+      tone(600, 0, 90, 'triangle', 0.05, 900);
+      tone(900, 90, 120, 'triangle', 0.045, 1350);
+      tone(1800, 90, 90, 'sine', 0.016);
       break;
     case 'sparkle':
       for (let i = 0; i < 4; i++) {
