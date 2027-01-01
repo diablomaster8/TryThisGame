@@ -36,7 +36,8 @@ import {
 import { moveById } from '../sim/battle/tactics/engine';
 import { KEEPER_UNIT } from '../sim/battle/tactics/keeper-unit';
 import type { TacticsCell } from '../sim/battle/tactics/types';
-import { button, el } from './dom';
+import { button, dialogFocus, el } from './dom';
+import { isControlTarget } from '../input/keys';
 import { playSound } from '../platform/audio';
 import { TacticsBar } from './tactics-bar';
 
@@ -82,6 +83,7 @@ export class TacticsScreen {
   private headerKey = '';
   private shown: Mode | null = null;
   private opened = performance.now();
+  private readonly focus: ReturnType<typeof dialogFocus>;
   private readonly keys = (e: KeyboardEvent) => this.onKey(e);
 
   constructor(
@@ -130,6 +132,8 @@ export class TacticsScreen {
     });
     window.addEventListener('keydown', this.keys);
     parent.appendChild(this.root);
+    this.focus = dialogFocus(this.root, this.root, null);
+    this.focus.opened();
     // The headless drivers find tiles through this (debug builds and ?debug only).
     if (import.meta.env.DEV || location.search.includes('debug'))
       (window as unknown as { groveTactics: TacticsScreen }).groveTactics = this;
@@ -142,6 +146,7 @@ export class TacticsScreen {
     const g = this.game();
     if (g) g.renderPaused = false;
     window.removeEventListener('keydown', this.keys);
+    this.focus.closed();
     this.root.remove();
     this.onClose();
   }
@@ -428,8 +433,16 @@ export class TacticsScreen {
   }
 
   private onKey(e: KeyboardEvent): void {
+    if (!this.end.hidden) {
+      if (e.key === 'Escape' || ((e.key === 'Enter' || e.key === ' ') && !isControlTarget(e.target))) {
+        e.preventDefault();
+        this.end.querySelector<HTMLButtonElement>('button')?.click();
+      }
+      return;
+    }
     const s = this.state();
     if (!s) return;
+    if (isControlTarget(e.target) && e.key !== 'Escape') return;
     const k = e.key.toLowerCase();
     const pan = 16;
     if (k === 'w' || k === 'arrowup') this.view.panY += pan;
@@ -438,8 +451,17 @@ export class TacticsScreen {
     else if (k === 'd' || k === 'arrowright') this.view.panX -= pan;
     else if (k === 'q') this.turn(-1);
     else if (k === 'e') this.turn(1);
-    else if (k === 'escape') this.setMode('idle');
-    else if (k === 'enter') {
+    else if (k === '+' || k === '=') this.view.zoom = 2;
+    else if (k === '-') this.view.zoom = 1;
+    else if (k === 'm') {
+      if (!s.moved && activeUnit(s)?.c.side === 0) this.setMode('move');
+    } else if (k === 'f') {
+      if (activeUnit(s)?.c.side === 0) this.setMode('face');
+    } else if (k === 'z') this.act({ k: 'undo' });
+    else if (k === 'escape') {
+      if (!this.tileCard.hidden) this.tileCard.hidden = true;
+      else this.setMode('idle');
+    } else if (k === 'enter' || k === ' ') {
       if (this.mode === 'preview') this.confirm();
       else if (this.mode === 'move') this.go();
     } else if (/^[1-5]$/.test(k)) {
@@ -625,6 +647,7 @@ export class TacticsScreen {
       row,
     );
     this.end.hidden = false;
+    this.end.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
   }
 }
 
