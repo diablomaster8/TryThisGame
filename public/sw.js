@@ -201,7 +201,9 @@ async function carryOver(oldNames) {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
   // Range requests (audio, video) get partial 206 answers, which the cache cannot store. A
   // file kept whole for offline (TECH-20's clips) is answered by slicing the cached body;
   // anything else goes straight to the network.
@@ -210,7 +212,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (req.mode === 'navigate') event.respondWith(navigate(event, req));
-  else if (HASHED.test(new URL(req.url).pathname)) event.respondWith(cacheFirst(event, req));
+  else if (HASHED.test(url.pathname)) event.respondWith(cacheFirst(event, req));
   else event.respondWith(staleWhileRevalidate(event, req));
 });
 

@@ -11,6 +11,11 @@ import { FrameGovernor } from '../render3d/governor';
  */
 export type PixelShedName = (typeof PIXEL_GOV.order)[number];
 
+const SHED_INDEX = Object.fromEntries(PIXEL_GOV.order.map((name, i) => [name, i])) as Record<
+  PixelShedName,
+  number
+>;
+
 export class PixelGovernor {
   private readonly gov = new FrameGovernor(0);
   private readonly memory: GovMemory | null;
@@ -35,7 +40,7 @@ export class PixelGovernor {
   }
 
   sheds(name: PixelShedName): boolean {
-    return PIXEL_GOV.order.indexOf(name) < this.gov.shedLevel;
+    return SHED_INDEX[name] < this.gov.shedLevel;
   }
 
   /** The frame height to draw at now. */

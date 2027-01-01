@@ -75,6 +75,8 @@ const SCENES = [
     name: 'grove-ice',
     scenario: 'fresh',
     prep: "g.send({ kind: 'debugSeason', season: 'winter' }); g.world.keeper.pos.x = 5; g.world.keeper.pos.z = 6;",
+    // Allow winter minimap/tree canopy repaint and "Look around" lookout dwell (1500 ms) to settle.
+    settleMs: 2500,
   },
   { name: 'grove-sun-lean', scenario: 'fresh', prep: LEAN(0.45) },
   { name: 'grove-moon-lean', scenario: 'fresh', prep: LEAN(-0.45) },
@@ -182,6 +184,7 @@ const SHOTS = SCENES.flatMap((s) =>
           timeout: 240000,
         });
         await page.evaluate(`(() => { const g = window.grove; ${sc.prep || ''} })()`);
+        if (sc.settleMs) await page.waitForTimeout(sc.settleMs);
         // A wait is game time, run as ×10 frames of 1/60 s, so it ends on the same step anywhere.
         if (sc.wait)
           await page.evaluate(async (ms) => {
@@ -193,6 +196,7 @@ const SHOTS = SCENES.flatMap((s) =>
         await page.evaluate(() => window.grove.test.freeze());
         // R0454: the frame clock settles in fixed steps, then holds; shoot once it holds.
         await page.waitForFunction(() => window.grove.test.frozen(), null, { timeout: 180000 });
+        if (sc.settleMs) await page.evaluate(() => { performance.now = () => 3_600_000; });
         await page.waitForTimeout(300);
         // The fps readout and the toasts sit over the canvas and run on the real clock.
         await page.addStyleTag({ content: '.fps, .toast { visibility: hidden !important; }' });
