@@ -186,7 +186,7 @@ function drawShawl(
 ): void {
   const cx = tx + tw / 2;
   const back = angle === 'back' || angle === 'backQuarter';
-  pc.ellipse(cx, top + 1, tw / 2 + 3.5, 3.2, C.violet);
+  shadedBlob(pc, cx, top + 1, tw / 2 + 3.5, 3.2, C.violet, C.violetDeep, C.violetLight);
   pc.thinLine(cx - tw / 2 - 2, top + 3, cx + tw / 2 + 2, top + 3, C.violetLight);
   if (back) {
     for (let y = top + 3; y < hipY; y++) {
@@ -265,7 +265,7 @@ function drawBodyAccessory(pc: PixelCanvas, look: NpcLook, g: Rig): void {
     }
     case 'cloak': {
       // A cape: shoulders and a long back that hangs to the knee.
-      pc.ellipse(cx, torsoTop + 1, tw / 2 + 3, 3, C.moonPurple);
+      shadedBlob(pc, cx, torsoTop + 1, tw / 2 + 3, 3, C.moonPurple, C.violetDeep, C.violet);
       const half = back ? tw / 2 + 3 : tw / 2 + 4;
       for (let y = torsoTop + 2; y < legY + 4; y++) {
         const h = half + (y - torsoTop) * 0.2;
@@ -292,13 +292,23 @@ function drawBodyAccessory(pc: PixelCanvas, look: NpcLook, g: Rig): void {
     case 'pack': {
       // A tinker's bundle high on the back with a pot and a ladle hung from it.
       if (back) {
-        pc.ellipse(cx, torsoTop + 3, tw / 2 + 3, 5.5, C.bark);
-        pc.ellipse(cx, torsoTop + 1.5, tw / 2 + 2, 3, C.wood);
-        pc.disc(cx + 3, torsoTop + 7, 2.2, C.greyLight);
+        shadedBlob(pc, cx, torsoTop + 3, tw / 2 + 3, 5.5, C.bark, C.darkBark, C.wood);
+        shadedBlob(pc, cx, torsoTop + 1.5, tw / 2 + 2, 3, C.wood, C.sandDeep, C.sand);
+        shadedBlob(pc, cx + 3, torsoTop + 7, 2.2, 2.2, C.greyLight, C.lilacGrey, C.white, C.dusk);
         pc.thinLine(cx - 4, torsoTop + 5, cx - 4, torsoTop + 11, C.greyDeep);
       } else {
-        pc.ellipse(cx, torsoTop - 1, tw / 2 + 1.5, 3, C.bark);
-        pc.disc(side ? tx - 1 : tx - 3, torsoTop + 6, 2.2, C.greyLight);
+        shadedBlob(pc, cx, torsoTop - 1, tw / 2 + 1.5, 3, C.bark, C.darkBark, C.wood);
+        shadedBlob(
+          pc,
+          side ? tx - 1 : tx - 3,
+          torsoTop + 6,
+          2.2,
+          2.2,
+          C.greyLight,
+          C.lilacGrey,
+          C.white,
+          C.dusk,
+        );
         pc.thinLine(side ? tx - 1 : tx - 3, torsoTop + 3, cx - 2, torsoTop + 1, C.greyDeep);
       }
       break;
@@ -391,8 +401,8 @@ function drawHeadAccessory(pc: PixelCanvas, look: NpcLook, g: Rig): void {
     }
     case 'widehat': {
       // A brim wider than the shoulders and a shallow crown.
-      pc.ellipse(headCx, brimY + 1, 9.5, 2.4, C.sandDeep);
-      pc.ellipse(headCx, brimY - 1.5, 4.8, 3, C.sandDeep);
+      shadedBlob(pc, headCx, brimY + 1, 9.5, 2.4, C.sandDeep, C.bark, C.sand);
+      shadedBlob(pc, headCx, brimY - 1.5, 4.8, 3, C.sandDeep, C.bark, C.sand);
       pc.rect(headCx - 5, brimY - 0.5, 11, 1, C.bark);
       pc.thinLine(headCx - 8, brimY, headCx + 8, brimY, C.sandLight);
       break;
@@ -416,14 +426,14 @@ function drawHeadAccessory(pc: PixelCanvas, look: NpcLook, g: Rig): void {
         [-1.2, 1.8],
         [-2, -0.6],
       ] as const)
-        pc.disc(fx + dx, fy + dy, 1.3, C.sunYellow);
-      pc.disc(fx, fy, 1.1, C.orange);
+        shadedBlob(pc, fx + dx, fy + dy, 1.3, 1.3, C.sunYellow, C.orange, C.sunLight);
+      shadedBlob(pc, fx, fy, 1.1, 1.1, C.orange, C.ember, C.sunYellow);
       break;
     }
     case 'antenna': {
       // A thin stalk with a glowing bulb above the head.
       pc.thinLine(headCx, brimY - 1, headCx, brimY - 7, C.lilacGrey);
-      pc.disc(headCx, brimY - 8, 1.7, C.mint);
+      shadedBlob(pc, headCx, brimY - 8, 1.7, 1.7, C.mint, C.teal, C.tealLight);
       pc.dot(headCx - 0.5, brimY - 8.5, C.white);
       break;
     }
