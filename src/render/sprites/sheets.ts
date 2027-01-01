@@ -92,6 +92,13 @@ function weatherSheet(src: SpriteSheet): SpriteSheet {
  * LOOK-49: a child's palette by how far it leans (`childLean`): neutral, then a faint step,
  * then the full Sun or Moon child past halfway.
  */
+function childLookId(alignment: number): string {
+  const lean = childLean(alignment);
+  if (lean.band === 'sun') return `sun${leanStep(lean, 2)}`;
+  if (lean.band === 'moon') return `moon${leanStep(lean, 2)}`;
+  return 'neutral';
+}
+
 function childLook(alignment: number): { id: string; colors: ChaoColors } {
   const lean = childLean(alignment);
   const step = leanStep(lean, 2);
@@ -100,6 +107,10 @@ function childLook(alignment: number): { id: string; colors: ChaoColors } {
   if (lean.band === 'moon')
     return { id: `moon${step}`, colors: step > 1 ? CHILD_MOON : CHILD_MOON_FAINT };
   return { id: 'neutral', colors: CHILD_NEUTRAL };
+}
+
+function dyeKey(d: string | null | undefined, rs: number): string {
+  return dyeToken(d, rs) ?? '-';
 }
 
 /**
@@ -269,7 +280,10 @@ export class SheetCache {
    */
   private evict(now: number): void {
     if (now - this.minUsedMs < this.limits.idleMs) return;
-    const stale = [...this.sheets].filter(([, e]) => now - e.usedMs >= this.limits.idleMs);
+    const stale: Array<[string, { sheet: SpriteSheet; usedMs: number }]> = [];
+    for (const entry of this.sheets) {
+      if (now - entry[1].usedMs >= this.limits.idleMs) stale.push(entry);
+    }
     if (stale.length > 0) {
       stale.sort((a, b) => a[1].usedMs - b[1].usedMs);
       for (const [key, e] of stale) {
@@ -320,18 +334,18 @@ export class SheetCache {
     }
     const parts = hasParts ? SheetCache.partsKey(n) : EMPTY_PARTS;
     const hat = n.hat ?? '-';
-    const wear = wornExtras(n).join('+') || '-';
+    const extras = wornExtras(n);
+    const wear = extras.length === 0 ? '-' : extras.length === 1 ? extras[0]! : extras.join('+');
     // R0427: the rainbow dye's token carries the ring step, so the sheet re-bakes as it drifts.
     const rs = rainbowStep();
-    const dk = (d: string | null | undefined): string => dyeToken(d, rs) ?? '-';
-    const acc = `${wear}:${dk(n.scarf)}:${n.glasses ? 'g' : '-'}:${dk(n.hatDye)}:${n.stage === 'adult' ? `${dk(n.wingDye)}.${dk(n.crownDye)}` : '-'}`;
+    const acc = `${wear}:${dyeKey(n.scarf, rs)}:${n.glasses ? 'g' : '-'}:${dyeKey(n.hatDye, rs)}:${n.stage === 'adult' ? `${dyeKey(n.wingDye, rs)}.${dyeKey(n.crownDye, rs)}` : '-'}`;
     const shiny = n.shiny || n.heirloom;
     const variant = `${n.eggColor}:${shiny ? 's' : '-'}:${n.tone ?? '-'}:${sh}:${acc}:${n.finish ?? '-'}:r${Math.min(4, n.rebirths)}:m${birthmarkKey(birthmarkOf(n))}:b${beltOf(n)}`;
     if (n.stage === 'adult' && n.form) {
       if (n.eternal) return `eternal:${n.eternal}:${parts}:${hat}:${variant}`;
       return `adult:${n.form.band}:${n.form.type}:${n.form.second ?? '-'}${n.form.radiant ? ':R' : ''}:${parts}:${hat}:${variant}`;
     }
-    return `child:${childLook(n.alignment).id}:${parts}:${hat}:${variant}`;
+    return `child:${childLookId(n.alignment)}:${parts}:${hat}:${variant}`;
   }
 
   /**

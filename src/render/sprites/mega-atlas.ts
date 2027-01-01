@@ -307,7 +307,8 @@ export class MegaAtlas {
   /** Start over with this frame's sheets and `incoming`, last frame's, then by recency. */
   private repack(incoming: SpriteSheet): void {
     const entries = [...this.slots.entries()];
-    this.lastUsed = new Map(entries.map(([sheet, s]) => [sheet, s.lastUsed]));
+    this.lastUsed.clear();
+    for (const [sheet, s] of entries) this.lastUsed.set(sheet, s.lastUsed);
     const tallest = (a: SpriteSheet, b: SpriteSheet) => b.height - a.height;
     const pinned = entries.filter(([, s]) => s.lastUsed === this.frame).map(([sheet]) => sheet);
     const recent = entries

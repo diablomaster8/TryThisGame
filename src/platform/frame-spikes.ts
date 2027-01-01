@@ -53,6 +53,25 @@ const RING = 4096;
 /** Spikes kept with their breakdown, the longest first. */
 const KEEP = 40;
 
+const SECTIONS: readonly FrameSection[] = [
+  'input',
+  'sim',
+  'events',
+  'camera',
+  'update',
+  'draw',
+  'save',
+];
+const SECTION_INDEX: Record<FrameSection, number> = {
+  input: 0,
+  sim: 1,
+  events: 2,
+  camera: 3,
+  update: 4,
+  draw: 5,
+  save: 6,
+};
+
 export class FrameSpikes {
   /** A frame longer than this keeps its breakdown (two missed 60 Hz frames). */
   longMs = 34;
@@ -64,14 +83,16 @@ export class FrameSpikes {
   private start = 0;
   private mark = 0;
   private steps = 0;
-  private readonly cur: Partial<Record<FrameSection, number>> = {};
+  private readonly cur = new Float64Array(SECTIONS.length);
+  private curMask = 0;
   /**
    * The last finished frame, charged with the interval that ends at the next start. Kept in
-   * reused fields: the log itself must not make garbage every frame.
+   * reused typed arrays: the log itself must not make garbage or mutate object shapes every frame.
    */
   private prevTick = -1;
   private prevSteps = 0;
-  private readonly prevSections: Partial<Record<FrameSection, number>> = {};
+  private readonly prevSections = new Float64Array(SECTIONS.length);
+  private prevMask = 0;
   readonly spikes: FrameSpike[] = [];
 
   begin(now = performance.now()): void {
@@ -81,11 +102,15 @@ export class FrameSpikes {
       this.head = (this.head + 1) % RING;
       this.count = Math.min(RING, this.count + 1);
       if (delta > this.longMs) {
+        const sections: Partial<Record<FrameSection, number>> = {};
+        for (let i = 0; i < SECTIONS.length; i++) {
+          if (this.prevMask & (1 << i)) sections[SECTIONS[i]!] = this.prevSections[i]!;
+        }
         this.keep({
           deltaMs: delta,
           tickMs: this.prevTick,
           outsideMs: Math.max(0, now - this.lastEnd),
-          sections: { ...this.prevSections },
+          sections,
           atMs: this.lastStart,
           steps: this.prevSteps,
           work: { bakes: FRAME_WORK.bakes, bakeMs: FRAME_WORK.bakeMs, hudMs: FRAME_WORK.hudMs },
@@ -99,12 +124,15 @@ export class FrameSpikes {
     this.start = now;
     this.mark = now;
     this.steps = 0;
-    for (const k in this.cur) delete this.cur[k as FrameSection];
+    this.cur.fill(0);
+    this.curMask = 0;
   }
 
   /** Charge the time since the last lap to `section`. */
   lap(section: FrameSection, now = performance.now()): void {
-    this.cur[section] = (this.cur[section] ?? 0) + (now - this.mark);
+    const idx = SECTION_INDEX[section];
+    this.cur[idx] = this.cur[idx]! + (now - this.mark);
+    this.curMask |= 1 << idx;
     this.mark = now;
   }
 
@@ -115,8 +143,8 @@ export class FrameSpikes {
   end(now = performance.now()): void {
     this.prevTick = now - this.start;
     this.prevSteps = this.steps;
-    for (const k in this.prevSections) delete this.prevSections[k as FrameSection];
-    Object.assign(this.prevSections, this.cur);
+    this.prevSections.set(this.cur);
+    this.prevMask = this.curMask;
     this.lastStart = this.start;
     this.lastEnd = now;
   }
