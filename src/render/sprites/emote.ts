@@ -1,6 +1,7 @@
 import { frameKey } from './animations';
 import { AtlasBuilder, type SpriteSheet } from './atlas';
-import { C } from './palette';
+import { shadedBlob } from './chao';
+import { C, lightOf, shadeOf } from './palette';
 import { PixelCanvas } from './pixel-canvas';
 import type { Reaction } from '../../sim/types';
 import { BAND_EMOTE_COLOURS, BANDED_EMOTES } from '../emote-band';
@@ -67,7 +68,7 @@ export const EMOTE_SHAPES: readonly EmoteShape[] = [
   'dblink',
 ];
 
-function drawEmote(
+export function drawEmote(
   shape: EmoteShape,
   frame: number,
   tint: number,
@@ -80,18 +81,26 @@ function drawEmote(
   const cx = 6;
   const cy = 6 + bob;
   switch (shape) {
-    case 'ball':
+    case 'ball': {
       // The neutral ball is a saturated yellow with a darker rim (LOOK-17); a tinted sheet keeps its tint.
-      pc.disc(cx, cy, 2.6, tint === C.sunYellow ? C.sunDeep : tint);
-      pc.disc(cx - 0.3, cy - 0.3, 2.1, tint);
-      pc.px(cx - 1, cy - 1, tint === C.sunYellow ? C.sunLight : C.white);
+      const rim = tint === C.sunYellow ? C.sunDeep : shadeOf(tint);
+      const hi = tint === C.sunYellow ? C.sunLight : C.white;
+      shadedBlob(pc, cx, cy, 2.6, 2.6, tint, rim, hi, rim);
       break;
-    case 'heart':
-      pc.disc(cx - 1.5, cy - 1, 1.8, bc?.fill ?? C.rose);
-      pc.disc(cx + 1.5, cy - 1, 1.8, bc?.fill ?? C.rose);
-      pc.tri(cx - 3.5, cy - 0.5, cx + 3.5, cy - 0.5, cx, cy + 4, bc?.fill ?? C.rose);
-      pc.px(cx - 2, cy - 2, bc?.light ?? C.blush);
+    }
+    case 'heart': {
+      const fill = bc?.fill ?? C.rose;
+      const hi = bc?.light ?? C.blush;
+      const deep = bc?.deep ?? C.roseDeep;
+      pc.disc(cx - 1.5, cy - 1, 1.8, fill);
+      pc.disc(cx + 1.5, cy - 1, 1.8, fill);
+      pc.tri(cx - 3.5, cy - 0.5, cx + 3.5, cy - 0.5, cx, cy + 4, fill);
+      pc.px(cx + 2, cy, deep);
+      pc.px(cx + 1, cy + 2, deep);
+      pc.px(cx - 2, cy - 2, hi);
+      pc.px(cx - 1, cy - 2, hi);
       break;
+    }
     case 'spiral': {
       pc.disc(cx, cy, 3.2, bc?.fill ?? tint);
       const sw = bc?.deep ?? C.darkPlum;
@@ -110,9 +119,7 @@ function drawEmote(
     }
     case 'fruit':
       // TECH-01: a new hatchling's first wish, a red apple with a leaf.
-      pc.disc(cx, cy + 0.5, 3.2, C.roseDeep);
-      pc.disc(cx - 0.3, cy + 0.2, 2.6, C.rose);
-      pc.px(cx - 1, cy - 1, C.blush);
+      shadedBlob(pc, cx, cy + 0.5, 3.2, 3.2, C.rose, C.roseDeep, C.blush, C.roseDeep);
       pc.rect(cx, cy - 4, 1, 2, C.darkBark);
       pc.rect(cx + 1, cy - 4, 2, 1, C.leaf);
       break;
@@ -170,11 +177,9 @@ function drawEmote(
       break;
     case 'puff':
       // Three grey lumps blown out sideways: a huff.
-      pc.disc(cx - 2, cy + 1, 2.2, C.greyLight);
-      pc.disc(cx + 1, cy - 1, 2.6, C.greyLight);
-      pc.disc(cx + 3, cy + 2, 1.8, C.greyLight);
-      pc.px(cx, cy - 2, C.white);
-      pc.px(cx - 3, cy + 1, C.greyDeep);
+      shadedBlob(pc, cx - 2, cy + 1, 2.2, 2.2, C.greyLight, C.greyDeep, C.white, C.greyDeep);
+      shadedBlob(pc, cx + 1, cy - 1, 2.6, 2.6, C.greyLight, C.greyDeep, C.white, C.greyDeep);
+      shadedBlob(pc, cx + 3, cy + 2, 1.8, 1.8, C.greyLight, C.greyDeep, C.white, C.greyDeep);
       break;
     case 'note':
       // A quaver: a round head and a flagged stem.
@@ -185,15 +190,13 @@ function drawEmote(
       break;
     case 'drop':
       // A bead of nervous sweat.
-      pc.disc(cx, cy + 1.5, 2.6, C.skyDeep);
+      shadedBlob(pc, cx, cy + 1.5, 2.6, 2.6, C.skyLight, C.skyDeep, C.white, C.skyDeep);
       pc.tri(cx - 2, cy, cx + 2, cy, cx, cy - 4, C.skyDeep);
-      pc.disc(cx - 0.4, cy + 1.2, 1.8, C.skyLight);
       pc.px(cx - 1, cy + 1, C.white);
       break;
     case 'bulb':
       // A light bulb: an idea, or something worth a look.
-      pc.disc(cx, cy - 1, 3.2, C.sunYellow);
-      pc.px(cx - 1, cy - 2, C.white);
+      shadedBlob(pc, cx, cy - 1, 3.2, 3.2, C.sunYellow, C.sunDeep, C.white, C.sunDeep);
       pc.rect(cx - 1, cy + 2, 3, 2, C.greyLight);
       pc.rect(cx - 1, cy + 3, 3, 1, C.greyDeep);
       break;
@@ -217,7 +220,7 @@ function drawEmote(
       break;
     case 'smirk':
       // A Moon prank: a violet ball with a lopsided grin and one narrowed eye.
-      pc.disc(cx, cy, 3.4, C.violet);
+      shadedBlob(pc, cx, cy, 3.4, 3.4, C.violet, shadeOf(C.violet), lightOf(C.violet), shadeOf(C.violet));
       pc.rect(cx - 2, cy - 1, 2, 1, C.darkPlum);
       pc.px(cx + 1, cy - 1, C.darkPlum);
       pc.px(cx + 2, cy - 2, C.darkPlum);
@@ -237,19 +240,18 @@ function drawEmote(
       break;
     case 'droop':
       // Sad: a soft ball sagging at the bottom, a drip running off it (never a broken heart).
-      pc.ellipse(cx, cy + 1, 3.4, 2.6, C.lilacGrey);
-      pc.disc(cx - 0.4, cy + 0.6, 1.8, C.pale);
+      shadedBlob(pc, cx, cy + 1, 3.4, 2.6, C.lilacGrey, C.dusk, C.pale, C.dusk);
       pc.rect(cx + 2, cy + 3, 1, 2, C.skyDeep);
       break;
     case 'toyball':
       // The chat's toy: a beach ball in two colours.
-      pc.disc(cx, cy, 3.4, C.white);
+      shadedBlob(pc, cx, cy, 3.4, 3.4, C.white, C.pale, C.white, C.lilacGrey);
       pc.rect(cx - 3, cy - 1, 7, 2, C.rose);
       pc.px(cx - 1, cy - 2, C.skyLight);
       break;
     case 'keeper':
       // The chat's Keeper: a round face under a hat brim.
-      pc.disc(cx, cy + 1, 3, C.cream);
+      shadedBlob(pc, cx, cy + 1, 3, 3, C.cream, C.sand, C.white, C.sand);
       pc.rect(cx - 4, cy - 2, 9, 1, C.roseDeep);
       pc.rect(cx - 2, cy - 4, 5, 2, C.roseDeep);
       pc.px(cx - 1, cy + 1, C.ink);
@@ -258,9 +260,9 @@ function drawEmote(
       break;
     case 'cloud':
       // The chat's weather: a cloud with a raindrop under it.
-      pc.disc(cx - 2, cy, 2.2, C.greyLight);
-      pc.disc(cx + 1, cy - 1, 2.8, C.white);
-      pc.disc(cx + 3, cy + 1, 1.8, C.greyLight);
+      shadedBlob(pc, cx - 2, cy, 2.2, 2.2, C.greyLight, C.greyDeep, C.white, C.greyDeep);
+      shadedBlob(pc, cx + 1, cy - 1, 2.8, 2.8, C.white, C.greyLight, C.white, C.greyDeep);
+      shadedBlob(pc, cx + 3, cy + 1, 1.8, 1.8, C.greyLight, C.greyDeep, C.white, C.greyDeep);
       pc.px(cx, cy + 4, C.skyDeep);
       break;
     case 'pspark':

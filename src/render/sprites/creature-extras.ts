@@ -1,6 +1,7 @@
 import type { ChaoPose } from './chao';
+import { shadedBlob } from './chao';
 import type { Anchors, CreatureSpec } from './creature';
-import { C } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -179,10 +180,11 @@ function drawOne(
           : v === 'side'
             ? [backX, tTop]
             : [a.headCx - (v === 'quarter' ? 2 : 0), top - 1];
-      pc.disc(x, y, r, c);
+      shadedBlob(pc, x, y, r, r, c, shadeOf(c), lightOf(c), shadeOf(shadeOf(c)));
       pc.line(x - 1, y - r + 1, x - 2, y + r - 2, c2);
       pc.line(x + 2, y - r + 1, x + 2, y + r - 2, c2);
       pc.px(x - 1, y - r + 1, C.mint);
+      pc.px(x - 2, y - r + 2, lightOf(c));
       break;
     }
     case 'bud': {
@@ -196,9 +198,9 @@ function drawOne(
       // Four broad leaves splayed under a pink bud.
       for (const d of v === 'side' ? [-1] : [-1, 1]) {
         pc.tri(x, y + 2, x + d * (r + 5), y + 1, x + d * (r + 3), y + 5, c2);
-        pc.tri(x, y + 1, x + d * (r + 4), y - 3, x + d * (r + 1), y + 3, c2);
+        pc.tri(x, y + 1, x + d * (r + 4), y - 3, x + d * (r + 1), y + 3, lightOf(c2));
       }
-      pc.ellipse(x, y - 1, r * 0.8, r, c);
+      shadedBlob(pc, x, y - 1, r * 0.8, r, c, shadeOf(c), lightOf(c), shadeOf(shadeOf(c)));
       pc.tri(x - 2, y - r + 1, x + 2, y - r + 1, x, y - r - 3, c);
       pc.line(x, y - r - 1, x, y + 1, C.rose);
       break;
@@ -218,25 +220,55 @@ function drawOne(
         const t = -Math.PI / 2 + (i * Math.PI * 2) / 5;
         const px = x + Math.cos(t) * r * 0.7;
         const py = y + Math.sin(t) * r * 0.45;
-        pc.ellipse(px, py, r * 0.42, r * 0.3, c);
+        shadedBlob(pc, px, py, r * 0.42, r * 0.3, c, shadeOf(c), lightOf(c), shadeOf(c));
         pc.px(Math.round(px), Math.round(py), C.pale);
       }
-      pc.disc(x, y, 1.6, c2);
+      shadedBlob(pc, x, y, 1.6, 1.6, c2, shadeOf(c2), lightOf(c2), shadeOf(c2));
       break;
     }
     case 'backShell': {
       if (v === 'back') {
         pc.ellipse(tx, ty, trx + 2, (hasBody ? a.bodyRy : a.headRy * 0.7) + 1, c2);
-        pc.ellipse(tx, ty, trx + 1, hasBody ? a.bodyRy : a.headRy * 0.7, c);
+        shadedBlob(
+          pc,
+          tx,
+          ty,
+          trx + 1,
+          hasBody ? a.bodyRy : a.headRy * 0.7,
+          c,
+          shadeOf(c),
+          lightOf(c),
+          c2,
+        );
         pc.line(tx, ty - 3, tx, ty + 3, c2);
         pc.line(tx - 3, ty, tx + 3, ty, c2);
       } else if (v === 'side') {
-        pc.ellipse(backX + 1, ty, 3.5 * s, (hasBody ? a.bodyRy : a.headRy * 0.7) + 1, c);
+        shadedBlob(
+          pc,
+          backX + 1,
+          ty,
+          3.5 * s,
+          (hasBody ? a.bodyRy : a.headRy * 0.7) + 1,
+          c,
+          shadeOf(c),
+          lightOf(c),
+          c2,
+        );
         pc.line(backX + 3, ty - 4, backX + 3, ty + 4, c2);
       } else {
         // A rim either side of the body.
         pc.ellipse(tx, ty, trx + 2, (hasBody ? a.bodyRy : a.headRy * 0.6) + 1, c2);
-        pc.ellipse(tx, ty - 1, trx + 1.5, hasBody ? a.bodyRy : a.headRy * 0.6, c);
+        shadedBlob(
+          pc,
+          tx,
+          ty - 1,
+          trx + 1.5,
+          hasBody ? a.bodyRy : a.headRy * 0.6,
+          c,
+          shadeOf(c),
+          lightOf(c),
+          c2,
+        );
       }
       break;
     }
@@ -330,7 +362,7 @@ function drawOne(
             : [a.headCx - a.headRx, a.headCx + a.headRx];
       const y = v === 'back' ? ty - 2 : v === 'side' ? tTop - 1 : top + 1;
       for (const x of pts) {
-        pc.ellipse(x, y, 3.6, 2.6, c);
+        shadedBlob(pc, x, y, 3.6, 2.6, c, shadeOf(c), lightOf(c), shadeOf(shadeOf(c)));
         pc.px(x - 1, y - 1, c2);
         pc.px(x + 1, y, c2);
       }
@@ -339,15 +371,15 @@ function drawOne(
     case 'hood': {
       const cy = a.headCy + 2;
       if (v === 'back') {
-        pc.ellipse(a.headCx, cy, a.headRx + 3, a.headRy + 3, col.body);
+        shadedBlob(pc, a.headCx, cy, a.headRx + 3, a.headRy + 3, col.body, col.shade, lightOf(col.body));
         pc.ellipse(a.headCx, cy + 1, a.headRx + 1, a.headRy + 1, col.shade);
       } else if (v === 'side') {
-        pc.ellipse(a.headCx - 2, cy, 4, a.headRy + 3, col.body);
+        shadedBlob(pc, a.headCx - 2, cy, 4, a.headRy + 3, col.body, col.shade, lightOf(col.body));
       } else {
-        pc.ellipse(a.headCx, cy, a.headRx + 4, a.headRy + 3, col.body);
+        shadedBlob(pc, a.headCx, cy, a.headRx + 4, a.headRy + 3, col.body, col.shade, lightOf(col.body));
         // The face pattern on the flaps.
         for (const d of [-1, 1]) {
-          pc.ellipse(a.headCx + d * (a.headRx + 1.5), cy, 1.8, 2.6, c);
+          shadedBlob(pc, a.headCx + d * (a.headRx + 1.5), cy, 1.8, 2.6, c, shadeOf(c), lightOf(c), shadeOf(c));
           pc.px(a.headCx + d * (a.headRx + 1), cy + 3, c2);
         }
       }
@@ -366,8 +398,8 @@ function drawOne(
         const ex2 = ox + Math.cos(t) * len;
         const ey2 = oy + Math.sin(t) * len;
         pc.line(ox, oy, ex2, ey2, col.body);
-        pc.disc(ex2, ey2, 1.8, col.body);
-        pc.disc(ex2 + Math.cos(t) * 1.2, ey2 + Math.sin(t) * 1.2, 1.1, c2);
+        shadedBlob(pc, ex2, ey2, 1.8, 1.8, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
+        shadedBlob(pc, ex2 + Math.cos(t) * 1.2, ey2 + Math.sin(t) * 1.2, 1.1, 1.1, c2, shadeOf(c2), lightOf(c2), shadeOf(c2));
       }
       break;
     }
@@ -423,12 +455,12 @@ function drawOne(
         const x = a.headCx + d * (a.headRx * 0.85);
         const y = Math.min(a.feetY - ry, a.headCy + a.headRy * 0.6);
         pc.ellipse(x, y, r + 0.6, ry + 0.6, col.outline);
-        pc.ellipse(x, y, r, ry, col.body);
-        pc.ellipse(x + 1, y + 1, r - 1, ry - 1, col.shade);
-        pc.ellipse(x, y, r - 1, ry - 1, col.body);
+        shadedBlob(pc, x, y, r, ry, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
         if (v !== 'back') {
           pc.px(Math.round(x - 1), Math.round(y), col.eye);
           pc.px(Math.round(x + 1), Math.round(y), col.eye);
+          pc.dot(Math.round(x - 1), Math.round(y) - 0.5, C.white);
+          pc.dot(Math.round(x + 1), Math.round(y) - 0.5, C.white);
           pc.ellipse(x, y + 2, 1.4, 1, c);
         }
       }
@@ -537,7 +569,7 @@ function drawOne(
       if (v === 'back') break;
       const x = a.headCx + (v === 'side' ? a.headRx - 3 : v === 'quarter' ? 2 : 0);
       pc.disc(x, top + 2.5, 1.9, c2);
-      pc.disc(x, top + 2.5, 1.2, c);
+      shadedBlob(pc, x, top + 2.5, 1.3, 1.3, c, shadeOf(c), C.white, c2);
       break;
     }
     case 'bucketHat': {
@@ -545,6 +577,7 @@ function drawOne(
       const w = Math.max(4, Math.round(a.headRx * 0.75));
       // Sunk into the crown of the head, so a tall species keeps the hat inside its frame.
       pc.rect(a.headCx - w, Math.max(0, top - 2), w * 2, 5, c);
+      pc.rect(a.headCx - w + 1, Math.max(0, top - 2), Math.max(1, w - 1), 3, lightOf(c));
       pc.rect(a.headCx - w, top + 1, w * 2, 2, c2);
       pc.ellipse(a.headCx, top + 3, a.headRx + 1, 1.3, c);
       break;
@@ -552,7 +585,7 @@ function drawOne(
     case 'cap': {
       const ry = a.headRy * 0.8 + 1;
       const cy = a.headCy - 1 - ry * 0.55;
-      pc.ellipse(a.headCx, cy, a.headRx + 3, ry, c);
+      shadedBlob(pc, a.headCx, cy, a.headRx + 3, ry, c, shadeOf(c), lightOf(c), shadeOf(shadeOf(c)));
       pc.ellipse(a.headCx, cy + ry * 0.55, a.headRx + 3, 1.2, col.shade);
       for (const [dx, dy] of [
         [-4, -1],
@@ -581,7 +614,7 @@ function drawOne(
         const t = -Math.PI / 2 + (i * Math.PI * 2) / 5;
         const px = a.headCx + Math.cos(t) * r * 0.6;
         const py = top - 1 + Math.sin(t) * 2.5;
-        pc.ellipse(px, py, r * 0.42, 2.6, c);
+        shadedBlob(pc, px, py, r * 0.42, 2.6, c, shadeOf(c), lightOf(c), shadeOf(c));
         pc.px(Math.round(px), Math.round(py), c2);
       }
       pc.disc(a.headCx, top - 1, 1.6, col.outline);
@@ -669,8 +702,10 @@ function drawOne(
     }
     case 'gems': {
       if (v === 'back') break;
-      for (const d of v === 'side' ? [1] : [-1, 1])
-        pc.disc(a.headCx + d * (a.headRx - 2.5), a.headCy - 1, 1.6, c);
+      for (const d of v === 'side' ? [1] : [-1, 1]) {
+        const gx = a.headCx + d * (a.headRx - 2.5);
+        shadedBlob(pc, gx, a.headCy - 1, 1.6, 1.6, c, shadeOf(c), C.white, shadeOf(c));
+      }
       if (v !== 'side') pc.disc(a.headCx, a.headCy + a.headRy - 2, 1, c);
       break;
     }
@@ -706,7 +741,7 @@ function drawOne(
       break;
     case 'pads':
       for (const x of v === 'side' ? [tx] : [tx - trx + 1, tx + trx - 1])
-        pc.disc(x, tTop + 1, 2.3, c);
+        shadedBlob(pc, x, tTop + 1, 2.3, 2.3, c, shadeOf(c), lightOf(c), shadeOf(shadeOf(c)));
       break;
     case 'plates':
       if (v !== 'back') {
@@ -727,9 +762,9 @@ function drawOne(
         pc.px(a.headCx + Math.round(dx * s), a.headCy + Math.round(dy * s), c);
         pc.px(a.headCx + Math.round(dx * s) + 1, a.headCy + Math.round(dy * s), c);
       }
-      // A knobbly rim: two bumps on the outline.
-      pc.disc(a.headCx - a.headRx + 1, a.headCy - 2, 1.6, col.body);
-      pc.disc(a.headCx + a.headRx - 1, a.headCy + 1, 1.6, col.body);
+      // A knobbly rim: two shaded bumps on the outline.
+      shadedBlob(pc, a.headCx - a.headRx + 1, a.headCy - 2, 1.6, 1.6, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
+      shadedBlob(pc, a.headCx + a.headRx - 1, a.headCy + 1, 1.6, 1.6, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
       break;
     case 'skirt':
       for (let i = -2; i <= 2; i++) {
