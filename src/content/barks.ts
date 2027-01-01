@@ -78,6 +78,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Rule six: dry your Nubbin’s ears. They will not thank you. Do it anyway.',
       'The gulls know my name. I don’t know how. I never told them.',
       'Today’s tide pools had two starfish and one very rude limpet.',
+      'Rule seven: never trust a quiet crab. They are planning something.',
     ]),
     QUIET([
       'The water is very still tonight. I don’t like still.',
@@ -141,6 +142,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Gentle hands, warm milk, plenty of naps. For the Nubbins. Also me.',
       'The scarf has reached my knees. I may have a problem.',
       'I named a cloud after your Nubbin. It looked just like it.',
+      'I tried to knit a jumper for a beetle. It had opinions about the sleeves.',
     ]),
     QUIET([
       'I’ve put warm stones in every nest. It helps a little.',
@@ -204,6 +206,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Shh. The bench is thinking.',
       'I had a dream you’d come and talk to me. In it, you let me sleep.',
       'Morning is a rumour I’ve never confirmed.',
+      'The owls and I have a mutual arrangement. Neither of us mentions noon.',
     ]),
     QUIET([
       'I’m awake. I’ll stay awake. Somebody should.',
@@ -235,6 +238,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'The dojo floor needs sweeping. That’s training too, apparently.',
       'Breathe in, breathe out, don’t trip on the Nubbin.',
       'Ash says hello. Ash doesn’t speak. Ash says hello anyway.',
+      'Ash stole my headband. She looks better in it. I am not admitting that.',
     ]),
     QUIET([
       'Nothing to punch tonight. Just a lot to stand in front of.',
@@ -298,6 +302,7 @@ export const BARKS: Record<string, readonly BarkSet[]> = {
       'Bones tell stories. Spoons, it turns out, also tell stories. Mostly about soup.',
       'Hold your Nubbin up to the light. Lovely. Not a fossil. Yet.',
       'Mud is just time that’s gone soft.',
+      'Fourth spoon. I am now officially calling it a cutlery stratum.',
     ]),
     QUIET([
       'Old things last. That’s the whole point of them.',
