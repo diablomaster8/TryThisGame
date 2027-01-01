@@ -249,6 +249,8 @@ export class GroveSky {
   private envTarget: THREE.WebGLRenderTarget | null = null;
   private warmed = false;
   private bakeWanted = false;
+  private readyResolve: (() => void) | null = null;
+  private readonly readyPromise: Promise<void>;
   /** Sun elevation in degrees, for the post stack (bloom at golden hour). */
   elevationDeg = 60;
 
@@ -256,6 +258,9 @@ export class GroveSky {
     renderer: THREE.WebGLRenderer,
     private readonly scene: THREE.Scene,
   ) {
+    this.readyPromise = new Promise((resolve) => {
+      this.readyResolve = resolve;
+    });
     const dome = new THREE.SphereGeometry(1, 40, 20);
     this.sky = new THREE.Mesh(dome, this.material);
     this.sky.scale.setScalar(200);
@@ -408,6 +413,11 @@ export class GroveSky {
     return this.placeholder === null;
   }
 
+  /** Resolves once the initial sky environment bake has completed. */
+  whenReady(): Promise<void> {
+    return this.ready ? Promise.resolve() : this.readyPromise;
+  }
+
   private bake(): void {
     this.bakeWanted = false;
     if (this.placeholder) {
@@ -417,6 +427,8 @@ export class GroveSky {
     patchGgx((this.pmrem as unknown as PmremInternals)._ggxMaterial);
     this.envTarget = this.pmrem.fromScene(this.envScene, 0.02);
     this.scene.environment = this.envTarget.texture;
+    this.readyResolve?.();
+    this.readyResolve = null;
   }
 
   /**

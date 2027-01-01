@@ -384,6 +384,9 @@
   padding: 0 4px;
   pointer-events: none;
 }
+.wm-centre {
+  margin: 8px 0 4px;
+}
 
 /* Lane C r12 (R0650): on a phone an area's sheet sticks to the foot of the map, in thumb reach. */
 @media (max-width: 600px) {
