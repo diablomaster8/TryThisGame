@@ -407,8 +407,18 @@ function drawCrest(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void {
       pc.tri(cx - 2, top + 2, cx + 2, top + 2, cx + 1, top - 7, col.accent2);
       break;
     case 'helmet':
-      pc.ellipse(cx, top + 2, a.headRx - 1, 4, col.accent2);
+      shadedBlob(
+        pc,
+        cx,
+        top + 2,
+        a.headRx - 1,
+        4,
+        col.accent2,
+        shadeOf(col.accent2),
+        lightOf(col.accent2),
+      );
       pc.tri(cx - 2, top + 1, cx + 2, top + 1, cx, top - 6, col.accent);
+      pc.px(cx, top - 4, lightOf(col.accent));
       pc.px(cx - a.headRx + 3, top + 3, col.outline);
       pc.px(cx + a.headRx - 3, top + 3, col.outline);
       break;
@@ -419,15 +429,15 @@ function drawCrest(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void {
       pc.px(cx - 3, top - 2, col.accent);
       break;
     case 'hair':
-      pc.ellipse(cx, top + 2, a.headRx, 4, col.accent);
+      shadedBlob(pc, cx, top + 2, a.headRx, 4, col.accent, shadeOf(col.accent), lightOf(col.accent));
       pc.rect(cx - a.headRx, top + 2, 3, a.headRy + 4, col.accent);
       pc.rect(cx + a.headRx - 3, top + 2, 3, a.headRy + 4, col.accent);
       pc.px(cx - 2, top - 1, col.accent2);
       break;
     case 'forelock':
-      pc.disc(cx + 1, top + 1, 2.5, col.body);
+      shadedBlob(pc, cx + 1, top + 1, 2.5, 2.5, col.body, col.shade, lightOf(col.body));
       pc.px(cx + 3, top - 1, col.body);
-      pc.px(cx + 4, top - 2, col.body);
+      pc.px(cx + 4, top - 2, lightOf(col.body));
       break;
     case 'spikesTop':
       for (const dx of [-4, 0, 4])
@@ -440,7 +450,7 @@ function drawCrest(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void {
       }
       break;
     case 'dome':
-      pc.ellipse(cx, top + 3, a.headRx, 5, col.accent2);
+      shadedBlob(pc, cx, top + 3, a.headRx, 5, col.accent2, shadeOf(col.accent2), lightOf(col.accent2));
       pc.px(cx - 3, top + 2, col.accent);
       pc.px(cx + 3, top + 2, col.accent);
       break;
@@ -449,8 +459,8 @@ function drawCrest(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void {
         pc.tri(cx + dx - 2, top + 3, cx + dx + 2, top + 3, cx + dx, top - 1, col.belly);
       break;
     case 'bow':
-      pc.disc(cx - 2, top, 1.6, col.accent);
-      pc.disc(cx + 2, top, 1.6, col.accent);
+      shadedBlob(pc, cx - 2, top, 1.6, 1.6, col.accent, shadeOf(col.accent), lightOf(col.accent));
+      shadedBlob(pc, cx + 2, top, 1.6, 1.6, col.accent, shadeOf(col.accent), lightOf(col.accent));
       pc.px(cx, top, col.accent2);
       break;
     case 'antenna':
@@ -486,26 +496,41 @@ function drawTail(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, behind: boole
     return;
   }
   switch (spec.tail) {
-    case 'lightning':
+    case 'lightning': {
+      const bx1 = x + d * 3 - (d < 0 ? 4 : 0);
+      const bx2 = x + d * 5 - (d < 0 ? 3 : 0);
       pc.line(x, y, x + d * 3, y - 2, col.accent2);
-      pc.rect(x + d * 3 - (d < 0 ? 4 : 0), y - 7, 5, 5, col.accent2);
-      pc.rect(x + d * 5 - (d < 0 ? 3 : 0), y - 10, 4, 4, col.accent2);
+      pc.rect(bx1, y - 7, 5, 5, col.accent2);
+      pc.line(bx1, y - 7, bx1 + 3, y - 7, lightOf(col.accent2));
+      pc.line(bx1 + 1, y - 3, bx1 + 4, y - 3, shadeOf(col.accent2));
+      pc.rect(bx2, y - 10, 4, 4, col.accent2);
+      pc.px(bx2, y - 10, lightOf(col.accent2));
       pc.px(x + d * 2, y - 1, col.outline);
       break;
+    }
     case 'lightningCurl':
       pc.line(x, y, x + d * 6, y - 3, col.outline);
       pc.line(x + d * 6, y - 3, x + d * 7, y - 9, col.outline);
-      pc.disc(x + d * 7, y - 10, 2.5, col.accent2);
+      shadedBlob(
+        pc,
+        x + d * 7,
+        y - 10,
+        2.5,
+        2.5,
+        col.accent2,
+        shadeOf(col.accent2),
+        lightOf(col.accent2),
+      );
       pc.px(x + d * 7, y - 10, col.outline);
       break;
     case 'curl':
       pc.line(x, y, x + d * 3, y - 1, col.body);
-      pc.disc(x + d * 4, y - 3, 1.8, col.body);
+      shadedBlob(pc, x + d * 4, y - 3, 1.8, 1.8, col.body, col.shade, lightOf(col.body));
       break;
     case 'ball':
       pc.line(x, y - 1, x + d * 4, y - 6, col.outline);
-      pc.disc(x + d * 5, y - 8, 3.2, col.body);
-      pc.px(x + d * 4, y - 9, col.belly);
+      shadedBlob(pc, x + d * 5, y - 8, 3.2, 3.2, col.body, col.shade, col.belly);
+      pc.px(x + d * 4, y - 9, C.white);
       break;
     case 'stub':
       pc.tri(x, y - 2, x, y + 2, x + d * 4, y, col.body);
@@ -527,7 +552,7 @@ function drawTail(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, behind: boole
       break;
     case 'club':
       pc.line(x, y, x + d * 5, y - 1, col.body);
-      pc.disc(x + d * 6, y - 1, 2.2, col.shade);
+      shadedBlob(pc, x + d * 6, y - 1, 2.2, 2.2, col.shade, shadeOf(col.shade), col.body);
       break;
     default:
       break;
@@ -606,15 +631,15 @@ function drawArmsLegs(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: Cha
     if (one && d === (a.back ? -1 : 1)) {
       pc.line(sx, sy, hx, hy, C.lilacGrey);
       pc.line(sx, sy + 1, hx, hy + 1, C.dusk);
-      pc.disc(hx + d, hy, 3.2, C.lilacGrey);
-      pc.px(hx + d - 1, hy - 1, C.pale);
+      shadedBlob(pc, hx + d, hy, 3.2, 3.2, C.lilacGrey, C.dusk, C.pale, C.greyDeep);
+      pc.px(hx + d - 1, hy - 1, C.white);
       pc.tri(hx, hy + 2, hx + d * 2, hy + 2, hx + d * 3, hy + 5, C.pale);
       return;
     }
     switch (one ? 'claws' : spec.arms) {
       case 'long':
         pc.line(sx, sy, hx + d, hy + 2, col.body);
-        pc.disc(hx + d, hy + 2, 1.6, col.body);
+        shadedBlob(pc, hx + d, hy + 2, 1.6, 1.6, col.body, col.shade, lightOf(col.body));
         break;
       case 'claws':
         if (bigHas(spec, 'clawArms')) {
@@ -627,12 +652,12 @@ function drawArmsLegs(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: Cha
         break;
       case 'boxing':
         pc.line(sx, sy, hx, hy, col.body);
-        pc.disc(hx + d, hy, 2.4, col.accent);
+        shadedBlob(pc, hx + d, hy, 2.4, 2.4, col.accent, shadeOf(col.accent), lightOf(col.accent));
         break;
       case 'metal':
         pc.line(sx, sy, hx, hy, col.body);
-        pc.disc(hx + d, hy, 2.6, C.lilacGrey);
-        pc.px(hx + d, hy - 1, C.pale);
+        shadedBlob(pc, hx + d, hy, 2.6, 2.6, C.lilacGrey, C.dusk, C.pale, C.greyDeep);
+        pc.px(hx + d - 1, hy - 1, C.white);
         break;
       case 'tentacles':
         for (let i = 0; i < 2; i++)
@@ -849,7 +874,7 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
             col.shade,
           );
       }
-      pc.ellipse(a.headCx, a.headCy + 2, a.headRx - 1, 3, col.body);
+      shadedBlob(pc, a.headCx, a.headCy + 2, a.headRx - 1, 3, col.body, col.shade, lightOf(col.body));
       shadedBlob(
         pc,
         a.headCx,
@@ -862,7 +887,16 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
         shadeOf(col.accent2),
       );
       if (spec.marks.includes('spots'))
-        pc.ellipse(a.headCx, a.headCy - 1, a.headRx - 4, a.headRy - 4, col.accent2);
+        shadedBlob(
+          pc,
+          a.headCx,
+          a.headCy - 1,
+          a.headRx - 4,
+          a.headRy - 4,
+          col.accent2,
+          shadeOf(col.accent2),
+          col.accent,
+        );
       return;
     }
     case 'serpent':
@@ -886,6 +920,13 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
         a.bodyRx * 2 - 2,
         a.bodyRy * 2,
         col.body,
+      );
+      pc.line(
+        a.bodyCx - a.bodyRx + 1,
+        a.bodyCy - a.bodyRy,
+        a.bodyCx - a.bodyRx + 1,
+        a.bodyCy + a.bodyRy - 1,
+        lightOf(col.body),
       );
       pc.ellipse(a.bodyCx, a.feetY - 1, a.bodyRx + 3, 2, col.shade);
       blob(a.headCx, a.headCy, a.headRx, a.headRy);

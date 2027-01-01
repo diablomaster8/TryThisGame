@@ -2,7 +2,7 @@ import { cosmetic, eggshellColour, type CosmeticColour, type PxOp } from '../../
 import type { DrawnAngle } from './angles';
 import { eggPalette } from './egg-palette';
 import type { SpriteLayout } from './layout';
-import { C } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -91,6 +91,47 @@ function opCx(op: PxOp): number {
   }
 }
 
+function shadedEllipse(
+  pc: PixelCanvas,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  base: number,
+): void {
+  const shade = shadeOf(base);
+  const deep = shadeOf(shade);
+  const light = lightOf(base);
+  pc.ellipse(cx, cy, rx, ry, deep);
+  if (rx >= 1.5 && ry >= 1.5)
+    pc.ellipse(cx - 0.35, cy - 0.35, Math.max(0.5, rx - 0.45), Math.max(0.5, ry - 0.45), shade);
+  if (rx >= 1.2 && ry >= 1.2)
+    pc.ellipse(cx - 0.55, cy - 0.55, Math.max(0.5, rx - 0.9), Math.max(0.5, ry - 0.9), base);
+  if (rx >= 2.8 && ry >= 2.2) {
+    pc.ellipse(
+      cx - rx * 0.34,
+      cy - ry * 0.34,
+      Math.max(0.8, rx * 0.28),
+      Math.max(0.6, ry * 0.24),
+      light,
+    );
+    if (rx >= 3.5 && ry >= 2.5) pc.px(cx - rx * 0.38, cy - ry * 0.38, lightOf(light));
+  } else if (rx >= 1.5 && ry >= 1.5) {
+    pc.px(cx - rx * 0.3, cy - ry * 0.3, light);
+  }
+}
+
+function shadedRect(pc: PixelCanvas, x: number, y: number, w: number, h: number, base: number): void {
+  pc.rect(x, y, w, h, base);
+  const shade = shadeOf(base);
+  const light = lightOf(base);
+  pc.line(x + 1, y + h - 1, x + w - 1, y + h - 1, shade);
+  pc.line(x + w - 1, y + 1, x + w - 1, y + h - 1, shade);
+  pc.line(x, y, x + Math.max(1, w - 2), y, light);
+  pc.line(x, y, x, y + Math.max(1, h - 2), light);
+  if (w >= 6 && h >= 5) pc.px(x + 1, y + 1, lightOf(light));
+}
+
 function drawOp(
   pc: PixelCanvas,
   op: PxOp,
@@ -99,18 +140,27 @@ function drawOp(
   col: (k: CosmeticColour) => number,
 ): void {
   switch (op[0]) {
-    case 'ellipse':
-      pc.ellipse(x + op[1], y + op[2], op[3], op[4], col(op[5]));
+    case 'ellipse': {
+      const base = col(op[5]);
+      if (op[3] >= 2 && op[4] >= 1.5) shadedEllipse(pc, x + op[1], y + op[2], op[3], op[4], base);
+      else pc.ellipse(x + op[1], y + op[2], op[3], op[4], base);
       return;
-    case 'rect':
-      pc.rect(x + op[1], y + op[2], op[3], op[4], col(op[5]));
+    }
+    case 'rect': {
+      const base = col(op[5]);
+      if (op[3] >= 4 && op[4] >= 3) shadedRect(pc, x + op[1], y + op[2], op[3], op[4], base);
+      else pc.rect(x + op[1], y + op[2], op[3], op[4], base);
       return;
+    }
     case 'tri':
       pc.tri(x + op[1], y + op[2], x + op[3], y + op[4], x + op[5], y + op[6], col(op[7]));
       return;
-    case 'disc':
-      pc.disc(x + op[1], y + op[2], op[3], col(op[4]));
+    case 'disc': {
+      const base = col(op[4]);
+      if (op[3] >= 1.5) shadedEllipse(pc, x + op[1], y + op[2], op[3], op[3], base);
+      else pc.disc(x + op[1], y + op[2], op[3], base);
       return;
+    }
     case 'px':
       pc.px(x + op[1], y + op[2], col(op[3]));
       return;

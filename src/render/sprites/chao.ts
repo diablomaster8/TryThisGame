@@ -952,20 +952,20 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
   switch (hat) {
     case 'look-fox':
       // A black hood over the crown, its rim framing the face.
-      pc.ellipse(cx, top + 2, 8, 4.5, C.ink);
+      shadedBlob(pc, cx, top + 2, 8, 4.5, C.ink, C.ink, C.darkPlum, C.ink);
       pc.rect(cx - 8, top + 3, 17, 2, C.ink);
       pc.thinLine(cx - 4, top - 1, cx + 3, top - 1, C.darkPlum);
       // Twin fluffy tails fanned out behind, white at the tips (LOOK-28).
       if (angle !== 'back' && angle !== 'backQuarter') {
-        pc.ellipse(cx + 9, L.bodyCy - 2, 2.5, 3.5, C.orange);
-        pc.ellipse(cx + 11, L.bodyCy + 1, 2.5, 3.5, C.orange);
-        pc.disc(cx + 10, L.bodyCy - 5, 1.3, C.white);
-        pc.disc(cx + 13, L.bodyCy - 1, 1.3, C.white);
+        shadedBlob(pc, cx + 9, L.bodyCy - 2, 2.5, 3.5, C.orange, C.ember, C.sunYellow);
+        shadedBlob(pc, cx + 11, L.bodyCy + 1, 2.5, 3.5, C.orange, C.ember, C.sunYellow);
+        shadedBlob(pc, cx + 10, L.bodyCy - 5, 1.3, 1.3, C.white, C.pale, C.white);
+        shadedBlob(pc, cx + 13, L.bodyCy - 1, 1.3, 1.3, C.white, C.pale, C.white);
       } else {
-        pc.ellipse(cx - 2, L.bodyCy, 2.5, 3.5, C.orange);
-        pc.ellipse(cx + 2, L.bodyCy, 2.5, 3.5, C.orange);
-        pc.disc(cx - 3, L.bodyCy - 3, 1.3, C.white);
-        pc.disc(cx + 3, L.bodyCy - 3, 1.3, C.white);
+        shadedBlob(pc, cx - 2, L.bodyCy, 2.5, 3.5, C.orange, C.ember, C.sunYellow);
+        shadedBlob(pc, cx + 2, L.bodyCy, 2.5, 3.5, C.orange, C.ember, C.sunYellow);
+        shadedBlob(pc, cx - 3, L.bodyCy - 3, 1.3, 1.3, C.white, C.pale, C.white);
+        shadedBlob(pc, cx + 3, L.bodyCy - 3, 1.3, 1.3, C.white, C.pale, C.white);
       }
       break;
     case 'look-echidna':
@@ -975,15 +975,15 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
         pc.px(cx + dx * 1.3, top - 2, C.pale);
       }
       // The line-up's huge white ears and the green dot on the white belly patch.
-      pc.ellipse(cx - L.headRx + 1, top + 4, 2, 3, C.white);
-      pc.ellipse(cx + L.headRx - 1, top + 4, 2, 3, C.white);
+      shadedBlob(pc, cx - L.headRx + 1, top + 4, 2, 3, C.white, C.pale, C.white, C.lilacGrey);
+      shadedBlob(pc, cx + L.headRx - 1, top + 4, 2, 3, C.white, C.pale, C.white, C.lilacGrey);
       if (angle === 'front' || angle === 'frontQuarter') pc.px(L.bodyCx, L.bodyCy + 1, C.leaf);
       break;
     case 'look-rose':
       // A red headband with a bow.
       pc.rect(cx - 7, top + 1, 15, 2, C.ember);
-      pc.disc(cx + 6, top, 2, C.ember);
-      pc.disc(cx + 9, top + 1, 1.6, C.ember);
+      shadedBlob(pc, cx + 6, top, 2, 2, C.ember, C.berry, C.orange);
+      shadedBlob(pc, cx + 9, top + 1, 1.6, 1.6, C.ember, C.berry, C.orange);
       pc.px(cx + 7, top, C.cream);
       break;
     case 'look-dream':
@@ -993,7 +993,7 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
       pc.tri(cx - 7, top + 4, cx - 5, top + 4, cx - 7, top + 1, C.roseDeep);
       pc.tri(cx + 5, top + 4, cx + 7, top + 4, cx + 7, top + 1, C.roseDeep);
       if (angle === 'front' || angle === 'frontQuarter')
-        pc.ellipse(L.bodyCx, L.bodyCy + 1, 2, 1.6, C.moonPurple);
+        shadedBlob(pc, L.bodyCx, L.bodyCy + 1, 2, 1.6, C.moonPurple, C.violetDeep, C.violet);
       break;
     case 'look-quills': {
       // Five navy quills swept back round the crown.
@@ -1040,8 +1040,7 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
       break;
     case 'look-chaos':
       // The green core inside the head, with its glint.
-      pc.ellipse(L.headCx, L.headCy + 1, 3.2, 3.2, C.leaf);
-      pc.ellipse(L.headCx, L.headCy + 1, 1.8, 1.8, C.sprout);
+      shadedBlob(pc, L.headCx, L.headCy + 1, 3.2, 3.2, C.leaf, C.forest, C.sprout);
       pc.px(L.headCx - 1, L.headCy, C.white);
       break;
     case 'look-shade':
@@ -1060,7 +1059,7 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
     case 'straw':
       pc.rect(cx - 9, top + 1, 19, 2, C.cream);
       pc.rect(cx - 9, top + 2, 19, 1, C.sand);
-      pc.ellipse(cx, top - 1, 5.5, 3.5, C.cream);
+      shadedBlob(pc, cx, top - 1, 5.5, 3.5, C.cream, C.sand, C.white, C.sandDeep);
       pc.rect(cx - 5, top + 0, 11, 1, C.ember);
       // Weave: fine lines across the brim and crown.
       for (let x = -8; x <= 8; x += 2) pc.dot(cx + x + 0.5, top + 1.5, C.sand);
@@ -1081,9 +1080,9 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
       pc.thinLine(cx - 4, top + 2.5, cx + 5, top + 2.5, C.sunDeep);
       break;
     case 'beanie':
-      pc.ellipse(cx, top + 1, 7.5, 4.5, C.ember);
+      shadedBlob(pc, cx, top + 1, 7.5, 4.5, C.ember, C.berry, C.orange, C.roseDeep);
       pc.rect(cx - 7, top + 2, 15, 2, C.pale);
-      pc.disc(cx, top - 3, 2, C.cream);
+      shadedBlob(pc, cx, top - 3, 2, 2, C.cream, C.sand, C.white);
       // Knit ribs.
       for (let x = -6; x <= 6; x += 2) pc.thinLine(cx + x, top + 2, cx + x, top + 3.5, C.lilacGrey);
       pc.thinLine(cx - 3, top - 1, cx + 3, top - 1, C.roseDeep);
@@ -1095,9 +1094,9 @@ export function drawHat(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, hat
         [0, 3],
         [-3, 0],
       ] as const) {
-        pc.disc(cx + 5 + dx, top + 1 + dy, 1.5, C.rose);
+        shadedBlob(pc, cx + 5 + dx, top + 1 + dy, 1.5, 1.5, C.rose, C.roseDeep, C.roseLight);
       }
-      pc.disc(cx + 5, top + 1, 1.5, C.sunYellow);
+      shadedBlob(pc, cx + 5, top + 1, 1.5, 1.5, C.sunYellow, C.orange, C.sunLight);
       pc.px(cx + 3, top + 4, C.leaf);
       break;
     case 'bucket':
@@ -1536,7 +1535,7 @@ function drawFeet(
   }
   const y = L.feetY;
   const foot = (cx: number, dy = 0) => {
-    pc.ellipse(cx, y + dy, 2.5, 1.5, col.body);
+    shadedBlob(pc, cx, y + dy, 2.5, 1.5, col.body, col.shade, lightOf(col.body));
     pc.px(cx + 1, y + dy, col.tip);
     pc.px(cx + 2, y + dy, col.tip);
     pc.px(cx + 1, y + dy - 1, col.tip);
@@ -1568,7 +1567,7 @@ function drawFeet(
 function drawSitFeet(pc: PixelCanvas, angle: DrawnAngle, L: SpriteLayout, col: ChaoColors): void {
   const y = L.bodyCy + L.bodyRy - 1;
   const sole = (cx: number) => {
-    pc.ellipse(cx, y, 2.5, 2, col.body);
+    shadedBlob(pc, cx, y, 2.5, 2, col.body, col.shade, lightOf(col.body));
     pc.ellipse(cx, y, 1.3, 1.1, col.tip);
   };
   switch (angle) {

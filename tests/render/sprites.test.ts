@@ -20,6 +20,8 @@ import { C } from '../../src/render/sprites/palette';
 import { drawEmote, EMOTE_SHAPES } from '../../src/render/sprites/emote';
 import { drawParticle, PARTICLE_FRAMES, type ParticleKind } from '../../src/render/sprites/particles-art';
 import { drawCreature } from '../../src/render/sprites/creature';
+import { drawCosmetic } from '../../src/render/sprites/cosmetic-pixel';
+import { layout } from '../../src/render/sprites/layout';
 import { speciesArt } from '../../src/render/sprites/species-art';
 import { PixelCanvas, PX } from '../../src/render/sprites/pixel-canvas';
 
@@ -236,6 +238,51 @@ describe('emotes & particles', () => {
         }
       }
       expect(colours.size, `${id} should have rich multi-tone shading`).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('drawCosmetic renders registry wearables with multi-step directional shading', () => {
+    const L = layout('front', poseFor('idle', 0), lookOf(CHILD_NEUTRAL).shape);
+    for (const id of ['hop-hat', 'pot', 'box', 'pumpkin']) {
+      const pc = new PixelCanvas(32, 32);
+      drawCosmetic(pc, 'front', L, id, 'over');
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${id} should have multi-tone directional shading`).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('species-art-r11 and digi2 species render crests, tails, and arms with multi-tone shading', () => {
+    for (const id of ['shellhalo', 'stormbrute', 'blazecannon', 'snoutking', 'skysteed', 'tinkerbot']) {
+      const spec = speciesArt(id);
+      expect(spec, `missing speciesArt(${id})`).toBeDefined();
+      const pc = drawCreature('front', poseFor('idle', 0), spec!);
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${id} should have rich multi-tone shading`).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it('drawChao hats render cleanly with multi-tone shading', () => {
+    const baseLook = lookOf(CHILD_NEUTRAL);
+    for (const hat of ['beanie', 'straw', 'flower', 'look-fox']) {
+      const pc = drawChao('front', poseFor('idle', 0), { ...baseLook, hat });
+      expect(pc.bounds(), `${hat} bounds`).not.toBeNull();
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${hat} should have rich multi-tone shading`).toBeGreaterThanOrEqual(5);
     }
   });
 });
