@@ -36,6 +36,7 @@ import {
 } from '../sim/battle';
 import { openTypeHelp } from './battle-help';
 import { button, dialogFocus, el } from './dom';
+import { isControlTarget } from '../input/keys';
 import '../battle-r5.css';
 import { ATB_TEXT } from '../config/strings-battle-atb';
 import { INSPECT_TEXT, RING_TEXT } from '../config/strings-battle-r5';
@@ -189,13 +190,42 @@ export class BattleScreen {
     window.addEventListener(
       'keydown',
       (e) => {
-        if (this.root.hidden || e.key !== 'Escape') return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (inspectOpen()) closeInspect();
-        else if (!this.results.hidden) this.close();
-        else if (!this.confirmBox.hidden) this.confirmBox.hidden = true;
-        else this.askLeave();
+        if (this.root.hidden) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (inspectOpen()) closeInspect();
+          else if (!this.results.hidden) this.close();
+          else if (!this.confirmBox.hidden) this.confirmBox.hidden = true;
+          else this.askLeave();
+          return;
+        }
+        if (!this.results.hidden) {
+          if ((e.key === 'Enter' || e.key === ' ') && !isControlTarget(e.target)) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            this.close();
+          }
+          return;
+        }
+        if (!this.confirmBox.hidden || inspectOpen() || isControlTarget(e.target)) return;
+        const s = this.bout();
+        if (!s || s.result) return;
+        if ((e.key === ' ' || e.key === 'Enter') && this.playback.busy(s.log)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          this.skip();
+          return;
+        }
+        if (e.key >= '1' && e.key <= '4' && (this.view === 'main' || s.atb)) {
+          const btn =
+            this.sheet.querySelectorAll<HTMLButtonElement>('.bs-grid button')[Number(e.key) - 1];
+          if (btn && !btn.disabled) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            btn.click();
+          }
+        }
       },
       true,
     );
