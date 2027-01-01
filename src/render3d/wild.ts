@@ -261,16 +261,20 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
     roughness: 0.9,
     flatShading: true,
   });
-  const logMat = pbr(tex.bark, { scale: 0.8 });
+  const logMat = pbr(tex.bark, { color: '#fff2e0', scale: 0.6 });
+  logMat.emissive.set('#2b1b0e');
+  logMat.emissiveIntensity = 0.65;
   const rockMat = pbr(tex.rock, { scale: 0.6 });
   bushMesh = instanced(blob, bushMat, bushes, 'wild-bushes');
   bushShakes.clear();
   const hedgeMesh = instanced(new THREE.IcosahedronGeometry(1, 0), bushMat, hedge, 'border-hedge');
   if (hedgeMesh) hedgeMesh.castShadow = false;
+  const logMesh = instanced(cyl, logMat, logs, 'wild-logs');
+  if (logMesh) logMesh.receiveShadow = false;
   for (const m of [
     bushMesh,
     hedgeMesh,
-    instanced(cyl, logMat, logs, 'wild-logs'),
+    logMesh,
     instanced(rockGeo, rockMat, rocks, 'wild-rocks'),
   ])
     if (m) group.add(m);
