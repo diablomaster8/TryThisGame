@@ -4,9 +4,10 @@ import { hushPresence, lanternLights } from '../../src/render/dress-e';
 import { pondIceWanted } from '../../src/render/dress-w';
 import { paintGround } from '../../src/render/ground';
 import { HushTrail } from '../../src/render/hush-trail';
-import { bush, tree } from '../../src/render/paint/props';
+import { bush, log, tree, well } from '../../src/render/paint/props';
 import { Raster } from '../../src/render/paint/raster';
 import { paintSnowCrown } from '../../src/render/paint/scenery';
+import { paintShoreFoam } from '../../src/render/textures';
 import type { StageFlags } from '../../src/render/scene-stage';
 import { Rng } from '../../src/sim/rng';
 
@@ -146,5 +147,32 @@ describe('package w: winter paint', () => {
       }
     }
     expect(bushOpaque).toBeGreaterThan(280);
+  });
+
+  it('paints shoreline foam, grounded well/log micro-details, and snow-drift ground (px3)', () => {
+    const foam = paintShoreFoam();
+    expect(foam.width).toBe(32);
+    expect(foam.height).toBe(32);
+    let foamOpaque = 0;
+    for (let i = 0; i < foam.data.length; i++) if (foam.data[i]! > 0) foamOpaque++;
+    expect(foamOpaque).toBeGreaterThan(30);
+    expect(foamOpaque).toBeLessThan(600);
+
+    const wr = new Raster(60, 56, null);
+    wr.tracking = true;
+    well(wr, 30, 46);
+    // Water specular glint inside the well basin (y = 46 - 6 = 40, x = 28).
+    const wi = (40 * wr.w + 28) * 3;
+    expect(wr.data[wi + 2]).toBeGreaterThan(0.85);
+
+    const lr = new Raster(60, 18, null);
+    lr.tracking = true;
+    log(lr, 4, 9, 46, 81);
+    let logOpaque = 0;
+    for (let i = 0; i < lr.mask.length; i++) if (lr.mask[i] === 1) logOpaque++;
+    expect(logOpaque).toBeGreaterThan(350);
+
+    const snowy = paintGround(7, {}, 2, 'winter', 2);
+    expect(snowy.rgba.length).toBeGreaterThan(0);
   });
 });

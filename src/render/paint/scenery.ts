@@ -171,7 +171,18 @@ function paintCottage(lit = false): Raster {
   stoneWall(r, h.x + h.w - 36, h.y - 14, 14, 28, 45, false, true);
   r.rect(h.x + h.w - 38, h.y - 16, 18, 3, hex('#45454f'));
   r.rect(h.x + h.w - 38, h.y - 16, 18, 1, hex('#9a9aa6'));
+  // Terracotta chimney pot with subtle smoke wisps when lit.
+  r.rect(h.x + h.w - 32, h.y - 20, 6, 4, hex('#a84d32'));
+  r.rect(h.x + h.w - 32, h.y - 20, 6, 1, hex('#d9785a'));
+  if (lit) {
+    r.disc(h.x + h.w - 29, h.y - 24, 1.5, hex('#e8eef5'), 0.65);
+    r.disc(h.x + h.w - 27, h.y - 28, 1.2, hex('#e8eef5'), 0.45);
+  }
   plankDoor(r, h.x + h.w / 2 - 12, h.y + h.h - 36, 24, 36, 46);
+  if (lit) {
+    r.rect(h.x + h.w / 2 + 15, h.y + h.h - 32, 3, 4, hex('#ffdb7a'));
+    r.set(h.x + h.w / 2 + 16, h.y + h.h - 31, hex('#fffbe6'));
+  }
   stoneStep(r, h.x + h.w / 2 - 16, h.y + h.h, 32);
   for (const wx of [h.x + 14, h.x + h.w - 38]) {
     windowPane(r, wx, wallTop + 16, 24, 22, 48, lit);
@@ -213,6 +224,8 @@ function paintSchool(lit = false): Raster {
   r.tri(cx - 10, base - 122, cx + 10, base - 122, cx, base - 132, hex('#2d3448'));
   r.rect(cx - 5, base - 120, 10, 10, hex('#1a1624'));
   r.ellipse(cx, base - 114, 3, 3.5, hex('#e0b84a'));
+  r.set(cx - 1, base - 115, hex('#fffbe6'));
+  r.set(cx, base - 110, hex('#7a5218'));
   plankDoor(r, cx - 10, base - 30, 20, 30, 16);
   stoneStep(r, cx - 12, base, 24);
   windowPane(r, cx + 18, base - 40, 16, 14, 17, lit);
@@ -527,6 +540,7 @@ function paintWindmill(lit = false): Raster {
   }
   r.disc(hx, hy, 3.5, hex('#3a2616'));
   r.disc(hx, hy, 1.5, hex('#e0b84a'));
+  r.set(hx - 0.5, hy - 0.5, hex('#fffbe6'));
   plankDoor(r, cx - 8, base - 26, 16, 26, 57);
   stoneStep(r, cx - 10, base, 20);
   windowPane(r, cx - 6, base - 60, 12, 10, 58, lit);
@@ -562,8 +576,10 @@ function paintStall(): Raster {
   for (let x = 6; x <= 66; x += 6)
     r.tri(x - 3, 24, x + 3, 24, x, 29, (x / 6) % 2 === 0 ? hex('#e04a6a') : hex('#f4efe6'));
   for (let i = 0; i < 6; i++) {
+    const gx = 14 + i * 9 + rng.float(-1, 1);
+    r.rect(gx - 2, 33, 5, 2, hex('#8a5a32'));
     r.disc(
-      14 + i * 9 + rng.float(-1, 1),
+      gx,
       32,
       2.6,
       [hex('#ff9a3a'), hex('#8fd262'), hex('#f2d34c'), hex('#e04a6a')][i % 4]!,

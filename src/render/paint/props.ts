@@ -216,6 +216,12 @@ export function log(r: Raster, x: number, y: number, len: number, salt: number):
       );
     }
   }
+  // Small shelf fungi and heartwood center dot on the cut end.
+  r.set(x + len + 2, y, hex('#6a4525'));
+  for (const fx of [x + Math.round(len * 0.32), x + Math.round(len * 0.68)]) {
+    r.rect(fx - 2, y - 3, 4, 2, hex('#efe6d2'));
+    r.set(fx - 1, y - 3, hex('#fff6e8'));
+  }
 }
 
 export function fencePost(r: Raster, rng: Rng, x: number, base: number): void {
@@ -285,9 +291,13 @@ export function well(r: Raster, x: number, y: number): void {
       let c = mix(hex('#6f6f7a'), hex('#b4b4bf'), vnoise(cell, 4, 57));
       if (edge) c = hex('#45454f');
       if (yy > 0) c = shade(c, 0.75);
+      if (yy > 1 && fbm(xx / 3, yy / 3, 2, 62) > 0.64) c = mix(c, hex('#4f8a3a'), 0.55);
       r.set(x + xx, y + yy, c);
     }
   }
+  // Water specular glint inside the well basin.
+  r.set(x - 3, y - 6, hex('#9fd8f5'));
+  r.set(x - 2, y - 6, hex('#dff4ff'));
   for (const px of [x - 12, x + 10]) {
     for (let i = 0; i < 28; i++) {
       stamp(
@@ -312,4 +322,6 @@ export function well(r: Raster, x: number, y: number): void {
   }
   r.rect(x - 1, y - 30, 2, 14, hex('#4a3018'));
   r.rect(x - 4, y - 18, 8, 6, hex('#8a5a32'));
+  r.rect(x - 4, y - 18, 8, 1, hex('#d9a76a'));
+  r.rect(x - 4, y - 15, 8, 1, hex('#3a3a46'));
 }
