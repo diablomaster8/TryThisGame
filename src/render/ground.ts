@@ -80,6 +80,7 @@ function frostGround(r: Raster): void {
       }
       const n = hash(x >> 1, y >> 1, 77);
       if (n < (green ? groundFleck : groundFleck * 0.4)) out = mix(out, frost, 0.8);
+      else if (n > 0.96 && green) out = mix(out, hex('#d7ebfa'), 0.65);
       else if (n > 0.93 && green) out = mix(out, frost, 0.3);
       if (out !== c) r.set(x, y, out);
     }
@@ -101,7 +102,7 @@ function snowGround(r: Raster, level: number): void {
       // Paths hold the snow less than the grass does.
       const path = c[0] > c[1] * 0.95 && c[0] > c[2] * 1.2;
       if (v > (path ? frac * 0.5 : frac)) continue;
-      const tone = hash(x, y, 95) > 0.8 ? shadow : white;
+      const tone = hash(x, y, 95) > 0.78 || fbm(x / 6, y / 6, 2, 97) > 0.68 ? shadow : white;
       r.set(x, y, mix(c, tone, 0.92));
     }
 }
@@ -364,13 +365,16 @@ export function paintGround(
       } else if (bankD < 1.5 + bankNoise * 0.6) {
         c = mix(c, bankEdge, 0.6 * (1 - (bankD - 0.9) / 0.9));
       }
-      // The pond's shore: a noise shoreline, a wet band, a dry bank fading into grass.
+      // The pond's shore: a noise shoreline, a wet band, a dry bank fading into grass, with small pebbles.
       const sd = shoreDistance(x, z);
       if (sd < 1.4 + bankNoise * 0.6) {
         if (sd < 0.35) c = mix(sandWet, sandDry, bankNoise * 0.5);
         else if (sd < 0.8 + bankNoise * 0.3) {
           c = mix(sandWet, sandDry, clamp01((sd - 0.35) / 0.5) * 0.7 + bankNoise * 0.3);
         } else c = mix(c, bankEdge, 0.7 * clamp01(1 - (sd - 0.8) / 0.9));
+        if (sd > 0.1 && sd < 1.0 && ridged(px / 4, py / 4, 2, 19) > 0.88) {
+          c = mix(c, stoneLight, 0.65);
+        }
       }
       // Scree at the hill feet.
       for (const h of GROVE.hills) {
@@ -406,6 +410,16 @@ export function paintGround(
     r.set(px - 1, py - 1, tip, 0.9);
     r.set(px + 1, py - 1, mid, 0.9);
     if (n > 0.58) r.set(px + rng.int(-1, 1), py - 3, tip, 0.75);
+  }
+  // Subtle fallen blossom / clover flecks in lush grass drifts.
+  const petalFlecks = [hex('#ffd6e4'), hex('#fff1b8'), hex('#e6f5c9')];
+  for (let i = 0; i < Math.round(size * 0.32); i++) {
+    const px = rng.int(2, size - 3);
+    const py = rng.int(2, size - 3);
+    if (fbm(px / 30 + 11, py / 30, 2, 21) < 0.62) continue;
+    const base = r.get(px, py);
+    if (!isGrass(base)) continue;
+    r.set(px, py, mix(base, petalFlecks[i % petalFlecks.length]!, 0.65));
   }
   const flowerPetals = [hex('#ff8ab0'), hex('#ffe066'), hex('#ffffff'), hex('#c9a0ff')];
   for (let i = 0; i < Math.round(size * 0.55); i++) {

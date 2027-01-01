@@ -232,6 +232,36 @@ export function makeWaterGlintTexture(repeat: number): CanvasTexture {
   return texture;
 }
 
+/** Paint the 16×16 shoreline foam tile (pure, testable without DOM). */
+export function paintShoreFoam(): PixelCanvas {
+  const pc = new PixelCanvas(16, 16);
+  // Crisp white & skyLight froth arcs with open water gaps between them.
+  pc.thinLine(1, 2, 5, 2, C.white);
+  pc.dot(2.5, 1.5, C.skyLight);
+  pc.dot(6, 2.5, C.shallows);
+
+  pc.thinLine(9, 5, 13.5, 5, C.white);
+  pc.dot(11, 4.5, C.skyLight);
+  pc.dot(8, 5.5, C.shallows);
+
+  pc.thinLine(3, 10, 7, 10, C.white);
+  pc.dot(4.5, 9.5, C.skyLight);
+  pc.dot(1, 11, C.shallows);
+
+  pc.thinLine(10.5, 13.5, 14.5, 13.5, C.white);
+  pc.dot(12.5, 13, C.skyLight);
+  pc.dot(15, 8, C.white);
+  pc.dot(0.5, 6.5, C.skyLight);
+  return pc;
+}
+
+/** Shoreline foam: scalloped froth arcs and tiny bubbles on a transparent 16×16 tile. */
+export function makeShoreFoamTexture(repeat: number): CanvasTexture {
+  const texture = paintShoreFoam().toTexture({ repeat: true });
+  texture.repeat.set(repeat, repeat);
+  return texture;
+}
+
 /** Grass for the hill tops: the ground's tuft look on a repeating 16×16 tile. */
 export function makeGrassTopTexture(repeat: number): CanvasTexture {
   const pc = new PixelCanvas(16, 16);

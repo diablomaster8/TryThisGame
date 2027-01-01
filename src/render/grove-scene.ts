@@ -70,6 +70,7 @@ import {
   makeLeafTexture,
   makeSkyTexture,
   makeBridgeTexture,
+  makeShoreFoamTexture,
   makeWaterGlintTexture,
   makeWaterTexture16,
 } from './textures';
@@ -342,6 +343,7 @@ export class GroveScene {
   /** True while the lamps are on. */
   lampsOn = false;
   private readonly foam: Mesh<ShapeGeometry, MeshBasicMaterial>;
+  private readonly foamTex: CanvasTexture;
 
   /** The campaign-graphics packages' story dressing (render/dressings.ts). */
   private readonly dressings = new PixelDressings();
@@ -582,18 +584,20 @@ export class GroveScene {
     // Trees are sprites now (render/scenery.ts); the lobe materials still dress the Hollow.
 
     // Foam ring on the pond edge, animated in update().
-    const foamGeo = pondRingGeometry(-0.35, 0);
+    const foamGeo = pondRingGeometry(-0.38, 0.04);
+    this.foamTex = makeShoreFoamTexture(10);
     const foamMat = new MeshBasicMaterial({
       color: new Color(color(C.skyLight)),
+      map: this.foamTex,
       transparent: true,
-      opacity: 0.4,
+      opacity: 0.62,
       depthWrite: false,
     });
     this.foam = new Mesh(foamGeo, foamMat);
     this.foam.rotation.x = -Math.PI / 2;
     this.foam.position.set(pond.x, 0.03, pond.z);
     this.groveGroup.add(this.foam);
-    this.disposables.push(foamGeo, foamMat);
+    this.disposables.push(foamGeo, foamMat, this.foamTex);
 
     // Lanterns: painted posts drawn by the view (tappable sprites); their light lives here.
     for (const { id, x, z } of LANTERN_POSTS) this.lanternSpots.push({ id, x, z });
@@ -847,7 +851,8 @@ export class GroveScene {
       c.rotation.z = Math.sin(nowMs / 1400 + i * 1.7) * 0.03;
       c.rotation.x = Math.cos(nowMs / 1900 + i) * 0.02;
     });
-    this.foam.material.opacity = 0.35 + 0.2 * Math.sin(nowMs / 700);
+    this.foamTex.offset.set((nowMs / 16000) % 1, (-nowMs / 12000) % 1);
+    this.foam.material.opacity = 0.52 + 0.18 * Math.sin(nowMs / 700);
     this.foam.scale.setScalar(1 + 0.02 * Math.sin(nowMs / 900));
   }
 
