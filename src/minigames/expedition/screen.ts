@@ -119,7 +119,18 @@ export class ExpeditionScreen {
       'keydown',
       (e) => {
         if (this.root.hidden || e.repeat) return;
-        if (e.key === 'Escape') this.finish();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.finish();
+          return;
+        }
+        if (!this.results.hidden && (e.key === 'Enter' || e.key === ' ')) {
+          if ((e.target as HTMLElement | null)?.closest('button') !== this.quitBtn) {
+            e.preventDefault();
+            this.finish();
+          }
+          return;
+        }
         if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') press(e);
       },
       { signal },

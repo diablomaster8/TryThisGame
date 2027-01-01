@@ -109,14 +109,25 @@ export class RaceScreen {
       'keydown',
       (e) => {
         if (this.root.hidden || e.repeat) return;
-        if (e.key === 'Escape') this.finish();
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          this.finish();
+          return;
+        }
+        if (!this.results.hidden) {
+          if (
+            (e.key === 'Enter' || e.key === ' ') &&
+            (e.target as HTMLElement | null)?.closest('button') !== this.quitBtn
+          ) {
+            e.preventDefault();
+            this.finish();
+          }
+          return;
+        }
         if (e.key === ' ' && this.results.hidden) {
           e.preventDefault();
           this.cheer();
-        } else if (
-          (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') &&
-          this.results.hidden
-        ) {
+        } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
           e.preventDefault();
           this.cheer();
         }
@@ -214,6 +225,9 @@ export class RaceScreen {
     if (cheer(this.race)) {
       playSound('cheer');
       if (this.race.friendly) this.friendlySpeak(FUN_RUN_TEXT.cheerSay);
+      this.cheerBtn.classList.remove('cheer-pop');
+      void this.cheerBtn.offsetWidth;
+      this.cheerBtn.classList.add('cheer-pop');
       this.view.cheered(this.race, minigameNowMs());
     }
   }
@@ -309,7 +323,9 @@ export class RaceScreen {
       // R0688: no placings, only the count and a flag.
       const step = this.countStep(minigameNowMs());
       this.hud.textContent = step >= 0 ? (FUN_RUN_TEXT.count[step] ?? '') : '🏁';
+      const cooling = step < 0 && !cheerReady(race) && !race.finished;
       this.cheerBtn.disabled = step >= 0 || !cheerReady(race) || race.finished;
+      this.cheerBtn.dataset.cooling = String(cooling);
       return;
     }
     this.hud.textContent = live
@@ -317,7 +333,9 @@ export class RaceScreen {
       : this.tip
         ? `${UI_TEXT.stageLoading} ${this.tip}`
         : UI_TEXT.stageLoading;
+    const cooling = live && !inCountdown(race) && !cheerReady(race) && !race.finished;
     this.cheerBtn.disabled = !live || inCountdown(race) || !cheerReady(race) || race.finished;
+    this.cheerBtn.dataset.cooling = String(cooling);
   }
 
   private showResults(race: RaceState): void {
