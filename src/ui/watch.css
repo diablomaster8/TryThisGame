@@ -5,6 +5,9 @@
   pointer-events: none;
   z-index: 12;
 }
+#hud:has(> .modal:not([hidden])) .watch-layer {
+  visibility: hidden;
+}
 .watch-chip {
   position: absolute;
   width: 44px;

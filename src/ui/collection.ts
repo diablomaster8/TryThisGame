@@ -352,7 +352,7 @@ export class CollectionBook {
     }
     // R0440: the Shelf, after the tabs of keys.
     const sb = button(
-      `🗄 ${SHELF_TEXT.tab}`,
+      `🏆 ${SHELF_TEXT.tab}`,
       () => {
         this.tab = 'shelf';
         this.refresh();

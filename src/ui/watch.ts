@@ -181,7 +181,7 @@ export function mountWatch(
             w,
             h,
             WATCH.chipPx / 2 + WATCH.edgePad,
-            WATCH.chipPx / 2 + WATCH.barPad,
+            Math.max(WATCH.chipPx / 2 + WATCH.barPad, 112),
             WATCH.chipPx / 2 + WATCH.barPad,
           ),
           d: Math.hypot(p.x, p.y),

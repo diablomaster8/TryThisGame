@@ -38,7 +38,8 @@
 }
 
 .bark-bubble[hidden],
-.dialogue-open .bark-bubble {
+.dialogue-open .bark-bubble,
+#hud:has(> .modal:not([hidden])) > .bark-bubble {
   display: none;
 }
 

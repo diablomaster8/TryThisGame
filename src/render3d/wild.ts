@@ -208,7 +208,7 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
       const len = 0.8 * p.size + T.logExtra;
       logs.push({
         m: matrix(p.x, y + T.logRadius * 0.8, p.z, p.yaw ?? 0, len, T.logRadius, T.logRadius),
-        c: tint(T.logColour, i),
+        c: tint('#f5ece0', i),
       });
     } else {
       // A rock that stands on one of the big rocks is that rock, which is built already.
@@ -245,7 +245,7 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
           T.logRadius * 1.4,
           T.logRadius * 1.4,
         ),
-        c: tint(T.logColour, i + 500),
+        c: tint('#f5ece0', i + 500),
       });
     }
   });
