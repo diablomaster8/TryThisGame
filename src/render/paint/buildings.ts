@@ -294,8 +294,8 @@ export function roofThatch(r: Raster, rng: Rng, roof: Roof, salt: number): void 
       const t = clamp01((y - roof.ridgeY) / (roof.eaveY - roof.ridgeY));
       const cy = (y - roof.ridgeY) % course;
       const strand = fbm(x / 2.2, y / 15, 3, salt + 2);
-      const slopeT = clamp01((x - (mid - 6)) / 12);
-      const lit = 1.04 - slopeT * 0.24;
+      const slopeT = clamp01((x - (mid - 16 + (strand - 0.5) * 6)) / 32);
+      const lit = 1.04 - slopeT * 0.22;
       let c = mix(hex('#8c5a24'), hex('#d9a24e'), strand);
       c = mix(c, hex('#e9c276'), (1 - t) * 0.25); // sun on the upper slope
       c = shade(c, 0.78 + ((course - cy) / course) * 0.28); // each course lit at its top

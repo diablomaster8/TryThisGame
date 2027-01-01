@@ -194,24 +194,21 @@ export function makeCliffTexture(): CanvasTexture {
 export function makeWaterTexture16(repeat: number): CanvasTexture {
   const pc = new PixelCanvas(16, 16);
   pc.rect(0, 0, 16, 16, C.water);
-  // Subtle horizontal skyDeep depth bands (no heavy dark ovals).
-  pc.thinLine(1, 4, 6, 4, C.skyDeep);
-  pc.thinLine(9, 12, 14.5, 12, C.skyDeep);
-  pc.thinLine(3, 14.5, 7, 14.5, C.skyDeep);
-  // Sparkling caustic crests: crisp shallows + skyLight highlights with subtle skyDeep troughs.
+  // Subtle depth shimmer (short, soft skyDeep accents without heavy dark dashes).
+  pc.thinLine(2, 4.5, 4.5, 4.5, C.skyDeep);
+  pc.thinLine(10, 12.5, 12.5, 12.5, C.skyDeep);
+  // Sparkling caustic crests: crisp shallows + skyLight highlights with gentle troughs.
   const crest = (x: number, y: number, len: number) => {
-    pc.thinLine(x, y + 0.5, x + 1, y, C.shallows);
-    pc.thinLine(x + 1, y, x + len - 1, y, C.shallows);
-    pc.thinLine(x + len - 1, y, x + len, y + 0.5, C.shallows);
-    pc.dot(x + 1.5, y - 0.5, C.skyLight);
-    pc.dot(x + len - 1.5, y - 0.5, C.skyLight);
-    pc.thinLine(x + 0.5, y + 1, x + len - 0.5, y + 1, C.skyDeep);
+    pc.thinLine(x, y, x + len, y, C.shallows);
+    pc.dot(x + 1, y - 0.5, C.skyLight);
+    pc.dot(x + len - 1, y - 0.5, C.skyLight);
+    pc.thinLine(x + 1, y + 1, x + len - 1, y + 1, C.skyDeep);
   };
-  crest(1, 2, 5);
-  crest(9, 6, 5);
-  crest(3, 9.5, 4);
-  crest(10.5, 14, 4);
-  crest(6, 6.5, 3);
+  crest(1, 2, 4);
+  crest(9.5, 6, 4);
+  crest(3.5, 9.5, 3.5);
+  crest(10.5, 14, 3.5);
+  pc.dot(6.5, 6.5, C.shallows);
   pc.dot(14, 2, C.skyLight);
   pc.dot(1, 13, C.skyLight);
   pc.dot(7.5, 1.5, C.shallows);
@@ -265,14 +262,14 @@ export function makeGrassTopTexture(repeat: number): CanvasTexture {
   return texture;
 }
 
-/** Plank bridge, top-down: alternating warm boards with nail heads, bevels, and rails. */
+/** Plank bridge, top-down: alternating warm boards with bevels, nail heads, and post-capped rails. */
 export function makeBridgeTexture(): CanvasTexture {
   const pc = new PixelCanvas(16, 24);
   pc.rect(0, 0, 16, 24, C.wood);
   for (let y = 0; y < 24; y += 3) {
     // Alternating plank tone for subtle hand-laid variety.
     if ((y / 3) % 2 === 1) pc.rect(2, y + 1, 12, 2, C.sandDeep);
-    pc.thinLine(2, y + 1, 13.5, y + 1, C.sand);
+    pc.thinLine(2, y + 1, 13.5, y + 1, (y / 3) % 2 === 0 ? C.sandLight : C.sand);
     pc.rect(0, y, 16, 1, C.darkBark);
     pc.dot(2.5, y + 1.5, C.darkBark);
     pc.dot(13, y + 1.5, C.darkBark);
@@ -283,5 +280,12 @@ export function makeBridgeTexture(): CanvasTexture {
   pc.thinLine(15.5, 0, 15.5, 24, C.darkBark);
   pc.thinLine(1, 0, 1, 24, C.sand);
   pc.thinLine(14.5, 0, 14.5, 24, C.sand);
+  // Sturdy corner and mid-span rail posts.
+  for (const py of [1, 11, 21]) {
+    pc.rect(0, py, 2.5, 2.5, C.darkBark);
+    pc.rect(0.5, py + 0.5, 1.5, 1.5, C.sandLight);
+    pc.rect(13.5, py, 2.5, 2.5, C.darkBark);
+    pc.rect(14, py + 0.5, 1.5, 1.5, C.sandLight);
+  }
   return pc.toTexture();
 }

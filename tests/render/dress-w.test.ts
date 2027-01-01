@@ -4,8 +4,11 @@ import { hushPresence, lanternLights } from '../../src/render/dress-e';
 import { pondIceWanted } from '../../src/render/dress-w';
 import { paintGround } from '../../src/render/ground';
 import { HushTrail } from '../../src/render/hush-trail';
+import { bush, tree } from '../../src/render/paint/props';
+import { Raster } from '../../src/render/paint/raster';
 import { paintSnowCrown } from '../../src/render/paint/scenery';
 import type { StageFlags } from '../../src/render/scene-stage';
+import { Rng } from '../../src/sim/rng';
 
 const flags = (over: Partial<StageFlags>): StageFlags => ({
   campaign: 'hundred',
@@ -114,5 +117,34 @@ describe('package w: winter paint', () => {
       if (base.rgba[i + 1] !== winter.rgba[i + 1]) differ++;
     expect(differ).toBeGreaterThan(base.rgba.length / 16);
     expect(paintGround(7, {}, 2, null).rgba).toEqual(base.rgba);
+  });
+
+  it('paints lush cohesive tree canopies and grounded bushes (px2)', () => {
+    const tr = new Raster(190, 200, null);
+    tr.tracking = true;
+    tree(tr, new Rng(11), 95, 196, 1);
+    let canopyOpaque = 0;
+    let canopyTotal = 0;
+    for (let y = 70; y < 130; y++) {
+      for (let x = 65; x < 125; x++) {
+        canopyTotal++;
+        if (tr.mask[y * tr.w + x] === 1) canopyOpaque++;
+      }
+    }
+    // Cohesive volumetric canopy should cover ~half+ of its central crown box.
+    expect(canopyOpaque / canopyTotal).toBeGreaterThan(0.48);
+    // Grounding shadow around the trunk base.
+    expect(tr.data[(194 * tr.w + 85) * 3 + 1]).toBeGreaterThan(0);
+
+    const br = new Raster(64, 40, null);
+    br.tracking = true;
+    bush(br, new Rng(22), 32, 36, 1);
+    let bushOpaque = 0;
+    for (let y = 16; y < 34; y++) {
+      for (let x = 16; x < 48; x++) {
+        if (br.mask[y * br.w + x] === 1) bushOpaque++;
+      }
+    }
+    expect(bushOpaque).toBeGreaterThan(280);
   });
 });

@@ -38,6 +38,7 @@ export function tree(
   size: number,
   tones = LEAF,
 ): void {
+  groundShadow(r, x + 2, base - 2, Math.round(18 * size), Math.round(5 * size), Math.round(x + base));
   const tips: Array<[number, number, number]> = [];
   const twigs: Array<[number, number, number, number]> = [];
   const queue: Branch[] = [
@@ -99,42 +100,67 @@ export function tree(
   ];
   const minY = Math.min(...cloud.map((c) => c[1]));
   const maxY = Math.max(...cloud.map((c) => c[1]));
+  // Pass 1: cohesive volumetric foliage mass (no Swiss-cheese gaps inside the crown).
   for (const [cx, cy, rad] of cloud) {
-    const dabs = Math.round(rad * rad * 0.9);
+    const dabs = Math.round(rad * rad * 1.15);
     for (let i = 0; i < dabs; i++) {
       const a = rng.float(0, Math.PI * 2);
       const d = Math.sqrt(rng.float(0, 1)) * rad;
       const px = cx + Math.cos(a) * d;
-      const py = cy + Math.sin(a) * d * 0.9;
-      if (fbm(px / 9, py / 9, 3, 24) < 0.42 + (d / rad) * 0.25) continue;
+      const py = cy + Math.sin(a) * d * 0.88;
+      if (d / rad > 0.78 + (fbm(px / 9, py / 9, 3, 24) - 0.5) * 0.35) continue;
       const height = 1 - (py - minY) / Math.max(1, maxY - minY);
       const lightness = clamp01(
-        0.25 +
-          height * 0.55 +
-          (fbm(px / 5, py / 5, 2, 25) - 0.5) * 0.9 -
-          (Math.cos(a) * d) / (rad * 4),
+        0.16 +
+          height * 0.48 +
+          (fbm(px / 6, py / 6, 2, 25) - 0.5) * 0.45 -
+          (Math.cos(a) * d) / (rad * 3.5),
       );
       const k = Math.min(tones.length - 1, Math.floor(lightness * tones.length));
-      r.ellipse(px, py, 1.4 + rng.float(0, 0.8), 1.1, tones[k]!, 0.9);
+      r.ellipse(px, py, 1.8 + rng.float(0, 0.9), 1.5 + rng.float(0, 0.5), tones[k]!, 0.95);
+    }
+  }
+  // Pass 2: crisp top-left sunlit leaf clusters so the crown reads as rounded 3D lobes.
+  for (const [cx, cy, rad] of cloud) {
+    const hx = cx - rad * 0.2;
+    const hy = cy - rad * 0.24;
+    const hRad = rad * 0.65;
+    const clusters = Math.round(hRad * hRad * 0.45);
+    for (let i = 0; i < clusters; i++) {
+      const a = rng.float(0, Math.PI * 2);
+      const d = Math.sqrt(rng.float(0, 1)) * hRad;
+      const px = hx + Math.cos(a) * d;
+      const py = hy + Math.sin(a) * d * 0.85;
+      if (d / hRad > 0.74 + (fbm(px / 7, py / 7, 2, 26) - 0.5) * 0.32) continue;
+      const height = 1 - (py - minY) / Math.max(1, maxY - minY);
+      const lightness = clamp01(
+        0.48 +
+          height * 0.46 +
+          (fbm(px / 5, py / 5, 2, 29) - 0.5) * 0.35 -
+          (Math.cos(a) * d) / (hRad * 4),
+      );
+      const k = Math.min(tones.length - 1, Math.max(2, Math.floor(lightness * tones.length)));
+      r.ellipse(px, py, 1.5 + rng.float(0, 0.7), 1.2 + rng.float(0, 0.4), tones[k]!, 0.95);
     }
   }
 }
 
 export function bush(r: Raster, rng: Rng, x: number, base: number, s = 1, tones = LEAF): void {
-  for (let i = 0; i < 1400 * s; i++) {
+  groundShadow(r, x + 1, base - 1, Math.round(16 * s), Math.round(4 * s), Math.round(x + 17));
+  for (let i = 0; i < 1600 * s; i++) {
     const a = rng.float(0, Math.PI * 2);
     const d = Math.sqrt(rng.float(0, 1)) * 22 * s;
     const px = x + Math.cos(a) * d;
     const py = base - 11 * s + Math.sin(a) * d * 0.6;
-    if (fbm(px / 8, py / 8, 3, 27) < 0.38 + (d / (22 * s)) * 0.3) continue;
+    if (d / (22 * s) > 0.78 + (fbm(px / 8, py / 8, 3, 27) - 0.5) * 0.36) continue;
     const lightness = clamp01(
-      0.35 -
-        (Math.sin(a) * d) / (30 * s) -
-        (Math.cos(a) * d) / (60 * s) +
-        (fbm(px / 4, py / 4, 2, 28) - 0.5) * 0.8,
+      0.38 -
+        (Math.sin(a) * d) / (28 * s) -
+        (Math.cos(a) * d) / (50 * s) +
+        (fbm(px / 5, py / 5, 2, 28) - 0.5) * 0.48,
     );
     const k = Math.min(tones.length - 1, Math.floor(lightness * tones.length));
-    r.ellipse(px, py, 1.3 + rng.float(0, 0.6), 1, tones[k]!, 0.9);
+    r.ellipse(px, py, 1.6 + rng.float(0, 0.7), 1.2 + rng.float(0, 0.4), tones[k]!, 0.95);
   }
   for (let i = 0; i < 6; i++) {
     const px = x + rng.float(-16, 16) * s;
@@ -215,6 +241,12 @@ export function fencePost(r: Raster, rng: Rng, x: number, base: number): void {
 }
 
 export function lanternPost(r: Raster, x: number, base: number, lit: boolean): void {
+  if (lit) {
+    const was = r.tracking;
+    r.tracking = false;
+    r.disc(x, base - 34, 8, hex('#ffe07a'), 0.22);
+    r.tracking = was;
+  }
   // Crisp straight iron post with a subtle highlight edge and base plinth.
   r.rect(x - 2, base - 3, 5, 3, hex('#2b2440'));
   r.rect(x - 1, base - 32, 3, 30, hex('#2b2440'));
