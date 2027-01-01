@@ -1109,7 +1109,7 @@ export const BOOK3_SCENES: Scene[] = [
   ]),
   S('c12-foot-secret', [
     N('When Hazel gets up from the bench, nobody notices.'),
-    N('Sparks is arguing with Pixel about the cake. Fern has lost a glove.'),
+    { ...N('Sparks is arguing with Pixel about the cake. Fern has lost a glove.'), gag: true },
     N('Hazel catches your eye across the Grove, and winks.'),
     HAZEL('Not a word. They’d only fuss.', 'soft'),
     N('She takes her lantern from the step, and her three coats, and walks to the foot of the hill unhurried, as if she is going to look at a tree.'),
@@ -1124,7 +1124,10 @@ export const BOOK3_SCENES: Scene[] = [
     HAZEL('Come and tell them about you, sometimes. Not me. You. Let them know how it’s going.', 'soft'),
     ...WALK_TOP,
     HAZEL('Right. Off you go.', 'soft', 'nod'),
-    HAZEL('Don’t look back on the way down. It turns everything into a scene.', 'happy'),
+    {
+      ...HAZEL('Don’t look back on the way down. It turns everything into a scene.', 'happy'),
+      gag: true,
+    },
     N('You get up. You go down.'),
     N('You look back once. Of course you do.'),
     N('She isn’t looking. She has one hand up, waving, without turning round, the way she always did from the gate.'),
@@ -1134,7 +1137,7 @@ export const BOOK3_SCENES: Scene[] = [
     N('You don’t know how long he has been there. Longer than you, probably.'),
     MOSS('I’m coming. Don’t argue.', 'think', 'chest'),
     HAZEL('I wasn’t going to argue.', 'soft'),
-    MOSS('You were. You had the chin out.', 'soft'),
+    { ...MOSS('You were. You had the chin out.', 'soft'), gag: true },
     N('He climbs onto her shoulder, slowly, the way he climbs everything.'),
     N('She doesn’t stagger. He weighs about as much as a memory.'),
     HAZEL('This is as far as you come, love.', 'soft'),
@@ -1194,7 +1197,12 @@ export const BOOK3_SCENES: Scene[] = [
     N('Somebody has lit the lanterns, all four, without being asked.'),
     N('Nobody asks you anything. Clover gives you soup.'),
     N('Fern gives you her other glove; she has found the first one.'),
-    N('Somebody has eaten the cake, collapsed side and all. The plate on the bench is still faintly lit from inside.'),
+    {
+      ...N(
+        'Somebody has eaten the cake, collapsed side and all. The plate on the bench is still faintly lit from inside.',
+      ),
+      gag: true,
+    },
     N('You stand by the pond, in the place where Hazel didn’t say anything. Everyone else stands somewhere too.'),
     N('At the top of the hill, small and gold and steady, her lantern is burning.'),
     N('It burns all night. You know because you watch it.'),

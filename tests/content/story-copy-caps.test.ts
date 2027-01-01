@@ -137,4 +137,17 @@ describe('Story & Learning Grove copy length caps', () => {
       }
     }
   });
+
+  it('gives every Keeper at least 13 everyday barks and keeps chatter pair keys sorted', () => {
+    for (const [keeper, sets] of Object.entries(BARKS)) {
+      const everydayCount = sets
+        .filter((s) => !s.when && (s.from === 0 || s.from >= 12))
+        .reduce((sum, s) => sum + s.lines.length, 0);
+      expect(everydayCount, `keeper ${keeper} everyday barks`).toBeGreaterThanOrEqual(26);
+    }
+    for (const pair of Object.keys(CHATTER)) {
+      const [a, b] = pair.split('|');
+      expect(a && b && a < b, `chatter pair key ${pair} must be sorted a|b`).toBe(true);
+    }
+  });
 });

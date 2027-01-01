@@ -752,4 +752,86 @@ export const CHATTER: Record<string, readonly ChatterExchange[]> = {
       ],
     },
   ],
+  'dusty|pixel': [
+    {
+      minChapter: 5,
+      maxChapter: 8,
+      lines: [
+        { who: 'dusty', text: 'Found a brass gear in the lower stratum.' },
+        { who: 'pixel', text: 'That’s from my wheelbarrow. From Tuesday.' },
+      ],
+    },
+    {
+      minChapter: 5,
+      maxChapter: 8,
+      lines: [
+        { who: 'pixel', text: 'I could build you a soil-sorting robot.' },
+        { who: 'dusty', text: 'No thank you. My trowel already has opinions.' },
+      ],
+    },
+    {
+      minChapter: 5,
+      maxChapter: 8,
+      lines: [
+        { who: 'dusty', text: 'Your robot is digging in the fossil bed.' },
+        { who: 'pixel', text: 'Shh. It thinks it’s looking for its ancestors.' },
+      ],
+    },
+    {
+      minChapter: 9,
+      maxChapter: 11,
+      lines: [
+        { who: 'pixel', text: 'Brought you a warm lamp for the trench, Dusty.' },
+        { who: 'dusty', text: 'Kind of you. Even old stones like a bit of light.' },
+      ],
+    },
+    {
+      minChapter: 12,
+      lines: [
+        { who: 'dusty', text: 'The robot brought me a spoon.' },
+        { who: 'pixel', text: 'I taught it to respect history. Mostly.' },
+      ],
+    },
+  ],
+  'marina|nova': [
+    {
+      minChapter: 6,
+      maxChapter: 8,
+      lines: [
+        { who: 'nova', text: 'Does the pond have a tide?' },
+        { who: 'marina', text: 'Only when Sparks jumps in.' },
+      ],
+    },
+    {
+      minChapter: 6,
+      maxChapter: 8,
+      lines: [
+        { who: 'marina', text: 'Where’s your other boot, Nova?' },
+        { who: 'nova', text: 'Seeing the world. I’m catching up.' },
+      ],
+    },
+    {
+      minChapter: 6,
+      maxChapter: 8,
+      lines: [
+        { who: 'nova', text: 'Want a spare compass for the pond?' },
+        { who: 'marina', text: 'No need. Water always knows which way is down.' },
+      ],
+    },
+    {
+      minChapter: 9,
+      maxChapter: 11,
+      lines: [
+        { who: 'marina', text: 'Staying put tonight, wanderer?' },
+        { who: 'nova', text: 'Right here. Nowhere else I’d rather be.' },
+      ],
+    },
+    {
+      minChapter: 12,
+      lines: [
+        { who: 'nova', text: 'I mapped the whole valley, Marina.' },
+        { who: 'marina', text: 'Good. Make sure the pond is in the middle.' },
+      ],
+    },
+  ],
 };

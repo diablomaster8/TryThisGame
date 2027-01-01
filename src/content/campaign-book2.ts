@@ -470,9 +470,12 @@ export const BOOK2_SCENES: Scene[] = [
       MOSS(
         'It says one word. It says it to whoever is most afraid. From where it sits, that is a kindness.',
       ),
-      N(
-        'He waits so long that a hen over the wall decides he has finished, and says so at length.',
-      ),
+      {
+        ...N(
+          'He waits so long that a hen over the wall decides he has finished, and says so at length.',
+        ),
+        gag: true,
+      },
       N('Moss waits for the hen as well. Then:'),
       MOSS('Safe.'),
       N('The word sits in the cold air between you. Sable’s ears go flat against her head.'),
@@ -519,7 +522,12 @@ export const BOOK2_SCENES: Scene[] = [
   S(
     'c7-stillness-3',
     [
-      MOSS('Hazel had a word for the opposite. She did not use it much. She was not a woman for words; she was a woman for soup.'),
+      {
+        ...MOSS(
+          'Hazel had a word for the opposite. She did not use it much. She was not a woman for words; she was a woman for soup.',
+        ),
+        gag: true,
+      },
       MOSS('She said “well”.'),
       N(
         'The sun reaches the top of the western hill. The frost on the near grass begins, very slightly, to steam.',
@@ -565,7 +573,12 @@ export const BOOK2_SCENES: Scene[] = [
           then: [
             N('You say nothing. The three of you sit by the empty post while the sun comes down the hill.'),
             MOSS('Good. You are learning faster than she did.', 'soft', 'nod'),
-            MOSS('I sat beside her a whole winter before I said a word. She fidgeted all the way through it.'),
+            {
+              ...MOSS(
+                'I sat beside her a whole winter before I said a word. She fidgeted all the way through it.',
+              ),
+              gag: true,
+            },
           ],
         },
       ],
@@ -625,11 +638,17 @@ export const BOOK2_SCENES: Scene[] = [
           label: 'Yes. Now.',
           friendship: { nova: 3 },
           then: [
-            NOVA(
-              'Oh. Good. That was much easier than I’d feared. I’d practised a speech.',
-              'happy',
-            ),
-            NOVA('You’ll get the speech on the way, I’m afraid. It has a bit about owls in it.', 'happy'),
+            {
+              ...NOVA(
+                'Oh. Good. That was much easier than I’d feared. I’d practised a speech.',
+                'happy',
+              ),
+              gag: true,
+            },
+            {
+              ...NOVA('You’ll get the speech on the way, I’m afraid. It has a bit about owls in it.', 'happy'),
+              gag: true,
+            },
             NOVA('So we go and find out. We take what she took: a Nubbin that trusts you, and more fruit than seems sensible.'),
             N('Nova holds her lantern to your kitchen fire until it catches. She doesn’t say why she waited to light it here.', 'soft'),
             { ...N('She rummages in her pack for the speech. It runs to both sides of the page.'), gag: true },
@@ -731,7 +750,12 @@ export const BOOK2_SCENES: Scene[] = [
             N('You fill all twelve bowls. Nobody comes down from the trees while you are watching.'),
             N('When you look back from the edge of the camp, three of them are already empty.'),
             N('You leave Fern’s second jumper folded on the lowest branch, mostly so you can stop carrying it.'),
-            N('From further down the path, the branch is bare. Up in the tree, a grey shape is wearing the jumper on its head.'),
+            {
+              ...N(
+                'From further down the path, the branch is bare. Up in the tree, a grey shape is wearing the jumper on its head.',
+              ),
+              gag: true,
+            },
             NOVA('Tell Fern it was the wrong size. Then tell her it worked.', 'soft'),
             NOVA('That’s how she did it. One bowl at a time. Since the snow.', 'soft'),
           ],
