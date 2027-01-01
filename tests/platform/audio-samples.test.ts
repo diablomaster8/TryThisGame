@@ -158,4 +158,37 @@ describe('audio-samples lazy WAV SFX bank (v6)', () => {
     expect(playHollowSample('notice', ctx, dest)).toBe(false);
     resetAudioSamplesForTest(ctx);
   });
+
+  it('maps hmm to care_call and clamps optional playbackRate', () => {
+    expect(SOUND_TO_SAMPLE.hmm).toBe('care_call');
+    const rates: number[] = [];
+    const ctx = {
+      currentTime: 0,
+      createBufferSource: () => ({
+        buffer: null as AudioBuffer | null,
+        playbackRate: {
+          set value(v: number) {
+            rates.push(v);
+          },
+          get value() {
+            return rates[rates.length - 1] ?? 1;
+          },
+        },
+        onended: null as (() => void) | null,
+        connect: () => {},
+        disconnect: () => {},
+        start: () => {},
+      }),
+      createGain: () => ({
+        gain: { value: 1 },
+        connect: () => {},
+        disconnect: () => {},
+      }),
+    } as unknown as BaseAudioContext;
+    const dest = {} as AudioNode;
+    setSampleBufferForTest(ctx, 'care_call', { duration: 0.2 } as AudioBuffer);
+    expect(playSampleById('care_call', ctx, dest, 0.4, 5)).toBe(true);
+    expect(rates).toEqual([2]);
+    resetAudioSamplesForTest(ctx);
+  });
 });

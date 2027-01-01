@@ -282,18 +282,22 @@ function buildGraph(ac: AudioContext): void {
   delaySend.gain.value = AUDIO_MIX.delaySend;
   delaySend.connect(delay);
   delay.connect(musicBus);
-  // A small hall: exponentially decaying noise as the impulse.
+  // A small hall: exponentially decaying noise smoothed by a progressive air-absorption lowpass.
   const seconds = AUDIO_MIX.hallSec;
   const rate = ac.sampleRate;
   const impulse = ac.createBuffer(2, Math.floor(rate * seconds), rate);
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
+    let lp = 0;
     for (let i = 0; i < data.length; i++) {
       const t = i / data.length;
-      data[i] =
+      const damp = 0.55 - t * 0.33;
+      const raw =
         (Math.random() * 2 - 1) *
         Math.pow(1 - t, AUDIO_MIX.hallDecayPow) *
         (ch === 0 ? 1 : AUDIO_MIX.hallRightLevel);
+      lp += (raw - lp) * damp;
+      data[i] = lp;
     }
   }
   const reverb = ac.createConvolver();
@@ -526,7 +530,7 @@ function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): vo
       return;
     }
     case 'taiko': {
-      // Dune-style resonant frame drum: deep membrane pitch drop + warm leather transient + hall bloom.
+      // Dune-style resonant frame drum: deep membrane pitch drop + wooden shell resonance + leather transient + hall bloom.
       const o = ac.createOscillator();
       const og = ac.createGain();
       o.type = 'sine';
@@ -543,6 +547,18 @@ function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): vo
       }
       o.start(t0);
       o.stop(t0 + 0.52);
+
+      const shell = ac.createOscillator();
+      shell.type = 'triangle';
+      shell.frequency.setValueAtTime(168, t0);
+      shell.frequency.exponentialRampToValueAtTime(86, t0 + 0.12);
+      const sg = ac.createGain();
+      sg.gain.setValueAtTime(0.0001, t0);
+      sg.gain.exponentialRampToValueAtTime(gVal * 0.28, t0 + 0.005);
+      sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      shell.connect(sg).connect(out);
+      shell.start(t0);
+      shell.stop(t0 + 0.16);
 
       const buf = noiseBurst(ac, 0.09);
       const src = ac.createBufferSource();
@@ -587,7 +603,13 @@ function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): vo
     default:
       break;
   }
-  for (const pitch of n.p) voice(kind, mtof(pitch), t0, dur, gVal, out);
+  const count = n.p.length;
+  for (let idx = 0; idx < count; idx++) {
+    const pitch = n.p[idx]!;
+    const panOffset = count > 1 ? (idx / (count - 1) - 0.5) * 0.36 : 0;
+    const chordBalance = count > 2 && idx > 0 && idx < count - 1 ? 0.86 : 1;
+    voice(kind, mtof(pitch), t0, dur, gVal * chordBalance, out, panOffset);
+  }
 }
 
 /** A tuned voice: oscillators, a filter, an envelope, stereo placement, and sends to echo/hall. */
@@ -598,6 +620,7 @@ function voice(
   dur: number,
   gain: number,
   out: GainNode,
+  panOffset = 0,
 ): void {
   if (!ctx) return;
   const ac = ctx;
@@ -719,7 +742,7 @@ function voice(
       pan = Math.max(-0.28, Math.min(0.28, (freq - 440) / 900));
       break;
     case 'sub':
-      // Dune atmospheric depth: warm filtered sub-bass drone with slow breath and sub-octave weight.
+      // Dune atmospheric depth: warm filtered sub-bass drone with slow LFO breath and sub-octave weight.
       add('sine', 1, 0, 0.7);
       add('triangle', 1, 0, 0.22);
       add('sawtooth', 1, 4, 0.08);
@@ -727,7 +750,15 @@ function voice(
       f.frequency.setValueAtTime(200, t0);
       f.frequency.linearRampToValueAtTime(340, t0 + Math.min(1.5, dur * 0.45));
       f.frequency.linearRampToValueAtTime(190, t0 + dur);
-      attack = Math.min(0.4, dur * 0.25);
+      if (dur >= 1.2) {
+        const lfo = ac.createOscillator();
+        lfo.frequency.value = 0.18;
+        const lg = ac.createGain();
+        lg.gain.value = 42;
+        lfo.connect(lg).connect(f.frequency);
+        oscs.push(lfo);
+      }
+      attack = Math.min(0.45, dur * 0.25);
       release = 0.75;
       sustain = 0.88;
       hall = 0.25;
@@ -764,29 +795,41 @@ function voice(
       sustain = 0.9;
       hall = 0.7;
       break;
-    case 'bell':
-      add('sine', 1, 0, 0.6);
+    case 'bell': {
+      add('sine', 1, 0, 0.58);
       add('sine', 2.76, 0, 0.18);
       add('sine', 5.4, 0, 0.06);
+      const mallet = ac.createOscillator();
+      mallet.type = 'sine';
+      mallet.frequency.value = freq * 3.8;
+      const mg = ac.createGain();
+      mg.gain.setValueAtTime(0.0001, t0);
+      mg.gain.exponentialRampToValueAtTime(0.11, t0 + 0.002);
+      mg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.018);
+      mallet.connect(mg).connect(f);
+      oscs.push(mallet);
       f.frequency.value = 6000;
       attack = 0.003;
       release = 1.2;
       sustain = 0.1;
       hold = Math.min(dur, 0.25);
       echo = 0.4;
-      hall = 0.8;
-      pan = 0.15;
+      hall = 0.82;
+      pan = Math.max(-0.3, Math.min(0.3, (freq - 620) / 950));
       break;
+    }
     case 'brass':
-      add('sawtooth', 1, -5, 0.3);
-      add('sawtooth', 1, 5, 0.3);
-      add('square', 0.5, 0, 0.1);
+      add('sawtooth', 1, -5, 0.28);
+      add('sawtooth', 1, 5, 0.28);
+      add('triangle', 1, 3, 0.22);
+      add('square', 0.5, 0, 0.08);
       f.frequency.setValueAtTime(700, t0);
       f.frequency.linearRampToValueAtTime(2400, t0 + 0.12);
       attack = 0.06;
       release = 0.2;
       sustain = 0.85;
       hall = 0.6;
+      pan = 0.08;
       break;
     default:
       add('triangle', 1, 0, 0.5);
@@ -825,9 +868,10 @@ function voice(
     f.connect(g);
   }
 
-  if (pan !== 0 && typeof ac.createStereoPanner === 'function') {
+  const finalPan = Math.max(-0.85, Math.min(0.85, pan + panOffset));
+  if (finalPan !== 0 && typeof ac.createStereoPanner === 'function') {
     const panner = ac.createStereoPanner();
-    panner.pan.value = pan;
+    panner.pan.value = finalPan;
     tailOut.connect(panner).connect(out);
   } else {
     tailOut.connect(out);
@@ -1136,7 +1180,7 @@ function ensureAmbience(): boolean {
   windGain.gain.value = 0;
   wind.connect(wbp).connect(windGain).connect(ambienceBus);
   wind.start();
-  // Crickets: a high tone pulsed at about thirty times a second.
+  // Crickets: a high tone pulsed at about thirty times a second, softened through a narrow bandpass.
   const cricket = ac.createOscillator();
   cricket.type = 'triangle';
   cricket.frequency.value = 4300;
@@ -1148,9 +1192,13 @@ function ensureAmbience(): boolean {
   const am = ac.createGain();
   am.gain.value = 0.5;
   pulse.connect(pulseGain).connect(am.gain);
+  const cbp = ac.createBiquadFilter();
+  cbp.type = 'bandpass';
+  cbp.frequency.value = 4300;
+  cbp.Q.value = 2.2;
   cricketGain = ac.createGain();
   cricketGain.gain.value = 0;
-  cricket.connect(am).connect(cricketGain).connect(ambienceBus);
+  cricket.connect(am).connect(cbp).connect(cricketGain).connect(ambienceBus);
   cricket.start();
   pulse.start();
   return true;
@@ -1162,17 +1210,25 @@ function birdCall(): void {
   const t0 = ac.currentTime + 0.02;
   const notes = 2 + Math.floor(Math.random() * 3);
   const base = 2000 + Math.random() * 900;
+  let dest: AudioNode = ambienceBus;
+  if (typeof ac.createStereoPanner === 'function') {
+    const panner = ac.createStereoPanner();
+    panner.pan.value = (Math.random() - 0.5) * 1.1;
+    panner.connect(ambienceBus);
+    dest = panner;
+  }
   for (let i = 0; i < notes; i++) {
     const osc = ac.createOscillator();
     osc.type = 'sine';
     const start = t0 + i * 0.11;
+    const target = base * (1.25 + Math.random() * 0.2);
     osc.frequency.setValueAtTime(base, start);
-    osc.frequency.exponentialRampToValueAtTime(base * (1.25 + Math.random() * 0.2), start + 0.06);
+    osc.frequency.exponentialRampToValueAtTime(target, start + 0.06);
     const g = ac.createGain();
     g.gain.setValueAtTime(0.0001, start);
-    g.gain.exponentialRampToValueAtTime(0.03, start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.028, start + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0001, start + 0.08);
-    osc.connect(g).connect(ambienceBus);
+    osc.connect(g).connect(dest);
     osc.start(start);
     osc.stop(start + 0.1);
   }
@@ -1498,9 +1554,12 @@ export function playHollowCue(cue: HollowCue): void {
     } else if (cue === 'shrine') {
       tone(220, 0, 700, 'sine', 0.04);
       tone(330, 80, 620, 'sine', 0.025);
+      tone(440, 140, 560, 'triangle', 0.015);
+      tone(660, 180, 520, 'sine', 0.012);
     } else if (cue === 'waypoint') {
       tone(180, 0, 380, 'triangle', 0.05, 900);
-      tone(900, 300, 200, 'sine', 0.025, 1300);
+      tone(900, 300, 220, 'sine', 0.025, 1300);
+      tone(1350, 340, 320, 'sine', 0.014);
     } else if (cue === 'drop:plain') {
       tone(1000, 0, 30, 'square', 0.025);
     } else if (cue === 'drop:shiny') {
@@ -1509,8 +1568,10 @@ export function playHollowCue(cue: HollowCue): void {
       tone(1175, 0, 90, 'triangle', 0.05);
       tone(1568, 90, 160, 'triangle', 0.05);
     } else if (cue === 'drop:legendary') {
-      [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 70, 160, 'triangle', 0.05));
+      tone(196, 0, 360, 'triangle', 0.035);
+      [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 70, 180, 'triangle', 0.05));
     } else if (cue === 'drop:set') {
+      tone(130.8, 0, 580, 'triangle', 0.03);
       for (const f of [523, 659, 784, 1047]) tone(f, 0, 600, 'triangle', 0.035);
     } else if (cue in HOLLOW_CUE_NOTES) {
       for (const [f, at, dur, wave, gain, slide] of HOLLOW_CUE_NOTES[cue as HollowNoteCue])
