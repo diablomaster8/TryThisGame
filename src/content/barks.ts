@@ -367,6 +367,7 @@ export const BYTE_LACE_BARKS = {
     'It came undone at four minutes past. I logged it. Tying it is a different department.',
     'Moss looked at my shoe again. He didn’t say anything. He said it very loudly.',
     'An untied lace is quicker to take off. That’s efficiency.',
+    'If I tie it now, I’ll have to update three charts.',
   ],
   tied: [
     'Moss stopped by and looked at my shoe. I tied it. Not because of him.',
@@ -382,5 +383,6 @@ export const BYTE_LACE_BARKS = {
   kept: [
     'Tied. Double knot. I did it myself this time.',
     'I tie it every morning now. It seemed only fair.',
+    'Double knot. Even Sparks couldn’t trip over this one. Probably.',
   ],
 } as const;

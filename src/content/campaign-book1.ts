@@ -270,7 +270,7 @@ export const BOOK1_SCENES: Scene[] = [
       { who: 'narrator', text: 'He looks past you, up the hill, to where the flowers are. Only for a moment.' },
       { who: 'corvin', text: 'Is there one for her? Up there.' },
       { who: 'you', text: 'No.' },
-      { who: 'corvin', text: 'No. There wouldn’t be. She’d want to argue with it first.', mood: 'soft' },
+      { who: 'corvin', text: 'No. There wouldn’t be. She’d want to argue with it first.', mood: 'soft', gag: true },
       { who: 'narrator', text: 'His hand goes to his coat, to the breast pocket, and rests there. You don’t think he knows he does it.' },
       {
         who: 'corvin',
@@ -508,7 +508,7 @@ export const BOOK1_SCENES: Scene[] = [
       who: 'narrator',
       text: 'The voice is small and dry and comes from somewhere behind your ears rather than in front of them.',
     },
-    { who: 'moss', text: 'Every morning. Most people climb over by the third day. You never once did.' },
+    { who: 'moss', text: 'Every morning. Most people climb over by the third day. You never once did.', gag: true },
     {
       who: 'moss',
       text: 'The old ones like me can speak, a little, to Keepers who sit still long enough. Hazel sat still for forty years. You have managed a morning. Not bad.',
@@ -542,7 +542,7 @@ export const BOOK1_SCENES: Scene[] = [
         set: { 'c4-lamps': 'remember' },
         then: [
           { who: 'moss', text: 'Yes. That is the oldest answer, and a good one.', gesture: 'nod' },
-          { who: 'moss', text: 'The flowers on this hill would agree with you, if flowers bothered to agree with anyone.', mood: 'happy' },
+          { who: 'moss', text: 'The flowers on this hill would agree with you, if flowers bothered to agree with anyone.', mood: 'happy', gag: true },
           { who: 'moss', text: 'She used to rest her hand on my head while she counted them. You may, if you like.', mood: 'soft' },
           { who: 'moss', text: 'Light the pond one first, tonight. That is where the first ones woke. It likes to be remembered first.' },
         ],
@@ -553,7 +553,7 @@ export const BOOK1_SCENES: Scene[] = [
         set: { 'c4-lamps': 'home' },
         then: [
           { who: 'moss', text: 'That was Hazel’s answer. She said it every year, and looked up the valley when she said it.', mood: 'soft' },
-          { who: 'moss', text: 'I never asked her who she was lighting the way for. I am old, not stupid.' },
+          { who: 'moss', text: 'I never asked her who she was lighting the way for. I am old, not stupid.', gag: true },
           { who: 'moss', text: 'You may put your hand on my head while we look up the valley. She always did.', mood: 'soft' },
           { who: 'moss', text: 'Leave the long-grass post till last. If anyone is coming home, that is the side they will come from.' },
         ],

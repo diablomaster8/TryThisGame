@@ -3,9 +3,9 @@ import { ATLAS_A01 } from '../../src/content/atlas-a01';
 import { ATLAS_A17 } from '../../src/content/atlas-a17';
 import { ATLAS_A29 } from '../../src/content/atlas-a29';
 import { BARKS, BYTE_LACE_BARKS } from '../../src/content/barks';
-import { BOOK1_CHAPTERS } from '../../src/content/campaign-book1';
-import { BOOK2_CHAPTERS } from '../../src/content/campaign-book2';
-import { BOOK3_CHAPTERS } from '../../src/content/campaign-book3';
+import { BOOK1_CHAPTERS, BOOK1_SCENES } from '../../src/content/campaign-book1';
+import { BOOK2_CHAPTERS, BOOK2_SCENES } from '../../src/content/campaign-book2';
+import { BOOK3_CHAPTERS, BOOK3_SCENES } from '../../src/content/campaign-book3';
 import { CHATTER } from '../../src/content/chatter';
 import { EDU_CAMPAIGN_2_SPROUT } from '../../src/content/edu-campaign-2-sprout';
 import { EDU_LANG_HEBREW_SPROUT } from '../../src/content/edu-lang-hebrew-sprout';
@@ -148,6 +148,23 @@ describe('Story & Learning Grove copy length caps', () => {
     for (const pair of Object.keys(CHATTER)) {
       const [a, b] = pair.split('|');
       expect(a && b && a < b, `chatter pair key ${pair} must be sorted a|b`).toBe(true);
+    }
+  });
+
+  it('has at least 20 chatter pairs with >=5 exchanges each and keeps campaign scene lines <= 220 chars', () => {
+    const pairs = Object.entries(CHATTER);
+    expect(pairs.length).toBeGreaterThanOrEqual(20);
+    for (const [pair, exchanges] of pairs) {
+      expect(exchanges.length, `chatter pair ${pair} exchanges`).toBeGreaterThanOrEqual(5);
+    }
+    for (const scene of [...BOOK1_SCENES, ...BOOK2_SCENES, ...BOOK3_SCENES]) {
+      const allLines = [
+        ...scene.lines,
+        ...(scene.choices ?? []).flatMap((c) => c.then ?? []),
+      ];
+      for (const line of allLines) {
+        expect(line.text.length, `scene ${scene.id}: ${line.text}`).toBeLessThanOrEqual(220);
+      }
     }
   });
 });
