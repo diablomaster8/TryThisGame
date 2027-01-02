@@ -23,7 +23,8 @@ describe('TankScreen & MicroScreen ergonomics and a11y', () => {
 
   it('TankScreen guards steering behind results.hidden, supports W/S, and prevents arrow scroll', () => {
     expect(tankScreenSrc).toContain('if (!this.state || this.state.finished || !this.results.hidden) return;');
-    expect(tankScreenSrc).toContain('if (!this.results.hidden || e.repeat) return;');
+    expect(tankScreenSrc).toContain('if (!this.results.hidden)');
+    expect(tankScreenSrc).toContain('if (e.repeat || isControlTarget(e.target)) return;');
     expect(tankScreenSrc).toContain("e.key === 'W'");
     expect(tankScreenSrc).toContain("e.key === 'S'");
     expect(tankScreenSrc).toContain('e.preventDefault()');
@@ -35,8 +36,8 @@ describe('TankScreen & MicroScreen ergonomics and a11y', () => {
     expect(microScreenSrc).toContain('this.stage.onkeydown = null;');
     expect(microScreenSrc).toContain("this.stage.removeAttribute('tabindex');");
     expect(microScreenSrc).toContain('doneBtn.focus({ preventScroll: true })');
-    expect(microScreenSrc).toContain("e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A'");
-    expect(microScreenSrc).toContain("e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D'");
+    expect(microScreenSrc).toContain("if (k === 'arrowleft' || k === 'a')");
+    expect(microScreenSrc).toContain("else if (k === 'arrowright' || k === 'd')");
   });
 
   it('tank sim is deterministic and clamps lane steering cleanly', () => {
