@@ -14,6 +14,7 @@ import type { SimEvent, World } from '../../src/sim/types';
 import { installHiddenGuard } from '../../src/platform/dom-guards';
 import { cachedQuery } from '../../src/platform/dom-cache';
 import { coarsePointer } from '../../src/platform/viewport';
+import { SheetCache } from '../../src/render/sprites/sheets';
 
 /** One frame at 60 fps. The budgets below are a small share of it: the sim step and the sprite
  *  batch are two of many things a 4x-throttled phone's frame has to fit. */
@@ -170,5 +171,37 @@ describe('frame budget: DOM-write guards', () => {
       if (had.document === undefined) delete g.document;
       else g.document = had.document;
     }
+  });
+});
+
+describe('frame budget: SheetCache steady-state keys', () => {
+  it('computes nubbinKey and serves cached sheets without re-baking', () => {
+    const w = eightNubbins();
+    const n = w.nubbins[0]!;
+    n.hat = 'crown';
+    const cache = new SheetCache(() => 1000);
+    const key = SheetCache.nubbinKey(n);
+    const sheet: SpriteSheet = {
+      texture: { image: { width: 50, height: 50 } } as unknown as SpriteSheet['texture'],
+      width: 50,
+      height: 50,
+      frames: new Map(),
+      cellW: 10,
+      cellH: 10,
+      dispose: () => undefined,
+    };
+    let builds = 0;
+    cache.get(key, () => {
+      builds++;
+      return sheet;
+    });
+    for (let i = 0; i < 200; i++) {
+      expect(cache.forNubbin(n, true)).toBe(sheet);
+    }
+    expect(builds).toBe(1);
+    const noWear = { ...n };
+    delete noWear.wear;
+    expect(SheetCache.nubbinKey(noWear)).toBe(key);
+    cache.dispose();
   });
 });
