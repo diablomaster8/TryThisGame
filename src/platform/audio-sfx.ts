@@ -105,6 +105,7 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(700, 0, 60, 'triangle', 0.055);
       tone(1050, 70, 110, 'triangle', 0.06);
       tone(2100, 70, 90, 'sine', 0.02);
+      tone(3150, 75, 70, 'sine', 0.01);
       break;
     case 'cheer':
       tone(500, 0, 60, 'triangle', 0.05);
@@ -127,6 +128,7 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
     case 'sad':
       tone(440, 0, 160, 'triangle', 0.06, 330);
       tone(330, 180, 240, 'triangle', 0.06, 220);
+      tone(110, 180, 260, 'sine', 0.03, 98);
       break;
     case 'hop':
       tone(420, 0, 90, 'sine', 0.05, 640);
@@ -136,12 +138,16 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       break;
     case 'pat':
       tone(180, 0, 45, 'triangle', 0.05, 120);
+      burst(0, 28, 0.018, 850);
       break;
     case 'bonk':
       tone(220, 0, 70, 'triangle', 0.05, 150);
+      tone(110, 0, 55, 'sine', 0.035, 85);
+      burst(0, 20, 0.012, 600);
       break;
     case 'boing':
       tone(160, 0, 90, 'sine', 0.06, 440);
+      tone(320, 10, 120, 'triangle', 0.018, 620);
       tone(440, 80, 180, 'sine', 0.04, 300);
       break;
     case 'stepDeck':
@@ -168,12 +174,16 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       tone(520, 90, 90, 'sine', 0.05, 660);
       break;
     case 'creak':
-      // A sticky hinge: a slow wobbling saw, low and dry.
+      // A sticky hinge: a slow wobbling saw, low and dry, grounded by a wooden groan.
+      tone(85, 40, 340, 'triangle', 0.025, 72);
       for (let i = 0; i < 4; i++)
         tone(140 + (i % 2) * 40, i * 110, 140, 'sawtooth', 0.02, 120 + i * 12);
       break;
     case 'munch':
-      for (let i = 0; i < 3; i++) burst(i * 120, 60, 0.05, 900);
+      for (let i = 0; i < 3; i++) {
+        burst(i * 120, 60, 0.05, 900);
+        tone(190, i * 120, 40, 'triangle', 0.025, 120);
+      }
       break;
     case 'whoosh':
       burst(0, 380, 0.05, 1200);
@@ -196,7 +206,10 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
     // A Run hit: three little footsteps.
     // R0326 (lane E r10): a stray tiptoes up: four soft, plucked, creeping steps.
     case 'sneak':
-      for (let i = 0; i < 4; i++) tone(i % 2 ? 660 : 587, i * 140, 40, 'triangle', 0.025, 520);
+      for (let i = 0; i < 4; i++) {
+        tone(i % 2 ? 660 : 587, i * 140, 40, 'triangle', 0.025, 520);
+        burst(i * 140, 16, 0.008, 1600);
+      }
       break;
     case 'patter':
       for (let i = 0; i < 3; i++) {
@@ -267,6 +280,7 @@ export function playSfxVoices(name: SoundName, tone: ToneFn, burst: BurstFn): vo
       break;
     case 'rustle':
       for (let i = 0; i < 3; i++) burst(i * 70, 110, 0.03, 3200);
+      tone(920, 30, 60, 'sine', 0.01, 680);
       break;
     // The comedic hook: a rising, wobbly "wheee".
     case 'whee':

@@ -189,6 +189,13 @@ describe('audio-samples lazy WAV SFX bank (v6)', () => {
     setSampleBufferForTest(ctx, 'care_call', { duration: 0.2 } as AudioBuffer);
     expect(playSampleById('care_call', ctx, dest, 0.4, 5)).toBe(true);
     expect(rates).toEqual([2]);
+
+    // Varied-pitch samples (pet, chirp, eggHey) stay within [0.96, 1.04].
+    setSampleBufferForTest(ctx, 'heal_chime', { duration: 0.2 } as AudioBuffer);
+    expect(playLayeredSample('pet', ctx, dest)).toBe(true);
+    const petRate = rates.at(-1)!;
+    expect(petRate).toBeGreaterThanOrEqual(0.96);
+    expect(petRate).toBeLessThanOrEqual(1.04);
     resetAudioSamplesForTest(ctx);
   });
 });
