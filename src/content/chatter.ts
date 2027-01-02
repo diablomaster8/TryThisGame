@@ -834,4 +834,127 @@ export const CHATTER: Record<string, readonly ChatterExchange[]> = {
       ],
     },
   ],
+  'byte|luna': [
+    {
+      minChapter: 5,
+      maxChapter: 8,
+      lines: [
+        { who: 'byte', text: 'Your sleep schedule is statistically improbable, Luna.' },
+        { who: 'luna', text: 'Good. Keep me out of your spreadsheets.' },
+      ],
+    },
+    {
+      minChapter: 5,
+      maxChapter: 8,
+      lines: [
+        { who: 'luna', text: 'The moonflowers opened three minutes early tonight.' },
+        { who: 'byte', text: 'Three minutes? Hold on. Let me get my other stopwatch.' },
+      ],
+    },
+    {
+      minChapter: 5,
+      maxChapter: 8,
+      lines: [
+        { who: 'byte', text: 'I logged seventeen owls between dusk and midnight.' },
+        { who: 'luna', text: 'One of them was me, sitting very still in a shawl.' },
+      ],
+    },
+    {
+      minChapter: 9,
+      maxChapter: 11,
+      lines: [
+        { who: 'byte', text: 'Are you alright staying up this late again?' },
+        { who: 'luna', text: 'I’m built for the dark, Byte. Glad you’re here too.' },
+      ],
+    },
+    {
+      minChapter: 12,
+      lines: [
+        { who: 'luna', text: 'Write down that the morning looks decent, for once.' },
+        { who: 'byte', text: 'Already logged. Under “unexpectedly pleasant”.' },
+      ],
+    },
+  ],
+  'clover|sparks': [
+    {
+      minChapter: 1,
+      maxChapter: 8,
+      lines: [
+        { who: 'clover', text: 'Sparks, sit down. You’re making the tea dizzy.' },
+        { who: 'sparks', text: 'I can drink it at a brisk trot. Watch.' },
+      ],
+    },
+    {
+      minChapter: 1,
+      maxChapter: 8,
+      lines: [
+        { who: 'sparks', text: 'I rigged a bell to the nursery door so you know when eggs rock!' },
+        { who: 'clover', text: 'It’s lovely, dear, and also loud enough to wake the hill.' },
+      ],
+    },
+    {
+      minChapter: 1,
+      maxChapter: 8,
+      lines: [
+        { who: 'clover', text: 'I knitted you a scarf so you don’t catch a chill running.' },
+        { who: 'sparks', text: 'Brilliant! Now it streams behind me like a cape!' },
+      ],
+    },
+    {
+      minChapter: 9,
+      maxChapter: 11,
+      lines: [
+        { who: 'clover', text: 'Soup first, wiring second. That’s an order.' },
+        { who: 'sparks', text: 'Yes ma’am. Eating fast so I can wire faster.' },
+      ],
+    },
+    {
+      minChapter: 12,
+      lines: [
+        { who: 'sparks', text: 'Bet I can deliver your biscuits in under twelve seconds.' },
+        { who: 'clover', text: 'Only if they arrive in the same shape they left.' },
+      ],
+    },
+  ],
+  'ember|fern': [
+    {
+      minChapter: 4,
+      maxChapter: 8,
+      lines: [
+        { who: 'ember', text: 'Your bean poles are crooked, Fern. Poor stance.' },
+        { who: 'fern', text: 'They’re leaning into the sun, Ember. Like sensible people.' },
+      ],
+    },
+    {
+      minChapter: 4,
+      maxChapter: 8,
+      lines: [
+        { who: 'fern', text: 'I left a warm pie on the dojo step. For after sparring.' },
+        { who: 'ember', text: 'Tell no one I ate it before cooling. It was good.' },
+      ],
+    },
+    {
+      minChapter: 4,
+      maxChapter: 8,
+      lines: [
+        { who: 'ember', text: 'Sir the scarecrow hasn’t blinked all week.' },
+        { who: 'fern', text: 'Good. He’s keeping the crows off my peas.' },
+      ],
+    },
+    {
+      minChapter: 9,
+      maxChapter: 11,
+      lines: [
+        { who: 'fern', text: 'You’ve been at the gate for hours, love. Take a glove.' },
+        { who: 'ember', text: 'Keep it. My hands are fine. …Thank you, Fern.' },
+      ],
+    },
+    {
+      minChapter: 12,
+      lines: [
+        { who: 'ember', text: 'Ash slept in your flowerbed. Gently, I promise.' },
+        { who: 'fern', text: 'Let her. The poppies like the company.' },
+      ],
+    },
+  ],
 };
