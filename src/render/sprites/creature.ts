@@ -31,7 +31,7 @@ import {
   type SerpentLayout,
   type SerpentOpts,
 } from './creature-serpent';
-import { C, shadeOf } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import { PixelCanvas, PX } from './pixel-canvas';
 import { DINO_LEAN_PX } from '../../config/tuning-more/look-creature-fx';
 import { drawExtras, type Extra } from './creature-extras';
@@ -627,12 +627,11 @@ function drawArmsLegs(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: Cha
         break;
       case 'boxing':
         pc.line(sx, sy, hx, hy, col.body);
-        pc.disc(hx + d, hy, 2.4, col.accent);
+        pc.shadedBlob(hx + d, hy, 2.4, 2.4, col.accent, shadeOf(col.accent), lightOf(col.accent));
         break;
       case 'metal':
         pc.line(sx, sy, hx, hy, col.body);
-        pc.disc(hx + d, hy, 2.6, C.lilacGrey);
-        pc.px(hx + d, hy - 1, C.pale);
+        pc.shadedBlob(hx + d, hy, 2.6, 2.6, C.lilacGrey, C.dusk, C.pale);
         break;
       case 'tentacles':
         for (let i = 0; i < 2; i++)
@@ -827,11 +826,7 @@ function drawMarks(pc: PixelCanvas, a: Anchors, spec: CreatureSpec): void {
 function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPose): void {
   const col = spec.colors;
   const blob = (cx: number, cy: number, rx: number, ry: number) => {
-    if (rx <= 0 || ry <= 0) return;
-    pc.ellipse(cx, cy, rx, ry, col.body);
-    pc.ellipse(cx + 1, cy + 1, rx - 1, ry - 1, col.shade);
-    pc.ellipse(cx, cy, rx - 1, ry - 1, col.body);
-    pc.px(cx - Math.round(rx * 0.5), cy - Math.round(ry * 0.5), col.belly);
+    pc.shadedBlob(cx, cy, rx, ry, col.body, col.shade, lightOf(col.body));
   };
   switch (spec.plan) {
     case 'quad':
@@ -854,8 +849,15 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
           );
       }
       pc.ellipse(a.headCx, a.headCy + 2, a.headRx - 1, 3, col.body);
-      pc.ellipse(a.headCx, a.headCy - 1, a.headRx, a.headRy, col.accent2);
-      pc.ellipse(a.headCx - 1, a.headCy - 2, a.headRx - 2, a.headRy - 2, col.accent);
+      pc.shadedBlob(
+        a.headCx,
+        a.headCy - 1,
+        a.headRx,
+        a.headRy,
+        col.accent,
+        col.accent2,
+        lightOf(col.accent),
+      );
       if (spec.marks.includes('spots'))
         pc.ellipse(a.headCx, a.headCy - 1, a.headRx - 4, a.headRy - 4, col.accent2);
       return;
@@ -864,9 +866,7 @@ function drawBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pose: ChaoPos
       if (a.serpent) drawSerpentBody(pc, a, spec, a.serpent, blob);
       return;
     case 'slug': {
-      pc.ellipse(a.headCx, a.headCy, a.headRx, a.headRy, col.body);
-      pc.ellipse(a.headCx + 1, a.headCy + 1, a.headRx - 1, a.headRy - 1, col.shade);
-      pc.ellipse(a.headCx, a.headCy, a.headRx - 1, a.headRy - 1, col.body);
+      pc.shadedBlob(a.headCx, a.headCy, a.headRx, a.headRy, col.body, col.shade, lightOf(col.body));
       pc.ellipse(a.headCx, a.headCy + a.headRy - 1, a.headRx, 1.5, col.shade);
       return;
     }

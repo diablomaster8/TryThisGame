@@ -20,34 +20,34 @@ export function makeGrassTexture(tilePx: number, repeat: number): CanvasTexture 
   return texture;
 }
 
-/** Water: blue with pale ripple lines; the scene scrolls it slowly. */
+/** Water: blue with crisp, delicate ripple crests and sparkle glints; the scene scrolls it slowly. */
 export function makeWaterTexture(tilePx: number, repeat: number): CanvasTexture {
   const pc = new PixelCanvas(tilePx, tilePx);
   pc.rect(0, 0, tilePx, tilePx, C.water);
-  // Wave crests: short lit arcs with a darker trough under each.
-  pc.thinLine(0, 2, 3, 2, C.shallows);
-  pc.dot(3.5, 1.5, C.skyLight);
-  pc.thinLine(0.5, 3, 3, 3, C.deepWater);
-  pc.thinLine(4.5, 6, 7.5, 6, C.shallows);
-  pc.dot(7.5, 5.5, C.skyLight);
-  pc.thinLine(5, 7, 7.5, 7, C.deepWater);
-  pc.dot(2, 5.5, C.deepWater);
-  pc.dot(6, 1, C.deepWater);
-  pc.dot(1, 7, C.shallows);
+  // Subtle depth dapple + crisp lit wave crests (no heavy dark ovals).
+  pc.thinLine(0, 2, 2.5, 2, C.shallows);
+  pc.dot(1, 1.5, C.skyLight);
+  pc.dot(2.5, 2.5, C.skyDeep);
+  pc.thinLine(4.5, 6, 7, 6, C.shallows);
+  pc.dot(5.5, 5.5, C.skyLight);
+  pc.dot(6.5, 6.5, C.skyDeep);
+  pc.dot(3, 5, C.shallows);
+  pc.dot(7, 1, C.shallows);
   const texture = pc.toTexture({ repeat: true });
   texture.repeat.set(repeat, repeat);
   return texture;
 }
 
-/** Waterfall: vertical streaks that scroll downward. */
+/** Waterfall: smooth vertical stream streaks with crisp foam highlights. */
 export function makeWaterfallTexture(w: number, h: number): CanvasTexture {
   const pc = new PixelCanvas(w, h);
   pc.rect(0, 0, w, h, C.water);
   for (let x = 0; x < w; x += 3) {
     for (let y = 0; y < h; y++) {
       if ((y + x) % 6 < 3) pc.px(x, y, C.shallows);
+      if ((y + x * 2) % 8 === 0) pc.px(x + 1, y, C.skyDeep);
     }
-    pc.px(x + 1, (x * 2) % h, C.white);
+    pc.px(x + 1, (x * 2) % h, C.skyLight);
   }
   const texture = pc.toTexture({ repeat: true });
   texture.repeat.set(1, 1);
@@ -152,63 +152,67 @@ export function makeSkyTexture(top: string, bottom: string, clouds: boolean): Ca
   return texture;
 }
 
-/** Cliff face: strata in greys and browns, jutting rocks, cracks, moss, a grass lip. */
+/** Cliff face: bold staggered stone blocks, deep crevices, moss tufts, and a lush overhanging grass lip. */
 export function makeCliffTexture(): CanvasTexture {
   const pc = new PixelCanvas(24, 16);
-  pc.rect(0, 0, 24, 16, C.greyDeep);
-  // Strata bands.
-  for (let y = 2; y < 16; y += 5) {
-    pc.rect(0, y, 24, 2, C.greyLight);
-    pc.rect(0, y + 2, 24, 1, C.bark);
-    for (let x = (y / 5) % 2 === 0 ? 3 : 9; x < 24; x += 12) pc.dot(x, y + 1.5, C.greyDeep);
+  pc.rect(0, 0, 24, 16, C.darkPlum);
+  // Staggered stone blocks across 3 courses for clear top-down readability.
+  for (let row = 0; row < 3; row++) {
+    const y0 = 2 + row * 5;
+    const off = (row % 2) * 4;
+    for (let col = 0; col < 3; col++) {
+      const x0 = (col * 8 + off) % 24;
+      const bw = 7;
+      const bh = row === 2 ? 4 : 4;
+      for (let dx = 0; dx < bw; dx++) {
+        const px = (x0 + dx) % 24;
+        pc.rect(px, y0, 1, bh, row === 0 ? C.lilacGrey : row === 1 ? C.dusk : C.greyDeep);
+        pc.px(px, y0, row === 0 ? C.greyLight : C.lilacGrey);
+        if (dx === 0 && row < 2) pc.px(px, y0, C.pale);
+        pc.px(px, y0 + bh - 1, C.plum);
+      }
+    }
   }
-  // Jutting rocks with a lit top and a shadow under.
-  for (const [x, y, w] of [
-    [2, 5, 5],
-    [13, 9, 6],
-    [7, 12, 4],
-    [18, 3, 4],
-  ] as const) {
-    pc.rect(x, y, w, 3, C.greyLight);
-    pc.thinLine(x, y, x + w - 0.5, y, C.pale);
-    pc.thinLine(x + 0.5, y + 3, x + w, y + 3, C.darkBark);
-    pc.dot(x + w - 1, y + 1.5, C.greyDeep);
-  }
-  // Cracks and moss.
-  pc.thinLine(5, 0, 6, 7, C.darkBark);
-  pc.thinLine(16, 6, 15, 15, C.darkBark);
-  pc.dot(10, 2, C.leafDeep);
-  pc.dot(21, 11, C.leafDeep);
-  pc.dot(3, 14, C.leafDeep);
-  // Grass lip along the top.
-  pc.rect(0, 0, 24, 1, C.leaf);
-  for (let x = 1; x < 24; x += 3) {
-    pc.dot(x, 1, C.leafDeep);
-    pc.dot(x + 0.5, 1.5, C.forest);
+  // Vertical rock fissures and moss clusters.
+  pc.thinLine(5, 2, 6, 8, C.ink);
+  pc.thinLine(16, 6, 15, 15, C.ink);
+  pc.disc(10, 3, 1.1, C.forest);
+  pc.disc(21, 11.5, 1.1, C.forest);
+  pc.disc(3, 13.5, 1.1, C.leafDeep);
+  // Bold overhanging grass lip along the top.
+  pc.rect(0, 0, 24, 2, C.leaf);
+  pc.thinLine(0, 0, 11, 0, C.sprout);
+  pc.thinLine(14, 0, 23, 0, C.leafLight);
+  for (let x = 0; x < 24; x += 3) {
+    pc.dot(x, 2, C.forest);
+    pc.dot(x + 0.5, 2.5, C.deepGreen);
+    if (x % 6 === 0) pc.dot(x + 1, 1.5, C.leafLight);
   }
   const texture = pc.toTexture({ repeat: true });
   return texture;
 }
 
-/** The pond and stream: a 16×16 tile with wave crests, troughs and a glint, scrolled slowly. */
+/** The pond and stream: a 16×16 tile with crisp caustic crests and gentle depth, scrolled slowly. */
 export function makeWaterTexture16(repeat: number): CanvasTexture {
   const pc = new PixelCanvas(16, 16);
   pc.rect(0, 0, 16, 16, C.water);
-  // Deeper patches.
-  pc.ellipse(4, 4, 3, 1.6, C.deepWater);
-  pc.ellipse(12, 11, 3.2, 1.8, C.deepWater);
-  // Crests: short arcs, lit on top, dark under.
+  // Gentle depth bands in skyDeep (soft contrast, no heavy dark ovals).
+  pc.thinLine(2, 4, 6, 4, C.skyDeep);
+  pc.thinLine(3, 5, 5, 5, C.skyDeep);
+  pc.thinLine(10, 11, 14, 11, C.skyDeep);
+  pc.thinLine(11, 12, 13, 12, C.skyDeep);
+  // Crests: crisp lit wave arcs with subtle skyDeep troughs under each.
   const crest = (x: number, y: number, len: number) => {
     pc.thinLine(x, y + 0.5, x + 1, y, C.shallows);
     pc.thinLine(x + 1, y, x + len - 1, y, C.shallows);
     pc.thinLine(x + len - 1, y, x + len, y + 0.5, C.shallows);
     pc.dot(x + 1.5, y - 0.5, C.skyLight);
-    pc.thinLine(x + 0.5, y + 1, x + len - 0.5, y + 1, C.deepWater);
+    pc.thinLine(x + 0.5, y + 1, x + len - 0.5, y + 1, C.skyDeep);
   };
-  crest(1, 2, 5);
-  crest(9, 6, 5);
-  crest(3, 10, 4);
-  crest(11, 14, 4);
+  crest(1, 2, 4.5);
+  crest(9, 6, 4.5);
+  crest(3, 10, 3.5);
+  crest(11, 14, 3.5);
   crest(6, 7, 3);
   pc.dot(14, 2, C.skyLight);
   pc.dot(1, 13, C.skyLight);
@@ -232,12 +236,14 @@ export function makeWaterGlintTexture(repeat: number): CanvasTexture {
   return texture;
 }
 
-/** Grass for the hill tops: the ground's tuft look on a repeating 16×16 tile. */
+/** Grass for the hill tops: clustered 3-tone foliage patches, tufts, and wildflowers. */
 export function makeGrassTopTexture(repeat: number): CanvasTexture {
   const pc = new PixelCanvas(16, 16);
   pc.rect(0, 0, 16, 16, C.grass);
-  pc.ellipse(5, 5, 4, 2.5, C.leaf);
-  pc.ellipse(12, 12, 3.5, 2, C.leafLight);
+  pc.ellipse(5, 5, 4.5, 3, C.leaf);
+  pc.ellipse(4, 4, 2.5, 1.5, C.forest);
+  pc.ellipse(12, 12, 4, 2.5, C.leafLight);
+  pc.ellipse(11.5, 11.5, 2, 1.2, C.sprout);
   const tufts: Array<[number, number, number]> = [
     [1, 2, C.leafLight],
     [6, 1, C.forest],
@@ -255,25 +261,35 @@ export function makeGrassTopTexture(repeat: number): CanvasTexture {
     pc.dot(x + 0.5, y, c);
     pc.dot(x + 1, y + 0.5, c);
   }
-  pc.dot(4, 11, C.white);
-  pc.dot(13, 5, C.sunYellow);
+  // Crisp 4-petal wildflower clusters.
+  for (const [fx, fy, petal] of [
+    [4, 11, C.white],
+    [13, 5, C.sunLight],
+  ] as const) {
+    pc.dot(fx, fy, C.sunYellow);
+    pc.dot(fx - 0.5, fy, petal);
+    pc.dot(fx + 0.5, fy, petal);
+    pc.dot(fx, fy - 0.5, petal);
+    pc.dot(fx, fy + 0.5, C.forest);
+  }
   const texture = pc.toTexture({ repeat: true });
   texture.repeat.set(repeat, repeat);
   return texture;
 }
 
-/** Plank bridge, top-down: boards across, two rails along the sides. */
+/** Plank bridge, top-down: boards across with lit edges, two rails along the sides. */
 export function makeBridgeTexture(): CanvasTexture {
   const pc = new PixelCanvas(16, 24);
   pc.rect(0, 0, 16, 24, C.wood);
   for (let y = 0; y < 24; y += 3) {
     pc.rect(0, y, 16, 1, C.bark);
-    pc.dot(2, y + 1.5, C.darkBark);
+    pc.thinLine(2, y + 1, 13, y + 1, C.sand);
+    pc.dot(2.5, y + 1.5, C.darkBark);
     pc.dot(13, y + 1.5, C.darkBark);
   }
   pc.rect(0, 0, 2, 24, C.bark);
   pc.rect(14, 0, 2, 24, C.bark);
-  pc.thinLine(0.5, 0, 0.5, 24, C.sand);
-  pc.thinLine(14.5, 0, 14.5, 24, C.sand);
+  pc.thinLine(0.5, 0, 0.5, 24, C.sandLight);
+  pc.thinLine(14.5, 0, 14.5, 24, C.sandLight);
   return pc.toTexture();
 }

@@ -31,17 +31,27 @@ function finish(r: Raster): Raster {
   return r;
 }
 
-/** A gabled house front: walls `w` wide and `wallH` tall, roof `roof` in colour `rc`. */
+/** A gabled house front: timber framing, eave shadow, shingled roof in colour `rc`. */
 function house(w: number, wallH: number, roofH: number, wall: RGB, rc: RGB): Raster {
   const r = canvas(w + 8, wallH + roofH + 4);
   const base = r.h - 1;
   const x0 = 4;
   r.gradient(x0, base - wallH, w, wallH, shade(wall, 1.05), shade(wall, 0.85));
+  // Eave shadow and timber corner posts.
+  r.rect(x0, base - wallH, w, 3, shade(wall, 0.7));
+  r.rect(x0, base - wallH, 2, wallH, DARK);
+  r.rect(x0 + w - 2, base - wallH, 2, wallH, DARK);
   r.rect(x0, base - 3, w, 3, shade(DSTONE, 0.9));
-  // The roof: a triangle over the walls with eaves and a darker underside line.
+  // The roof: shingled rows with a sunlit left slope and dark eave underside.
   const top = base - wallH - roofH;
   r.tri(x0 - 4, base - wallH + 1, x0 + w + 4, base - wallH + 1, x0 + w / 2, top, rc);
-  r.tri(x0 - 4, base - wallH + 1, x0 + w / 2, top, x0 + w / 2, base - wallH + 1, shade(rc, 1.15));
+  r.tri(x0 - 4, base - wallH + 1, x0 + w / 2, top, x0 + w / 2, base - wallH + 1, shade(rc, 1.18));
+  for (let y = top + 3; y < base - wallH; y += 4) {
+    const t = (y - top) / roofH;
+    const hw = ((w + 8) / 2) * t;
+    r.line(x0 + w / 2 - hw + 1, y, x0 + w / 2 + hw - 1, y, shade(rc, 0.72));
+  }
+  r.line(x0 - 4, base - wallH, x0 + w / 2, top, shade(rc, 1.35));
   r.rect(x0 - 4, base - wallH, w + 8, 2, shade(rc, 0.6));
   return r;
 }
@@ -85,16 +95,25 @@ function paintFortuneTent(): Raster {
   const base = r.h - 1;
   const cx = r.w / 2;
   const purple = hex('#7a4aa8');
+  const stripe = hex('#d8c2f0');
+  const gold = hex('#f2c84a');
   r.tri(cx - 28, base - 2, cx + 28, base - 2, cx, 6, purple);
-  r.tri(cx, base - 2, cx + 28, base - 2, cx, 6, shade(purple, 0.8));
-  for (let i = 0; i < 3; i++) r.line(cx - 14 + i * 14, base - 2, cx, 8, shade(purple, 1.25));
-  r.tri(cx - 7, base - 2, cx + 7, base - 2, cx, base - 22, DARK);
-  r.disc(cx, 5, 4, hex('#f2c84a'));
+  r.tri(cx - 28, base - 2, cx, base - 2, cx, 6, shade(purple, 1.16));
+  r.tri(cx, base - 2, cx + 28, base - 2, cx, 6, shade(purple, 0.78));
+  // Alternating fabric stripes + scalloped gold valance.
+  r.tri(cx - 18, base - 2, cx - 8, base - 2, cx, 6, stripe);
+  r.tri(cx + 8, base - 2, cx + 18, base - 2, cx, 6, shade(stripe, 0.85));
+  for (let x = cx - 26; x <= cx + 24; x += 6) r.disc(x + 1, base - 3, 2, gold);
+  r.tri(cx - 8, base - 2, cx + 8, base - 2, cx, base - 24, DARK);
+  r.disc(cx, 5, 4, gold);
+  r.set(cx - 1, 4, CREAM);
   // The little table and its crystal ball, out front.
   r.rect(cx + 14, base - 10, 14, 2, WOOD);
+  r.rect(cx + 14, base - 10, 14, 1, PALE);
   r.rect(cx + 20, base - 8, 2, 8, DARK);
-  r.disc(cx + 21, base - 14, 4, hex('#b8e4ff'));
-  r.set(cx + 20, base - 16, CREAM);
+  r.disc(cx + 21, base - 14, 4, hex('#8fd0f0'));
+  r.disc(cx + 20, base - 15, 2.5, hex('#b8e4ff'));
+  r.set(cx + 19, base - 16, CREAM);
   return finish(r);
 }
 
@@ -117,16 +136,19 @@ function paintFountain(): Raster {
   const cx = r.w / 2;
   r.ellipse(cx, base - 8, 28, 9, DSTONE);
   r.ellipse(cx, base - 12, 28, 9, STONE);
-  r.ellipse(cx, base - 12, 24, 7, WATER);
+  r.ellipse(cx - 2, base - 13, 25, 7.5, shade(STONE, 1.15));
+  r.ellipse(cx, base - 12, 23, 6.8, WATER);
   r.ellipse(cx - 6, base - 13, 8, 2, shade(WATER, 1.2));
   r.rect(cx - 3, base - 38, 6, 26, STONE);
+  r.rect(cx - 3, base - 38, 2, 26, shade(STONE, 1.18));
   r.ellipse(cx, base - 38, 11, 4, DSTONE);
   r.ellipse(cx, base - 40, 10, 3, WATER);
   // The spout's arc of water.
   for (const s of [-1, 1])
     for (let i = 0; i < 12; i++)
-      r.set(cx + s * i * 1.4, base - 44 + (i * i) / 6, shade(WATER, 1.15));
-  r.disc(cx, base - 45, 3, shade(WATER, 1.2));
+      r.set(cx + s * i * 1.4, base - 44 + (i * i) / 6, shade(WATER, 1.18));
+  r.disc(cx, base - 45, 3, shade(WATER, 1.25));
+  r.set(cx - 1, base - 46, CREAM);
   return finish(r);
 }
 

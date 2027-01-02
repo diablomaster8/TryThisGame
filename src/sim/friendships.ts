@@ -39,6 +39,9 @@ export function stepFriendships(world: World, dtMs: number, events: SimEvent[]):
   // R0574: two on a seesaw or in a sandbox.
   stepToyPairs(world, dtMs);
   const minutes = dtMs / 60_000;
+  // Single residents can still miss an absent buddy or have a departed rival.
+  const only = world.nubbins[0];
+  if (!only || (world.nubbins.length === 1 && !only.friends && !only.rivals)) return;
   const live = world.nubbins.filter((n) => n.stage !== 'egg' && n.stage !== 'cocoon');
   // HOT-CI: each one's personality (or leaning) once a step, not once per pair.
   const pers = live.map((n) => n.personality ?? leaningPersonality(n));
@@ -46,7 +49,12 @@ export function stepFriendships(world: World, dtMs: number, events: SimEvent[]):
     for (let j = i + 1; j < live.length; j++) {
       const a = live[i]!;
       const b = live[j]!;
-      const near = Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) <= FRIENDS.reach;
+      const dx = a.pos.x - b.pos.x,
+        dz = a.pos.z - b.pos.z;
+      const near =
+        Math.abs(dx) <= FRIENDS.reach &&
+        Math.abs(dz) <= FRIENDS.reach &&
+        Math.hypot(dx, dz) <= FRIENDS.reach;
       const fit = near ? fitOf(pers[i] ?? null, pers[j] ?? null) : 1;
       // R0538 (lane A r10): rivalry's friction, puffs and making up (live play only). A pair
       // apart with no grudge or making-up on either side has nothing to step (HOT-CI).
@@ -70,9 +78,12 @@ export function stepFriendships(world: World, dtMs: number, events: SimEvent[]):
   // Friends who moved on are forgotten slowly (R0539): a friend away on a trip, a stray or
   // a minigame fades a little each minute; a buddy who departed is remembered by name.
   // HOT-CI: who is here, looked up once a step rather than scanned for every friend.
-  const here = new Set(world.nubbins.map((x) => x.id));
+  const here = new Set<string>();
+  for (const resident of world.nubbins) here.add(resident.id);
   for (const n of live) {
-    for (const id of Object.keys(n.friends ?? {})) {
+    if (!n.friends) continue;
+    for (const id in n.friends) {
+      if (!Object.hasOwn(n.friends, id)) continue;
       if (here.has(id)) continue;
       const score = n.friends[id]!;
       const flower = world.memorials.find((m) => m.id === `memorial-${id}`);

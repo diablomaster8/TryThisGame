@@ -1,3 +1,7 @@
+import { streamTier, streamCost, hasBundle } from './glb-stream';
+import { occluders } from './occluders';
+import { setMotion } from './lod-motion';
+import { glbCost, selectGlb } from './glb-lod';
 import * as THREE from 'three';
 import { WORLD_LOD } from '../config/tuning-world';
 import type { CreatureImpostors } from './impostor-creature';
@@ -43,6 +47,7 @@ interface RigState {
   proxied: boolean;
   /** Triangles the whole rig draws (body, hulls and its shadow pass), measured once. */
   tris: number;
+  concealed?: THREE.Mesh[];
 }
 
 /** Each rig's stand-in (kept with the rig, which the pool reuses), or null for none. */
@@ -65,6 +70,48 @@ const frustum = new THREE.Frustum();
 const projView = new THREE.Matrix4();
 const box = new THREE.Box3();
 const at = new THREE.Vector3();
+
+// Large GLBs already carry per-primitive bind-pose bounds. Avoid two CPU
+// skinning passes (LOD and renderer frustum checks) on the first frame.
+// Restrict the fast path to complete, finite bounds and ordinary bound skins.
+function denseBounds(root: THREE.Object3D): boolean {
+  const skins: THREE.SkinnedMesh[] = [];
+  let eligible = true;
+  root.traverse((o) => {
+    const m = o as THREE.SkinnedMesh;
+    if (!m.isMesh || m.userData.hull || m.userData.lodProxy) return;
+    const bounds = m.geometry.boundingBox;
+    if (
+      !m.isSkinnedMesh ||
+      m.bindMode !== 'attached' ||
+      !bounds ||
+      bounds.isEmpty() ||
+      !Number.isFinite(bounds.min.lengthSq() + bounds.max.lengthSq()) ||
+      m.geometry.morphAttributes.position?.length
+    ) {
+      eligible = false;
+      return;
+    }
+    skins.push(m);
+  });
+  if (!eligible || !skins.length) return false;
+  box.makeEmpty();
+  const local = new THREE.Box3();
+  for (const m of skins) {
+    local.copy(m.geometry.boundingBox!);
+    box.union(local.applyMatrix4(m.matrixWorld));
+  }
+  // Use the whole character for each material so limbs and wings can move
+  // outside a small primitive's rest bounds without disappearing at the edge.
+  const inverse = new THREE.Matrix4();
+  for (const m of skins) {
+    if (m.boundingSphere) continue;
+    local.copy(box).applyMatrix4(inverse.copy(m.matrixWorld).invert());
+    m.boundingSphere = local.getBoundingSphere(new THREE.Sphere());
+    m.boundingSphere.radius *= 1.25;
+  }
+  return true;
+}
 
 export class CreatureLod {
   private readonly rigs = new Map<THREE.Object3D, RigState>();
@@ -140,7 +187,7 @@ export class CreatureLod {
     });
     const scale = root.scale.x || 1;
     root.updateWorldMatrix(false, true);
-    box.setFromObject(root, true);
+    if ((!hasBundle(root) && tris < 60000) || !denseBounds(root)) box.setFromObject(root, true);
     const radius = box.isEmpty() ? 1.5 : box.getBoundingSphere(sphere).radius / scale;
     const lift = box.isEmpty() ? radius : (sphere.center.y - root.getWorldPosition(at).y) / scale;
     s = { casters, hulls, radius, casting: true, hulled: true, proxied: false, lift, tris };
@@ -185,6 +232,24 @@ export class CreatureLod {
       // On-screen height in CSS pixels, from the distance along the view.
       const depth = Math.max(0.1, at.distanceTo(camera.position));
       const px = focal ? (2 * r * focal) / depth : Infinity;
+      // Keep animated GLBs on their original skeleton even under device pressure.
+      if (s.concealed) {
+        for (const m of s.concealed) m.visible = true;
+        delete s.concealed;
+      }
+      const pressure = Math.max(level, Number.isFinite(this.fullTrisCap) ? 2 : 0);
+      const limited = this.capped.has(root) || this.forced.has(root);
+      const hidden =
+        onScreen &&
+        depth > 5 &&
+        occluders.coversSphere(
+          camera.position,
+          at.setY(at.y + s.lift * (root.scale.x || 1)),
+          r * 1.15,
+        );
+      setMotion(root, hidden || !onScreen ? 0 : px, pressure);
+      if (near && !hidden && !streamTier(root, px, pressure, limited))
+        selectGlb(root, px, pressure, limited);
       const min = level >= 3 ? Infinity : level >= 2 ? cfg.hullMinPx : 0;
       const band = s.hulled ? 1 - cfg.band : 1 + cfg.band;
       const hull =
@@ -213,7 +278,18 @@ export class CreatureLod {
           this.far++;
         }
       }
-      if (!cast || !hull || s.proxied) this.changed.add(root);
+      if (hidden && !s.proxied) {
+        const concealed: THREE.Mesh[] = [];
+        root.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (m.isMesh && m.visible && !m.userData.lodProxy) {
+            concealed.push(m);
+            m.visible = false;
+          }
+        });
+        s.concealed = concealed;
+      }
+      this.changed.add(root);
       if (cast) this.casting++;
       if (hull && onScreen) this.hulls++;
     }
@@ -260,7 +336,7 @@ export class CreatureLod {
       const s = this.rigs.get(root)!;
       const near = depth <= this.proxyFrom * (s.proxied ? 1 - cfg.band : 1 + cfg.band);
       const stand = proxyTris(root, depth);
-      const cost = near ? s.tris : stand;
+      const cost = near || !stand ? streamCost(root, glbCost(root, s.tris)) : stand;
       if (used === 0 || used + cost <= this.fullTrisCap) {
         used += cost;
         continue;
@@ -276,6 +352,13 @@ export class CreatureLod {
 
   private restore(root: THREE.Object3D): void {
     const s = this.rigs.get(root);
+    if (s?.concealed) {
+      for (const m of s.concealed) m.visible = true;
+      delete s.concealed;
+    }
+    setMotion(root, Infinity, 0);
+    streamTier(root, Infinity, -1, false);
+    selectGlb(root, Infinity, -1);
     this.changed.delete(root);
     if (!s) return;
     this.impostors?.leave(root);

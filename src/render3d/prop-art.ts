@@ -1,3 +1,5 @@
+import { loadBundle } from './glb-art';
+import { isStreamSource, bindBundle } from './glb-stream';
 import * as THREE from 'three';
 import { toonMaterial, TOON } from './art/creatures';
 
@@ -11,7 +13,9 @@ import { toonMaterial, TOON } from './art/creatures';
 export interface PropEntry {
   id: string;
   category: string;
+  lod?: string;
   file: string;
+  driveId?: string;
 }
 
 export interface PropArt {
@@ -77,7 +81,14 @@ export function propManifest(category?: string): PropEntry[] | null {
 
 async function parsePropGlb(buf: ArrayBuffer): Promise<PropArt> {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const gltf = await new GLTFLoader().parseAsync(buf, '');
+  const loader = new GLTFLoader();
+  // Embedded GLB textures are blob URLs. Grove permits them as images, while
+  // ImageBitmapLoader fetches them as connections and the page blocks that.
+  loader.register((parser) => {
+    parser.textureLoader = new THREE.TextureLoader(loader.manager);
+    return { name: 'GroveEmbeddedImages' };
+  });
+  const gltf = await loader.parseAsync(buf, '');
   return { scene: gltf.scene };
 }
 
@@ -87,7 +98,23 @@ function pumpQueue(): void {
     inFlightCount++;
     void (async () => {
       try {
-        const r = await fetch(`${base()}models/props/${encodeURIComponent(next.file)}`);
+        if (next.lod) {
+          try {
+            loaded.set(next.id, await loadBundle(next.lod));
+            return;
+          } catch (e) {
+            console.warn('Loading original prop', next.id, e);
+          }
+        }
+        const apiKey = import.meta.env?.VITE_GDRIVE_API_KEY as string | undefined;
+        const remoteBase = import.meta.env?.VITE_ASSET_BASE_URL as string | undefined;
+        const url =
+          next.driveId && apiKey
+            ? `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(next.driveId)}?alt=media&key=${encodeURIComponent(apiKey)}`
+            : remoteBase
+              ? `${remoteBase.replace(/\/$/, '')}/models/props/${encodeURIComponent(next.file)}`
+              : `${base()}models/props/${encodeURIComponent(next.file)}`;
+        const r = await fetch(url);
         if (!r.ok) throw new Error(`${r.status}`);
         loaded.set(next.id, await parsePropGlb(await r.arrayBuffer()));
       } catch (e) {
@@ -129,7 +156,7 @@ export function clonePropArt(art: PropArt, name?: string): THREE.Object3D {
   copy.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    m.geometry = m.geometry.clone();
+    if (!isStreamSource(art.scene)) m.geometry = m.geometry.clone();
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const next = mats.map((x) => {
       const s = x as THREE.MeshStandardMaterial;
@@ -140,8 +167,13 @@ export function clonePropArt(art: PropArt, name?: string): THREE.Object3D {
         emissiveIntensity: s.emissiveIntensity ?? 1,
         emissiveMap: s.emissiveMap ?? null,
         vertexColors: !!s.vertexColors,
-        roughness: TOON.on ? 1 : (s.roughness ?? 0.8),
-        metalness: TOON.on ? 0 : (s.metalness ?? 0),
+        normalMap: s.normalMap,
+        normalScale: s.normalScale?.clone(),
+        roughnessMap: s.roughnessMap,
+        metalnessMap: s.metalnessMap,
+        roughness: s.roughness ?? 0.8,
+        metalness: s.metalness ?? 0,
+        specularIntensity: (s as THREE.MeshPhysicalMaterial).specularIntensity ?? 0.5,
         transparent: false,
         side: s.side,
       });
@@ -149,5 +181,6 @@ export function clonePropArt(art: PropArt, name?: string): THREE.Object3D {
     });
     m.material = Array.isArray(m.material) ? next : next[0]!;
   });
+  bindBundle(copy, art.scene, copy);
   return copy;
 }

@@ -3,7 +3,7 @@ import { AtlasBuilder, type SpriteSheet } from './atlas';
 import { isJewel } from '../../sim/nubbin';
 import { JEWEL_COLORS } from './chao';
 import { PLAIN_EGG_PALETTES, type EggPalette } from './egg-palette';
-import { C } from './palette';
+import { C, lightOf } from './palette';
 import { PixelCanvas } from './pixel-canvas';
 
 export const EGG_SIZE = 32;
@@ -88,11 +88,9 @@ function drawShell(
   pal: EggPalette,
   family: string,
 ): void {
-  // Egg: a taller ellipse, slightly pointed at the top.
-  pc.ellipse(cx, cy, 7, 9, pal.shell);
-  pc.ellipse(cx, cy - 3, 6, 5, pal.shell);
-  pc.ellipse(cx + 2, cy + 2, 5, 6, pal.shade);
-  pc.ellipse(cx - 0.5, cy, 5.5, 7.5, pal.shell);
+  // Egg: a taller ellipse, slightly pointed at the top, with 3-step directional shading.
+  pc.shadedBlob(cx, cy, 7, 9, pal.shell, pal.shade, lightOf(pal.shell));
+  pc.ellipse(cx, cy - 3, 5.5, 4.5, pal.shell);
   // The coloured cap near the top.
   pc.ellipse(cx + tilt * 0.4, cy - 6, 4, 2.5, pal.cap);
   // LOOK-63: each line's own pattern. The Chao egg: a band of speckles round the middle.

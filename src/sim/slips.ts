@@ -37,6 +37,16 @@ export function stepSlips(world: World, dtMs: number, events: SimEvent[], away =
     if (n.stage === 'egg' || n.stage === 'cocoon') continue;
     n.slipTimers ??= {};
     const active = wants(n, world, away);
+    // An already settled resident has no active timer or cooldown to advance.
+    const timers = n.slipTimers;
+    if (
+      !active.length &&
+      timers.hungry === 0 &&
+      timers.sleepy === 0 &&
+      timers.lonely === 0 &&
+      timers.wet === 0
+    )
+      continue;
     for (const kind of SLIP_KINDS) {
       const t = n.slipTimers[kind] ?? 0;
       if (!active.includes(kind)) {

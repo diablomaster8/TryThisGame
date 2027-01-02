@@ -171,12 +171,15 @@ export function windowPane(
           wy + y,
           glow
             ? mix(hex('#ffb04a'), hex('#fff1b8'), wave)
-            : mix(hex('#7fb0e0'), hex('#d4ecff'), wave),
+            : mix(hex('#6da3d8'), hex('#d4ecff'), wave),
         );
+        if (!glow && x >= 1 && x <= 3 && y >= 1 && y <= 3 && x + y <= 4)
+          r.set(wx + x, wy + y, hex('#ffffff'));
       }
     }
   }
   r.rect(wx - 4, wy + h + 2, w + 8, 3, hex('#5e3a1f'));
+  r.rect(wx - 4, wy + h + 2, w + 8, 1, hex('#9a6a3c'));
 }
 
 export function flowerBox(r: Raster, rng: Rng, x: number, y: number, w: number): void {
@@ -211,9 +214,13 @@ export function plankDoor(
       const grain = ridged((x + plank * 13) / 2, y / 9, 2, salt);
       let c = mix(hex('#4a2e18'), hex('#8a5a32'), grain * 0.7 + hash(plank, 3, salt) * 0.3);
       if ((x - dx) % 6 === 0) c = shade(c, 0.6);
+      if ((x - dx) % 6 === 1) c = shade(c, 1.15);
       r.set(x, y, c);
     }
   }
+  // Iron strap hinges on the left edge + brass handle.
+  r.rect(dx + 1, dy + Math.round(h * 0.28), 4, 2, hex('#3a3a46'));
+  r.rect(dx + 1, dy + Math.round(h * 0.72), 4, 2, hex('#3a3a46'));
   r.disc(dx + w - 5, dy + h / 2, 1.6, hex('#f3d088'));
 }
 
@@ -225,8 +232,8 @@ export function stoneStep(r: Raster, x: number, y: number, w: number): void {
 /** The dark band a roof throws onto the wall just under its eave. */
 export function eaveShadow(r: Raster, x0: number, y0: number, w: number, depth: number): void {
   for (let y = 0; y < depth; y++) {
-    const f = 0.42 + (y / depth) * 0.58;
-    for (let x = x0; x < x0 + w; x++) r.multiply(x, y0 + y, [f, f, f * 1.05]);
+    const f = 0.32 + (y / depth) * 0.68;
+    for (let x = x0; x < x0 + w; x++) r.multiply(x, y0 + y, [f, f, f * 1.06]);
   }
 }
 
@@ -266,7 +273,8 @@ export function roofThatch(r: Raster, rng: Rng, roof: Roof, salt: number): void 
       const t = clamp01((y - roof.ridgeY) / (roof.eaveY - roof.ridgeY));
       const cy = (y - roof.ridgeY) % course;
       const strand = fbm(x / 2.2, y / 15, 3, salt + 2);
-      const lit = x < mid ? 1 : 0.68;
+      const halfW = Math.max(1, (rt - l) / 2);
+      const lit = clamp01(0.86 - ((x - mid) / halfW) * 0.16);
       let c = mix(hex('#8c5a24'), hex('#d9a24e'), strand);
       c = mix(c, hex('#e9c276'), (1 - t) * 0.25); // sun on the upper slope
       c = shade(c, 0.78 + ((course - cy) / course) * 0.28); // each course lit at its top
@@ -277,20 +285,15 @@ export function roofThatch(r: Raster, rng: Rng, roof: Roof, salt: number): void 
       r.set(x, y, c);
     }
   }
-  // Fine strands.
+  // Fine strands, following the smooth directional gradient across the roof.
   for (let i = 0; i < 3200; i++) {
     const y = roof.ridgeY + rng.float(0, roof.eaveY - roof.ridgeY + 4);
     const [l, rt] = roofHalfWidth(roof, Math.min(y, roof.eaveY));
     const x = rng.float(l + 1, rt - 1);
-    const lit = x < mid;
-    r.line(
-      x,
-      y,
-      x + rng.float(-0.6, 0.6),
-      y + rng.int(2, 5),
-      lit ? hex('#f4cf7e') : hex('#5a3a16'),
-      0.35,
-    );
+    const halfW = Math.max(1, (rt - l) / 2);
+    const t = clamp01(0.5 - ((x - mid) / halfW) * 0.45);
+    const col = mix(hex('#6d461d'), hex('#f4cf7e'), t);
+    r.line(x, y, x + rng.float(-0.6, 0.6), y + rng.int(2, 5), col, 0.32);
   }
   // Ridge cap: a thick woven band, darker, with spars.
   for (let y = roof.ridgeY - 5; y <= roof.ridgeY + 3; y++) {
@@ -355,9 +358,9 @@ export function roofTiles(r: Raster, roof: Roof, salt: number, tint = hex('#4f6b
       const bump = Math.cos(((lane - 3) / 3) * Math.PI) * 0.5 + 0.5; // round tile profile
       const row = Math.floor((y - roof.ridgeY) / 7);
       const fy = ((y - roof.ridgeY) % 7) / 7;
-      let c = mix(shade(tint, 0.55), shade(tint, 1.35), bump);
-      c = shade(c, 0.85 + (1 - fy) * 0.2 + hash(Math.floor((x - mid) / 6), row, salt) * 0.1);
-      if (fy > 0.82) c = shade(c, 0.55);
+      let c = mix(shade(tint, 0.45), shade(tint, 1.45), bump);
+      c = shade(c, 0.84 + (1 - fy) * 0.24 + hash(Math.floor((x - mid) / 6), row, salt) * 0.12);
+      if (fy > 0.8) c = shade(c, 0.48);
       c = shade(c, 1 - t * 0.15);
       if (x < mid) c = shade(c, 1.1);
       r.set(x, y, c);

@@ -7,6 +7,7 @@ import {
   cone,
   eaveShadow,
   flowerBox,
+  groundShadow,
   plankDoor,
   plankWall,
   plasterWall,
@@ -143,6 +144,7 @@ function paintCottage(lit = false): Raster {
   const rng = new Rng(77);
   r.tracking = true;
   const h = { x: 28, y: 18, w: 120, h: 116, roofH: 46 };
+  groundShadow(r, h.x + h.w / 2 + 4, h.y + h.h + 2, h.w * 0.56, 8, 31);
   const wallTop = h.y + h.roofH;
   plasterWall(r, h.x, wallTop, h.w, h.h - h.roofH, 32);
   timber(r, h.x + 2, wallTop, h.x + 2, h.y + h.h, 1.4, 1);
@@ -169,8 +171,16 @@ function paintCottage(lit = false): Raster {
   eaveShadow(r, h.x, wallTop + 8, h.w, 10);
   stoneWall(r, h.x + h.w - 36, h.y - 14, 14, 28, 45, false, true);
   r.rect(h.x + h.w - 38, h.y - 16, 18, 3, hex('#45454f'));
+  // Soft chimney smoke wisps.
+  r.disc(h.x + h.w - 29, h.y - 20, 3, hex('#e8eef6'), 0.72);
+  r.disc(h.x + h.w - 26, h.y - 25, 2.2, hex('#f4f7fb'), 0.55);
   plankDoor(r, h.x + h.w / 2 - 12, h.y + h.h - 36, 24, 36, 46);
   stoneStep(r, h.x + h.w / 2 - 16, h.y + h.h, 32);
+  // Wooden barrel beside the front door.
+  r.rect(h.x + h.w / 2 + 16, h.y + h.h - 15, 11, 14, hex('#7a4e26'));
+  r.rect(h.x + h.w / 2 + 16, h.y + h.h - 15, 4, 14, hex('#9e6b3a'));
+  r.rect(h.x + h.w / 2 + 15, h.y + h.h - 13, 13, 2, hex('#3a3a46'));
+  r.rect(h.x + h.w / 2 + 15, h.y + h.h - 6, 13, 2, hex('#3a3a46'));
   for (const wx of [h.x + 14, h.x + h.w - 38]) {
     windowPane(r, wx, wallTop + 16, 24, 22, 48, lit);
     flowerBox(r, rng, wx - 2, wallTop + 38, 26);
@@ -185,6 +195,7 @@ function paintSchool(lit = false): Raster {
   r.tracking = true;
   const cx = 75;
   const base = 140;
+  groundShadow(r, cx + 3, base + 2, 54, 7, 10);
   for (let y = base - 56; y <= base; y++) {
     for (let x = cx - 50; x <= cx + 50; x++) {
       const dx = (x - cx) / 50;
@@ -242,10 +253,11 @@ function paintDojo(lit = false): Raster {
   const x0 = 24;
   const w = 172;
   const base = 150;
+  groundShadow(r, x0 + w / 2 + 4, base + 2, w * 0.54, 8, 20);
   r.rect(x0 + 6, base - 10, w - 12, 10, hex('#3a2616'));
   for (let x = x0 + 10; x < x0 + w - 6; x += 14) r.rect(x, base - 10, 3, 10, hex('#241608'));
   r.rect(x0 + 2, base - 12, w - 4, 3, hex('#6e4525'));
-  plasterWall(r, x0 + 4, base - 62, w - 8, 50, 21, hex('#f4ecd8'));
+  plasterWall(r, x0 + 4, base - 62, w - 8, 50, 21, hex('#e8d8ba'));
   for (let x = x0 + 4; x < x0 + w - 4; x += 1) {
     for (let y = base - 62; y < base - 12; y++) {
       if ((x - x0 - 4) % 9 === 0 || (y - (base - 62)) % 11 === 0) r.set(x, y, hex('#5a3a1f'), 0.75);
@@ -276,9 +288,9 @@ function paintDojo(lit = false): Raster {
     r.rect(ex + 16 - sw / 2, sy + 2, sw, 1, hex('#45454f'));
   }
   for (const lx of [ex - 10, ex + 42]) {
-    r.rect(lx - 4, base - 44, 8, 11, hex('#e04a3a'));
-    r.rect(lx - 3, base - 43, 6, 9, hex('#ff8a5a'));
-    r.rect(lx - 2, base - 41, 4, 2, hex('#ffd0a0'));
+    r.rect(lx - 4, base - 44, 8, 11, hex('#c83828'));
+    r.rect(lx - 3, base - 43, 6, 9, hex('#ff9c4a'));
+    r.rect(lx - 2, base - 41, 4, 4, hex('#fff0a8'));
     r.rect(lx - 1, base - 48, 2, 4, hex('#3a2616'));
   }
   roofTiles(
@@ -321,6 +333,7 @@ function paintWorkshop(): Raster {
   const x0 = 30;
   const w = 140;
   const base = 144;
+  groundShadow(r, x0 + w / 2 + 4, base + 2, w * 0.54, 7, 30);
   plankWall(r, x0, base - 70, w, 70, 31);
   const bx = x0 + 18;
   r.rect(bx, base - 58, 74, 58, hex('#1e1308'));
@@ -386,6 +399,7 @@ function paintBathhouse(): Raster {
   const x0 = 20;
   const w = 140;
   const base = 136;
+  groundShadow(r, x0 + w / 2 + 4, base + 2, w * 0.54, 7, 40);
   stoneWall(r, x0, base - 62, w, 62, 41, true);
   r.rect(x0 - 4, base - 66, w + 8, 5, hex('#6a6a76'));
   r.rect(x0 - 4, base - 66, w + 8, 1, hex('#b4b4bf'));
@@ -431,6 +445,7 @@ function paintNursery(lit = false): Raster {
   const x0 = 30;
   const w = 90;
   const base = 124;
+  groundShadow(r, x0 + w / 2 + 3, base + 2, w * 0.55, 7, 60);
   plasterWall(r, x0, base - 50, w, 50, 61, hex('#f6e4e6'));
   timber(r, x0 + 2, base - 50, x0 + 2, base, 1.3, 62);
   timber(r, x0 + w - 3, base - 50, x0 + w - 3, base, 1.3, 63);
@@ -471,6 +486,7 @@ function paintWindmill(lit = false): Raster {
   r.tracking = true;
   const cx = 88;
   const base = 192;
+  groundShadow(r, cx + 4, base + 2, 36, 7, 50);
   for (let y = base - 96; y <= base; y++) {
     const t = (y - (base - 96)) / 96;
     const half = 18 + t * 14;
@@ -538,22 +554,31 @@ function paintStall(): Raster {
   }
   plankWall(r, 8, 36, 56, 20, 73);
   r.rect(6, 34, 60, 3, hex('#d9a76a'));
+  r.rect(6, 34, 60, 1, hex('#f3d8ae'));
   for (let y = 10; y < 24; y++) {
     const half = 30 + ((y - 10) / 14) * 6;
+    const slopeShade = 1.08 - ((y - 10) / 14) * 0.2;
     for (let x = 36 - half; x <= 36 + half; x++) {
       const stripe = Math.floor((x + y * 0.3) / 6) % 2 === 0;
-      r.set(x, y + Math.sin((x / 72) * Math.PI) * 1.5, stripe ? hex('#e04a6a') : hex('#f4efe6'));
+      const base = stripe ? hex('#e04a6a') : hex('#f4efe6');
+      r.set(x, y + Math.sin((x / 72) * Math.PI) * 1.5, shade(base, slopeShade * (x < 36 ? 1.05 : 0.92)));
     }
   }
   for (let x = 6; x <= 66; x += 6)
-    r.tri(x - 3, 24, x + 3, 24, x, 29, (x / 6) % 2 === 0 ? hex('#e04a6a') : hex('#f4efe6'));
-  for (let i = 0; i < 6; i++) {
-    r.disc(
-      14 + i * 9 + rng.float(-1, 1),
-      32,
-      2.6,
-      [hex('#ff9a3a'), hex('#8fd262'), hex('#f2d34c'), hex('#e04a6a')][i % 4]!,
+    r.tri(
+      x - 3,
+      24,
+      x + 3,
+      24,
+      x,
+      29,
+      shade((x / 6) % 2 === 0 ? hex('#e04a6a') : hex('#f4efe6'), 0.84),
     );
+  for (let i = 0; i < 6; i++) {
+    const gx = 14 + i * 9 + rng.float(-1, 1);
+    const gc = [hex('#ff9a3a'), hex('#8fd262'), hex('#f2d34c'), hex('#e04a6a')][i % 4]!;
+    r.disc(gx, 32, 2.6, gc);
+    r.set(gx - 1, 31, shade(gc, 1.3));
   }
   r.tracking = false;
   rimObjects(r);

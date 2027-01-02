@@ -68,7 +68,7 @@ export const OFFER_TEXT = {
     cosmetic: '🎀',
     feature: '✨',
     item: '🎁',
-    decor: '🪴',
+    decor: '🌱',
     title: '🏷',
   } as Record<string, string>,
   atCap: 'You have five quests going. Put one aside to take this on?',

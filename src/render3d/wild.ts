@@ -208,7 +208,7 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
       const len = 0.8 * p.size + T.logExtra;
       logs.push({
         m: matrix(p.x, y + T.logRadius * 0.8, p.z, p.yaw ?? 0, len, T.logRadius, T.logRadius),
-        c: tint(T.logColour, i),
+        c: tint('#f5ece0', i),
       });
     } else {
       // A rock that stands on one of the big rocks is that rock, which is built already.
@@ -245,7 +245,7 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
           T.logRadius * 1.4,
           T.logRadius * 1.4,
         ),
-        c: tint(T.logColour, i + 500),
+        c: tint('#f5ece0', i + 500),
       });
     }
   });
@@ -261,16 +261,25 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
     roughness: 0.9,
     flatShading: true,
   });
-  const logMat = pbr(tex.bark, { scale: 0.8 });
+  const logMat = new THREE.MeshStandardMaterial({
+    map: tex.bark.map,
+    color: '#fff5e6',
+    roughness: 0.88,
+    metalness: 0,
+    emissive: '#5a3a1e',
+    emissiveIntensity: 0.4,
+  });
   const rockMat = pbr(tex.rock, { scale: 0.6 });
   bushMesh = instanced(blob, bushMat, bushes, 'wild-bushes');
   bushShakes.clear();
   const hedgeMesh = instanced(new THREE.IcosahedronGeometry(1, 0), bushMat, hedge, 'border-hedge');
   if (hedgeMesh) hedgeMesh.castShadow = false;
+  const logMesh = instanced(cyl, logMat, logs, 'wild-logs');
+  if (logMesh) logMesh.receiveShadow = false;
   for (const m of [
     bushMesh,
     hedgeMesh,
-    instanced(cyl, logMat, logs, 'wild-logs'),
+    logMesh,
     instanced(rockGeo, rockMat, rocks, 'wild-rocks'),
   ])
     if (m) group.add(m);

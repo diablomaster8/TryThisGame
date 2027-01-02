@@ -165,10 +165,11 @@ export class ItemKit {
         `egg:jewel:${jewel.name}`,
         () =>
           new THREE.MeshPhysicalMaterial({
-            color: jewel.body,
+            color: '#ffffff',
+            map: eggTexture('chao', jewel.name),
             emissive: jewel.crownShade,
             emissiveIntensity: 0.3,
-            roughness: 0.12,
+            roughness: 0.24,
             metalness: 0.1,
             clearcoat: 1,
             clearcoatRoughness: 0.04,
@@ -182,13 +183,15 @@ export class ItemKit {
     }
     const family = eggFamily(n);
     const shape = EGG_SHAPES[family];
-    const geo = this.geo(`egg:${family}`, () => new THREE.LatheGeometry(eggProfile(shape), 28));
+    const geo = this.geo(`egg:${family}`, () => new THREE.LatheGeometry(eggProfile(shape), 40));
     const mat = this.mat(`egg:${family}:${n.eggColor}`, () => {
       const map = eggTexture(family, n.eggColor);
       return new THREE.MeshPhysicalMaterial({
         map,
-        roughness: 0.5,
-        clearcoat: 0.3,
+        roughness: 0.84,
+        clearcoat: 0.055,
+        bumpMap: map,
+        bumpScale: 0.0016,
       });
     });
     const mesh = new THREE.Mesh(geo, mat);
@@ -306,57 +309,164 @@ export function shellKey(n: Nubbin): string {
  * circumference is wider than the height.
  */
 function eggTexture(family: Family, name: string): THREE.CanvasTexture {
-  const W = 128;
-  const H = 64;
+  const W = 512;
+  const H = 256;
   const cv = document.createElement('canvas');
   cv.width = W;
   cv.height = H;
   const g = cv.getContext('2d')!;
   const pix = EGG_PALETTES[name] ?? EGG_PALETTES.plain!;
   const plain = name === 'plain' ? FAMILY_PLAIN[family] : undefined;
+  const stone = JEWELS.find((c) => c.name === name);
   const body = EGG_COLOURS.find((c) => c.name === name)?.body;
-  const shell = plain?.shell ?? body ?? (name === 'plain' ? '#f3efe2' : color(pix.shell));
-  const cap = plain?.cap ?? color(pix.cap);
-  const spot = plain?.spot ?? color(pix.spot);
-  g.fillStyle = shell;
+  const shell =
+    stone?.body ?? plain?.shell ?? body ?? (name === 'plain' ? '#f3efe2' : color(pix.shell));
+  const cap = stone?.crownShade ?? plain?.cap ?? color(pix.cap);
+  const spot = stone?.tip ?? plain?.spot ?? color(pix.spot);
+  const shade = (base: string, factor: number) =>
+    '#' + new THREE.Color(base).multiplyScalar(factor).getHexString();
+  const gold = '#e6b760';
+  let seed = 731;
+  const random = () => (seed = (1664525 * seed + 1013904223) >>> 0) / 4294967296;
+  const bed = g.createLinearGradient(0, 0, 0, H);
+  bed.addColorStop(0, shade(shell, 1.16));
+  bed.addColorStop(0.53, shell);
+  bed.addColorStop(1, shade(shell, 0.62));
+  g.fillStyle = bed;
   g.fillRect(0, 0, W, H);
-  // The cap: a soft band over the top, its edge a gentle wave.
-  g.fillStyle = cap;
-  g.beginPath();
-  g.moveTo(0, 0);
-  for (let x = 0; x <= W; x += 4) g.lineTo(x, H * 0.16 + Math.sin((x / W) * Math.PI * 6) * 1.5);
-  g.lineTo(W, 0);
-  g.closePath();
-  g.fill();
-  g.fillStyle = spot;
-  g.strokeStyle = spot;
-  // LOOK-63, as the pixel eggs: the digital egg's few big spots, the pocket egg's two tones
-  // split at the waist with a band on the seam, the Chao egg's band of speckles.
-  const dot = (u: number, v: number, r: number) => {
-    for (const du of [-1, 0, 1]) {
+  const oval = (x: number, y: number, rx: number, ry: number, fill: string, angle = 0) => {
+    for (const u of [x - W, x, x + W]) {
       g.beginPath();
-      g.ellipse((u + du) * W, H * (1 - v), r * 1.6, r, 0, 0, Math.PI * 2);
+      g.ellipse(u, y, rx, ry, angle, 0, Math.PI * 2);
+      g.fillStyle = fill;
       g.fill();
     }
   };
-  if (family === 'digi') {
-    for (const [u, v, r] of [
-      [0.1, 0.55, 7],
-      [0.35, 0.36, 8],
-      [0.58, 0.62, 6],
-      [0.82, 0.42, 7.5],
-      [0.47, 0.78, 4.5],
-    ] as const)
-      dot(u, v, r);
-  } else if (family === 'pocket') {
-    g.fillRect(0, H * 0.5, W, H * 0.5);
-    g.fillStyle = `#${new THREE.Color(spot).multiplyScalar(0.7).getHexString()}`;
-    g.fillRect(0, H * 0.5 - 2, W, 4);
+  const stripe = (height: number, wave: number, width: number, ink: string, count = 8) => {
+    g.beginPath();
+    for (let i = 0; i <= W; i++) {
+      const y = height + wave * Math.cos((i / W) * count * Math.PI * 2);
+      if (i === 0) g.moveTo(i, y);
+      else g.lineTo(i, y);
+    }
+    g.lineWidth = width;
+    g.strokeStyle = ink;
+    g.stroke();
+  };
+  if (stone) {
+    // Mineral inclusions run through the facets in a repeatable pattern.
+    for (let i = 0; i < 38; i++) {
+      g.globalAlpha = 0.09 + random() * 0.2;
+      stripe(
+        random() * H,
+        2 + random() * 12,
+        0.6 + random() * 3,
+        i % 2 ? stone.tip : stone.crownShade,
+        2 + (i % 4),
+      );
+    }
+    for (let i = 0; i < 126; i++) {
+      const x = random() * W,
+        y = random() * H;
+      g.globalAlpha = 0.12 + random() * 0.41;
+      oval(x, y, 1.4, 4, stone.tip, 0.45);
+    }
+    g.globalAlpha = 1;
   } else {
-    for (let i = 0; i < 8; i++) dot(i / 8 + 0.03, i % 2 ? 0.5 : 0.44, 2);
+    const dark = shade(spot, 0.53);
+    stripe(8, 7, 76, cap);
+    stripe(45, 7, 6, dark);
+    stripe(45, 7, 2, gold);
+    stripe(235, 5, 46, spot);
+    stripe(212, 5, 4, dark);
+    stripe(211, 5, 1.75, gold);
+    if (family === 'digi') {
+      // Etched hexagonal terminals echo the digital family's five spots.
+      for (const [x, y, r] of [
+        [51, 112, 26],
+        [179, 157, 28],
+        [297, 101, 24],
+        [420, 144, 27],
+        [232, 72, 15],
+      ] as const) {
+        for (const dir of [-1, 1]) {
+          g.beginPath();
+          g.moveTo(x + dir * r * 0.58, y);
+          g.lineTo(x + dir * (r + 12), y);
+          g.lineTo(x + dir * (r + 23), y + dir * 13);
+          g.strokeStyle = spot;
+          g.lineWidth = 2;
+          g.stroke();
+          oval(x + dir * (r + 23), y + dir * 13, 3, 3, spot);
+        }
+        for (const [scale, ink] of [
+          [1, dark],
+          [0.9, gold],
+          [0.81, spot],
+          [0.54, shell],
+          [0.41, cap],
+          [0.23, dark],
+        ] as const) {
+          g.beginPath();
+          for (let j = 0; j < 6; j++) {
+            const a = (j * Math.PI) / 3;
+            g.lineTo(x + 1.24 * r * scale * Math.cos(a), y + r * scale * Math.sin(a));
+          }
+          g.closePath();
+          g.fillStyle = ink;
+          g.fill();
+        }
+      }
+    } else if (family === 'pocket') {
+      // Leaf pairs follow a vine around the original two-tone waist.
+      g.fillStyle = spot;
+      g.fillRect(0, 130, W, 126);
+      stripe(130, 0, 17, dark);
+      stripe(130, 0, 9, gold);
+      stripe(130, 0, 4, cap);
+      for (let j = 0; j < 8; j++) {
+        const x = j * 64 + 32;
+        for (const dir of [-1, 1]) {
+          oval(x + dir * 12, 100, 9, 23, spot, dir * 0.72);
+          oval(x + dir * 12, 100, 1, 18, shade(spot, 1.7), dir * 0.72);
+          oval(x + dir * 11, 159, 7, 18, shade(spot, 0.63), -dir * 0.72);
+        }
+        oval(x, 130, 11, 11, dark);
+        oval(x, 130, 8, 8, gold);
+        oval(x, 130, 4, 4, cap);
+      }
+      stripe(199, 6, 3, shade(spot, 1.46));
+    } else {
+      // A band of seed-like speckles with alternating sun and star inlays.
+      stripe(133, 14, 3, spot, 4);
+      for (let j = 0; j < 8; j++) {
+        const x = j * 64,
+          y = 133 + (j % 2 ? -14 : 14);
+        oval(x, y, 21, 17, dark);
+        oval(x, y, 18, 15, gold);
+        oval(x, y, 15, 13, spot);
+        for (let q = 0; q < 4; q++) {
+          const a = (q * Math.PI) / 2;
+          oval(x + Math.sin(a) * 4, y + Math.cos(a) * 4, 2.2, 6, shell, -a);
+        }
+        for (let q = 0; q < 3; q++) oval(x, 72 + q * 10, 4 - q, 4 - q, spot);
+        oval(x + 32, 179, 5, 5, cap);
+        oval(x + 32, 179, 2, 2, dark);
+      }
+    }
   }
+  // Fine shell pores stay stable as the camera moves. No simulation RNG is touched.
+  for (let i = 0; i < 5100; i++) {
+    const x = random() * W,
+      y = random() * H,
+      r = 0.35 + random() * 0.95;
+    g.globalAlpha = 0.04 + random() * 0.16;
+    oval(x, y, r, r, random() > 0.5 ? '#fff9de' : '#392039');
+  }
+  g.globalAlpha = 1;
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.RepeatWrapping;
   tex.anisotropy = 4;
   return tex;
 }

@@ -159,6 +159,40 @@ uniform vec2 uObxKeep;`,
     mat.needsUpdate = true;
   }
 
+  // Require the full projected sphere to pass through the opaque wall core.
+  // A faded roof, camera inside the house, or a partial overlap never qualifies.
+  coversSphere(eye: THREE.Vector3, center: THREE.Vector3, r: number): boolean {
+    for (const b of this.boxes) {
+      if (b.t > 0) continue;
+      const min = b.min,
+        max = b.max;
+      const dx = center.x - eye.x,
+        dz = center.z - eye.z;
+      const x = Math.abs(dx) > Math.abs(dz);
+      const depth = x ? dx : dz;
+      if (Math.abs(depth) <= r) continue;
+      const t = ((x ? (min.x + max.x) / 2 : (min.z + max.z) / 2) - (x ? eye.x : eye.z)) / depth;
+      if (t <= 0 || t >= 1 - r / Math.abs(depth)) continue;
+      if (x ? eye.x >= min.x && eye.x <= max.x : eye.z >= min.z && eye.z <= max.z) continue;
+      const side = x ? eye.z + dz * t : eye.x + dx * t;
+      const y = eye.y + (center.y - eye.y) * t;
+      const pad =
+        (t *
+          r *
+          (1 + Math.max(Math.abs(x ? dz : dx), Math.abs(center.y - eye.y)) / Math.abs(depth))) /
+          (1 - r / Math.abs(depth)) +
+        0.25;
+      if (
+        side - pad > (x ? min.z : min.x) &&
+        side + pad < (x ? max.z : max.x) &&
+        y - pad > min.y &&
+        y + pad < Math.min(max.y, b.roofY)
+      )
+        return true;
+    }
+    return false;
+  }
+
   /** Does the segment `from`→`to` pass through the box (slab test, no allocation)? */
   private hits(bx: Box, from: THREE.Vector3, to: THREE.Vector3): boolean {
     const m = OCCLUDE.margin;

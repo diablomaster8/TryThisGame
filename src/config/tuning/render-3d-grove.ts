@@ -495,13 +495,13 @@ export const GROVE3D = {
    * device ratio (capped at maxRatio). The canvas is scaled up smoothly, so a phone that
    * cannot hold 60 fps trades sharpness for frames instead of stuttering. hot/perf-leaks
    * (2026-11-06): the targets are the 60 fps frame (16.7 ms), as underground: a step is taken
-   * while the smoothed frame runs over 19 ms (about 53 fps) and given back under 17.8 ms
-   * (about 56 fps), so a device that holds 60 keeps everything and one that does not starts
+   * while the smoothed frame runs over 18.1 ms (about 55 fps) and given back under 17.1 ms
+   * (about 58 fps), so a device that holds 60 keeps everything and one that does not starts
    * shedding within a second.
    */
   governor: {
-    slowMs: 19,
-    fastMs: 17.8,
+    slowMs: 18.1,
+    fastMs: 17.1,
     downFrames: 20,
     /**
      * Round 3: `downFramesFar` frames in a row each over `farOver` times `slowMs` (about 35 fps

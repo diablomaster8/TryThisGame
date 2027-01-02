@@ -266,4 +266,13 @@ describe('glb art (R0439)', () => {
     expect(surfaceCountCalls).toBe(0);
     expect(surfacesCalls).toBe(0);
   });
+
+  it('resolves 4-rarity GLB variants when listed and falls back to base id otherwise', () => {
+    glb.setGlbManifest(['peltpup', 'peltpup_uncommon', 'peltpup_rare', 'peltpup_legendary', 'zapling']);
+    expect(glb.glbArtId('art:peltpup')).toBe('peltpup');
+    expect(glb.glbArtId('art:peltpup~rarity:uncommon')).toBe('peltpup_uncommon');
+    expect(glb.glbArtId('art:peltpup~rarity:rare~shadow')).toBe('peltpup_rare');
+    expect(glb.glbArtId('art:peltpup~rarity:legendary')).toBe('peltpup_legendary');
+    expect(glb.glbArtId('art:zapling~rarity:rare')).toBe('zapling');
+  });
 });

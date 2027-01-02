@@ -21,6 +21,8 @@
 .wm-view {
   position: relative;
   width: 100%;
+  max-width: min(100%, 280px, 38vh);
+  margin: 0 auto;
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 12px;
@@ -383,6 +385,9 @@
   min-height: 0;
   padding: 0 4px;
   pointer-events: none;
+}
+.wm-centre {
+  margin: 8px 0 4px;
 }
 
 /* Lane C r12 (R0650): on a phone an area's sheet sticks to the foot of the map, in thumb reach. */

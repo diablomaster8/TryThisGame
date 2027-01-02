@@ -9,11 +9,8 @@ export const PROP_SIZE = 16;
 /** Round fruit with a leaf, the Chao-garden staple. */
 function drawFruit(): PixelCanvas {
   const pc = new PixelCanvas(PROP_SIZE, PROP_SIZE);
-  pc.ellipse(8, 10, 5, 4.5, C.orange);
-  pc.ellipse(9.5, 11, 3.5, 3, C.ember);
-  pc.ellipse(7.5, 10, 4, 3.5, C.orange);
-  pc.px(6, 8, C.sunYellow);
-  pc.px(5, 9, C.sunYellow);
+  pc.shadedBlob(8, 10, 5, 4.5, C.orange, C.ember, C.sunYellow, C.berry);
+  pc.px(6, 7, C.sunLight);
   pc.line(8, 6, 8, 4, C.bark);
   pc.tri(8, 4, 13, 2, 10, 6, C.leaf);
   pc.px(10, 4, C.sprout);
@@ -43,8 +40,8 @@ function drawFlower(): PixelCanvas {
 /** A striped ball: the toy from the shop. */
 function drawToy(): PixelCanvas {
   const pc = new PixelCanvas(PROP_SIZE, PROP_SIZE);
-  pc.disc(8, 9, 5.5, C.rose);
-  pc.ellipse(8, 9, 5.5, 2.2, C.cream);
+  pc.shadedBlob(8, 9, 5.5, 5.5, C.rose, C.roseDeep, C.roseLight, C.darkPlum);
+  pc.ellipse(8, 9, 5.2, 2.0, C.cream);
   pc.disc(8, 9, 1.6, C.water);
   pc.px(5, 6, C.white);
   pc.px(6, 5, C.white);
@@ -98,13 +95,13 @@ function drawDecor(kind: string): PixelCanvas {
       pc.px(6, 7, C.skyLight);
       break;
     case 'pebble':
-      pc.ellipse(7, 12, 3, 2, C.greyDeep);
-      pc.ellipse(6.5, 11.5, 2.2, 1.3, C.greyLight);
-      pc.ellipse(11, 13, 1.6, 1.1, C.greyLight);
+      pc.shadedBlob(7, 12, 3, 2, C.lilacGrey, C.greyDeep, C.greyLight, C.darkPlum);
+      pc.shadedBlob(11, 13, 1.8, 1.2, C.greyLight, C.dusk, C.pale, C.greyDeep);
       break;
     case 'mushroom':
       pc.rect(7, 10, 3, 4, C.cream);
-      pc.ellipse(8, 9, 4, 2.6, C.ember);
+      pc.rect(9, 10, 1, 4, C.sandLight);
+      pc.shadedBlob(8, 9, 4, 2.6, C.ember, C.berry, C.orange, C.roseDeep);
       pc.px(6, 8, C.white);
       pc.px(9, 9, C.white);
       pc.px(10, 7, C.white);
@@ -249,21 +246,16 @@ function drawDecor(kind: string): PixelCanvas {
       break;
     // Habitat pieces.
     case 'rockPile':
-      pc.ellipse(8, 12, 6, 3, C.greyDeep);
-      pc.ellipse(6, 10, 3.5, 3, C.greyLight);
-      pc.ellipse(10.5, 9.5, 3, 2.6, C.greyLight);
-      pc.ellipse(8, 7, 2.6, 2.2, C.pale);
-      pc.dot(5, 9, C.pale);
-      pc.dot(11, 8.5, C.greyDeep);
+      pc.shadedBlob(8, 12, 6, 3, C.dusk, C.greyDeep, C.lilacGrey, C.darkPlum);
+      pc.shadedBlob(6, 10, 3.5, 3, C.lilacGrey, C.greyDeep, C.greyLight, C.plum);
+      pc.shadedBlob(10.5, 9.5, 3, 2.6, C.lilacGrey, C.greyDeep, C.greyLight, C.plum);
+      pc.shadedBlob(8, 7, 2.6, 2.2, C.greyLight, C.lilacGrey, C.pale, C.dusk);
       break;
     case 'thicket':
-      pc.ellipse(8, 11, 7, 4, C.deepGreen);
-      pc.ellipse(5, 9, 3.6, 3.2, C.forest);
-      pc.ellipse(11, 8.5, 3.6, 3.4, C.forest);
-      pc.ellipse(8, 6.5, 3, 2.8, C.leafDeep);
-      pc.dot(4, 7, C.leaf);
-      pc.dot(12, 6.5, C.leaf);
-      pc.dot(9, 4.5, C.leaf);
+      pc.shadedBlob(8, 11, 7, 4, C.forest, C.deepGreen, C.leaf, C.ink);
+      pc.shadedBlob(5, 9, 3.6, 3.2, C.leaf, C.forest, C.leafLight, C.deepGreen);
+      pc.shadedBlob(11, 8.5, 3.6, 3.4, C.leaf, C.forest, C.leafLight, C.deepGreen);
+      pc.shadedBlob(8, 6.5, 3, 2.8, C.leaf, C.leafDeep, C.sprout, C.forest);
       break;
     // Orchard trees and crop rows by stage.
     case 'treeStage0':

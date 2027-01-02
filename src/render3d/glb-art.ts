@@ -1,5 +1,10 @@
+import { isStreamSource, bindBundle, registerBundle } from './glb-stream';
+import { motionStep } from './lod-motion';
+import { registerGlb } from './glb-lod';
+import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import * as THREE from 'three';
 import { toonMaterial, TOON } from './art/creatures';
+import { applyEquipmentLoadout } from './armor-slots';
 import type { PoseName, Rigged } from './art/species';
 
 /**
@@ -32,19 +37,71 @@ const base = (): string => {
   }
 };
 
+let packages: Record<string, string> = {};
+let aliases: Record<string, string> = {};
+let remoteIds: Record<string, string> = {};
 let listed: Set<string> | null = null;
 let listing: Promise<void> | null = null;
 const loaded = new Map<string, State>();
 
-/** The species id of an `art:` look key (modifiers dropped), or null for any other look. */
+function glbUrl(filePath: string, id?: string): string {
+  const driveId = id ? remoteIds[id] : undefined;
+  const apiKey = import.meta.env?.VITE_GDRIVE_API_KEY as string | undefined;
+  if (driveId && apiKey) {
+    return `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveId)}?alt=media&key=${encodeURIComponent(apiKey)}`;
+  }
+  const remoteBase = import.meta.env?.VITE_ASSET_BASE_URL as string | undefined;
+  if (remoteBase) {
+    return `${remoteBase.replace(/\/$/, '')}/${filePath}`;
+  }
+  return `${base()}${filePath}`;
+}
+
+/** The species id of an `art:` look key, or an aliased human/variant/roster key from the manifest. */
 export function glbArtId(key: string): string | null {
-  if (!key.startsWith('art:')) return null;
-  const id = key.slice(4).split('~')[0] ?? '';
-  return id || null;
+  if (aliases[key]) return aliases[key]!;
+  // Strip modifier segments (`~parts:...`, `~mark:...`, etc.) while keeping `~npc:...` and `~outfit:...`.
+  const parts = key.split('~');
+  const baseWithRole =
+    parts[1]?.startsWith('npc:') || parts[1]?.startsWith('outfit:')
+      ? `${parts[0]}~${parts[1]}`
+      : (parts[0] ?? '');
+  if (aliases[baseWithRole]) {
+    const baseId = aliases[baseWithRole]!;
+    const rarityPart = parts.find((p) => p.startsWith('rarity:'));
+    const tier = rarityPart ? rarityPart.slice(7) : '';
+    if (tier && tier !== 'common' && listed?.has(`${baseId}_${tier}`)) return `${baseId}_${tier}`;
+    return baseId;
+  }
+  if (parts[0] && aliases[parts[0]]) {
+    const baseId = aliases[parts[0]]!;
+    const rarityPart = parts.find((p) => p.startsWith('rarity:'));
+    const tier = rarityPart ? rarityPart.slice(7) : '';
+    if (tier && tier !== 'common' && listed?.has(`${baseId}_${tier}`)) return `${baseId}_${tier}`;
+    return baseId;
+  }
+
+  if (key.startsWith('art:')) {
+    const id = (parts[0] ?? '').slice(4);
+    if (!id) return null;
+    const rarityPart = parts.find((p) => p.startsWith('rarity:'));
+    const tier = rarityPart ? rarityPart.slice(7) : '';
+    if (tier && tier !== 'common') {
+      const tieredKey = `${parts[0]}~rarity:${tier}`;
+      if (aliases[tieredKey]) return aliases[tieredKey]!;
+      const tieredId = `${id}_${tier}`;
+      if (listed?.has(tieredId)) return tieredId;
+    }
+    return id;
+  }
+  return null;
 }
 
 /** For tests and the dev console: say which ids have a model without fetching the manifest. */
 export function setGlbManifest(ids: readonly string[] | null): void {
+  packages = {};
+  aliases = {};
+  remoteIds = {};
   listed = ids ? new Set(ids) : null;
   listing = ids ? Promise.resolve() : null;
   loaded.clear();
@@ -60,8 +117,18 @@ function readManifest(): void {
   listing = (async () => {
     try {
       const r = await fetch(`${base()}models/manifest.json`, { cache: 'no-cache' });
-      const j = r.ok ? ((await r.json()) as { species?: unknown }) : null;
+      const j = r.ok
+        ? ((await r.json()) as {
+            species?: unknown;
+            lod?: Record<string, string>;
+            aliases?: Record<string, string>;
+            remoteIds?: Record<string, string>;
+          })
+        : null;
       const ids = Array.isArray(j?.species) ? j.species.filter((x) => typeof x === 'string') : [];
+      packages = j?.lod ?? {};
+      aliases = j?.aliases ?? {};
+      remoteIds = j?.remoteIds ?? {};
       listed = new Set(ids as string[]);
     } catch {
       listed = new Set();
@@ -72,15 +139,50 @@ function readManifest(): void {
 /** Parse a .glb (the loader is loaded on first use, so the Grove's chunk does not carry it). */
 export async function parseGlb(buf: ArrayBuffer): Promise<GlbArt> {
   const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const gltf = await new GLTFLoader().parseAsync(buf, '');
+  const loader = new GLTFLoader();
+  // Embedded GLB textures are blob URLs. Grove permits them as images, while
+  // ImageBitmapLoader fetches them as connections and the page blocks that.
+  loader.register((parser) => {
+    parser.textureLoader = new THREE.TextureLoader(loader.manager);
+    return { name: 'GroveEmbeddedImages' };
+  });
+  const gltf = await loader.parseAsync(buf, '');
   return { scene: gltf.scene, clips: gltf.animations };
+}
+
+export async function loadBundle(prefix: string) {
+  if (!/^[a-zA-Z0-9_-]{1,90}$/.test(prefix)) throw Error('Invalid LOD key');
+  let hash = '';
+  async function get(i: number) {
+    const response = await fetch(base() + 'models/lod/' + prefix + '_lod' + i + '.glb');
+    if (!response.ok) throw Error('LOD fetch ' + response.status);
+    const bytes = await response.arrayBuffer();
+    const json = new DataView(bytes).getUint32(12, true);
+    const meta = JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 20, json))).asset.extras
+      ?.groveLOD;
+    if (!meta?.master || meta.tier !== i || (hash && meta.master !== hash))
+      throw Error('Mismatched detail revision');
+    hash = meta.master;
+    return parseGlb(bytes);
+  }
+  const art = await get(3);
+  registerBundle(art.scene, prefix, 3, async (i) => (await get(i)).scene);
+  return art;
 }
 
 function load(id: string): void {
   loaded.set(id, 'pending');
   void (async () => {
     try {
-      const r = await fetch(`${base()}models/${encodeURIComponent(id)}.glb`);
+      if (packages[id]) {
+        try {
+          loaded.set(id, await loadBundle(packages[id]));
+          return;
+        } catch (e) {
+          console.warn('Loading approved fallback', id, e);
+        }
+      }
+      const r = await fetch(glbUrl('models/' + encodeURIComponent(id) + '.glb', id));
       if (!r.ok) throw new Error(`${r.status}`);
       loaded.set(id, await parseGlb(await r.arrayBuffer()));
     } catch (e) {
@@ -149,11 +251,11 @@ const SHADOW_EMBER = new THREE.Color('#e04a2b');
 
 /** A copy of the model with its own geometry, emissive accents, Shadow tinting, and the toon material. */
 function copyModel(src: THREE.Object3D, shadow: boolean): THREE.Object3D {
-  const copy = src.clone(true);
+  const copy = cloneRig(src);
   copy.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
-    m.geometry = m.geometry.clone();
+    if (!isStreamSource(src)) m.geometry = m.geometry.clone();
     const mats = Array.isArray(m.material) ? m.material : [m.material];
     const next = mats.map((x) => {
       const s = x as THREE.MeshStandardMaterial;
@@ -171,8 +273,13 @@ function copyModel(src: THREE.Object3D, shadow: boolean): THREE.Object3D {
         emissiveIntensity: s.emissiveIntensity ?? 1,
         emissiveMap: s.emissiveMap ?? null,
         vertexColors: !!s.vertexColors,
-        roughness: TOON.on ? 1 : (s.roughness ?? 0.85),
-        metalness: TOON.on ? 0 : (s.metalness ?? 0),
+        normalMap: s.normalMap,
+        normalScale: s.normalScale?.clone(),
+        roughnessMap: s.roughnessMap,
+        metalnessMap: s.metalnessMap,
+        roughness: s.roughness ?? 0.85,
+        metalness: s.metalness ?? 0,
+        specularIntensity: (s as THREE.MeshPhysicalMaterial).specularIntensity ?? 0.5,
         transparent: false,
         side: s.side,
       });
@@ -194,6 +301,7 @@ export function glbRig(art: GlbArt, name: string): Rigged {
   const pivot = new THREE.Group();
   root.add(pivot);
   const model = copyModel(art.scene, name.includes('~shadow'));
+  if (!bindBundle(root, art.scene, model)) registerGlb(root, art.scene, model);
   pivot.add(model);
   const bones: Record<string, THREE.Group> = {};
   model.traverse((o) => {
@@ -205,6 +313,7 @@ export function glbRig(art: GlbArt, name: string): Rigged {
   let action: THREE.AnimationAction | null = null;
   let pose: PoseName = 'idle';
   let last = -1;
+  let forcePose = true;
   let yawFrom = 0;
   let yawTo = 0;
   let turnAt = -1;
@@ -232,8 +341,12 @@ export function glbRig(art: GlbArt, name: string): Rigged {
     lookAt: null,
     strideLength: 0.6,
     stridePeriod: 0.6,
+    setEquipment: (loadout) => {
+      applyEquipmentLoadout(model, loadout);
+    },
     setPose: (p) => {
       if (p === pose) return;
+      forcePose = true;
       pose = p;
       play(p);
     },
@@ -251,6 +364,8 @@ export function glbRig(art: GlbArt, name: string): Rigged {
     },
     animate: (t) => {
       if (!Number.isFinite(t)) return;
+      if (!forcePose && last >= 0 && t > last && t - last < motionStep(root, pose)) return;
+      forcePose = false;
       const dt = last < 0 ? 0 : Math.max(0, Math.min(0.1, t - last));
       last = t;
       now = t;

@@ -183,6 +183,7 @@ function bowl(): Raster {
   const r = begin(22, 14);
   r.ellipse(11, 8, 9, 4.5, hex('#5d4f43'));
   r.ellipse(11, 6, 8, 3.6, hex('#8c7b69'));
+  r.ellipse(9.5, 5.5, 5.5, 2.5, hex('#ab9884'));
   r.ellipse(11, 6, 6, 2.4, hex('#3d352f'));
   return finish(r);
 }

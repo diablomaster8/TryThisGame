@@ -45,7 +45,7 @@ function plank(r: Raster, x0: number, x1: number, y: number, t: number, salt: nu
   }
 }
 
-/** One mushroom: a stem and a domed cap, spotted when `spots`. */
+/** One mushroom: a stem and a domed cap with 3-step shading, spotted when `spots`. */
 function mushroom(r: Raster, x: number, base: number, s: number, cap: RGB, spots: boolean): void {
   r.rect(x - s * 0.3, base - s * 1.4, s * 0.6 + 1, s * 1.4, hex('#efe6d2'));
   r.rect(x - s * 0.3, base - s * 1.4, 1, s * 1.4, hex('#c9bfa8'));
@@ -53,7 +53,8 @@ function mushroom(r: Raster, x: number, base: number, s: number, cap: RGB, spots
   for (let yy = -s; yy <= 0; yy++)
     for (let xx = -s * 1.1; xx <= s * 1.1; xx++) {
       if ((xx / (s * 1.1)) ** 2 + (yy / s) ** 2 > 1) continue;
-      r.set(x + xx, cy + yy, shade(cap, 0.75 + (-yy / s) * 0.4 - (xx / s) * 0.1));
+      const lit = 0.72 + (-yy / s) * 0.45 - (xx / s) * 0.18;
+      r.set(x + xx, cy + yy, shade(cap, Math.min(1.35, lit)));
     }
   if (spots) {
     r.set(x - s * 0.4, cy - s * 0.5, hex('#fff6e8'));

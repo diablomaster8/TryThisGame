@@ -1960,7 +1960,15 @@ export class Grove3dScene {
     if (home) this.puffFlightZones(world);
     this.villageSquare.update(world, home);
     this.garden.update(world, standHeight, nowMs, home);
-    this.glbProps.update(this.time.value, this.drawnDay.darkness, home, this.reduceMotion);
+    this.glbProps.update(
+      this.time.value,
+      this.drawnDay.darkness,
+      home,
+      this.reduceMotion,
+      this.camera,
+      this.canvasSizer ? this.canvasCssH : this.canvas.clientHeight,
+      this.governor.geoLevel,
+    );
     const run = this.location === 'dungeon' ? world.dungeon : null;
     // Last frame's camera is close enough to judge which walls stand in the way.
     const party = run

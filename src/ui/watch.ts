@@ -181,7 +181,7 @@ export function mountWatch(
             w,
             h,
             WATCH.chipPx / 2 + WATCH.edgePad,
-            WATCH.chipPx / 2 + WATCH.barPad,
+            Math.max(WATCH.chipPx / 2 + WATCH.barPad, 112),
             WATCH.chipPx / 2 + WATCH.barPad,
           ),
           d: Math.hypot(p.x, p.y),
@@ -190,6 +190,20 @@ export function mountWatch(
     }
     for (const [id, b] of dreams) if (!dreaming.has(id)) b.hidden = true;
     const shown = [...wanted.values()].sort((a, b) => a.d - b.d).slice(0, WATCH.maxChips);
+    const minGap = WATCH.chipPx + 8;
+    for (let i = 1; i < shown.length; i++) {
+      for (let j = 0; j < i; j++) {
+        const a = shown[j]!.at;
+        const b = shown[i]!.at;
+        if (Math.hypot(b.x - a.x, b.y - a.y) < minGap) {
+          if (Math.abs(b.x - w / 2) > Math.abs(b.y - h / 2)) {
+            b.y = a.y + (b.y >= a.y ? minGap : -minGap);
+          } else {
+            b.x = a.x + (b.x >= a.x ? minGap : -minGap);
+          }
+        }
+      }
+    }
     const keep = new Set(shown.map((s) => s.n.id));
     for (const [id, c] of chips) c.hidden = !keep.has(id);
     for (const s of shown) {

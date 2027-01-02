@@ -60,29 +60,47 @@ function person(
   r.rect(15, 14, 2, 8, shade(shirt, 0.8));
   r.rect(3, 22, 2, 2, skin);
   r.rect(15, 22, 2, 2, skin);
-  r.disc(10, 8, 4.6, skin);
+  r.disc(10, 8, 4.6, shade(skin, 0.82));
+  r.disc(9.4, 7.4, 4.0, skin);
+  r.disc(8.5, 6.5, 1.6, mix(skin, [1, 1, 1], 0.25));
   r.rect(5, 4, 10, 3, hair);
   r.rect(5, 7, 2, 4, hair);
-  r.rect(13, 7, 2, 4, hair);
+  r.rect(13, 7, 2, 4, shade(hair, 0.78));
   r.set(8, 8, hex('#2a2030'));
   r.set(12, 8, hex('#2a2030'));
   const style = look?.hatStyle ?? 'sun';
   if (style !== 'none') {
-    if (style === 'sun') r.rect(2, 4, 16, 2, hat);
+    if (style === 'sun') {
+      r.rect(2, 4, 16, 2, hat);
+      r.rect(2, 4, 10, 1, mix(hat, [1, 1, 1], 0.22));
+    }
     r.rect(5, 1, 10, style === 'band' ? 2 : 4, hat);
+    r.rect(5, 1, 6, 1, mix(hat, [1, 1, 1], 0.25));
   }
   return finish(r);
 }
 
 function stall(awning: RGB, goods: RGB[]): Raster {
   const r = begin(44, 40);
-  for (let x = 0; x < 44; x += 6) r.rect(x, 4, 6, 9, (x / 6) % 2 ? hex('#f4ecd8') : awning);
-  r.rect(0, 13, 44, 1, shade(awning, 0.6));
+  for (let y = 4; y < 13; y++) {
+    const t = (y - 4) / 9;
+    for (let x = 0; x < 44; x += 6) {
+      const base = (x / 6) % 2 ? hex('#f4ecd8') : awning;
+      r.rect(x, y, 6, 1, shade(base, 1.12 - t * 0.22));
+    }
+  }
+  r.rect(0, 13, 44, 1, shade(awning, 0.55));
   r.rect(3, 13, 2, 26, hex('#6a4a2c'));
   r.rect(39, 13, 2, 26, hex('#6a4a2c'));
   r.rect(2, 26, 40, 13, hex('#8a5a32'));
   r.rect(2, 26, 40, 2, hex('#b07c34'));
-  goods.forEach((g, i) => r.disc(9 + i * 9, 23, 3.4, g));
+  r.rect(2, 26, 40, 1, hex('#d9a76a'));
+  goods.forEach((g, i) => {
+    const gx = 9 + i * 9;
+    r.disc(gx, 23, 3.4, shade(g, 0.72));
+    r.disc(gx - 0.5, 22.5, 2.8, g);
+    r.set(gx - 1.5, 21.5, mix(g, [1, 1, 1], 0.45));
+  });
   return finish(r);
 }
 

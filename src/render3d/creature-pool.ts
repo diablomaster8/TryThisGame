@@ -30,6 +30,7 @@ import { SculptFarm } from './sculpt-farm';
 import { qualityForRes } from './sculpt-res';
 import { stubOnce } from './stubs';
 import { POOL_SHED } from '../config/tuning-more/perf-heap-pool';
+import { rarityOf } from '../render/rarity';
 import { glbFor, glbRig } from './glb-art';
 
 /**
@@ -88,7 +89,9 @@ export function nubbinLook(n: Nubbin): Look {
     // Lane F r11 (EVO): the Radiant top stage and a single's juvenile look have their own art.
     const artId = nubbinArtId(n);
     const art = speciesArt(artId);
-    if (art) return { key: `art:${artId}${shade}`, height: GROVE3D.nubbinHeight * art.size };
+    const tier = rarityOf(n);
+    const rarityMod = tier === 'common' ? '' : `~rarity:${tier}`;
+    if (art) return { key: `art:${artId}${rarityMod}${shade}`, height: GROVE3D.nubbinHeight * art.size };
     stubOnce(`species:${n.species}`, 'no recipe; drawn as the base Nubbin');
     return { key: `nubbin${shade}`, height };
   }

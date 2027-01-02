@@ -426,6 +426,8 @@ export const EXPRESSIONS: Record<PoseName, SpeciesExpression> = {
 export interface Rigged extends Creature {
   setPose(pose: PoseName): void;
   bones: Record<string, THREE.Group>;
+  /** Modular WoW-style armor/equipment slot toggle & tinting (optional). */
+  setEquipment?: (loadout: import('../armor-slots').EquipmentLoadout | null) => void;
   /** Set by the stage: ground height at a world x,z, so the body follows the slope. */
   ground?: (x: number, z: number) => number;
   /**

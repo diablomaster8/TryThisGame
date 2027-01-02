@@ -84,6 +84,45 @@ export class PixelCanvas {
     this.ellipse(cx, cy, r, r, paletteIndex);
   }
 
+  /**
+   * 3-to-4-step directional shaded ellipse (top-left light, cool bottom-right shadow),
+   * keeping all edges crisp on the indexed palette without orphan noise pixels.
+   */
+  shadedBlob(
+    cx: number,
+    cy: number,
+    rx: number,
+    ry: number,
+    base: number,
+    shade = shadeOf(base),
+    light = lightOf(base),
+    deep = shadeOf(shade),
+  ): void {
+    if (rx <= 0 || ry <= 0) return;
+    if (rx < 2.5 || ry < 2.5) {
+      this.ellipse(cx, cy, rx, ry, shade);
+      this.ellipse(cx - 0.3, cy - 0.4, Math.max(0.6, rx - 0.5), Math.max(0.6, ry - 0.5), base);
+      return;
+    }
+    if (rx >= 4.5 && ry >= 4) {
+      this.ellipse(cx, cy, rx, ry, deep);
+      this.ellipse(cx - 0.4, cy - 0.5, rx - 0.4, ry - 0.4, shade);
+      this.ellipse(cx - 0.7, cy - 0.9, rx - 1.1, ry - 1.1, base);
+    } else {
+      this.ellipse(cx, cy, rx, ry, shade);
+      this.ellipse(cx - 0.5, cy - 0.6, rx - 0.6, ry - 0.6, base);
+    }
+    if (light !== base) {
+      this.ellipse(
+        cx - rx * 0.34,
+        cy - ry * 0.36,
+        Math.max(1, rx * 0.36),
+        Math.max(0.8, ry * 0.3),
+        light,
+      );
+    }
+  }
+
   ellipse(cx: number, cy: number, rx: number, ry: number, paletteIndex: number): void {
     if (rx <= 0 || ry <= 0) return;
     cx *= PX;

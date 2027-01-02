@@ -43,7 +43,7 @@ export const TERRAIN_TEXT: Record<TerrainKind, { icon: string; name: string; blu
   shade: { icon: '🌑', name: 'Shade', blurb: 'Moon moves deepen; keeps eyes brave.' },
   crystal: { icon: '💎', name: 'Crystal', blurb: 'Throws back a quarter of splashes.' },
   tree: { icon: '🌳', name: 'Fruit tree', blurb: 'Shake it to drop a fruit.' },
-  wall: { icon: '🪨', name: 'Rock', blurb: 'Nobody gets through.' },
+  wall: { icon: '⛰️', name: 'Rock', blurb: 'Nobody gets through.' },
   plot: { icon: '🥕', name: 'Crop plot', blurb: 'Keep foes off it.' },
   exit: { icon: '🚪', name: 'Way out', blurb: 'Where the lost one is going.' },
 };

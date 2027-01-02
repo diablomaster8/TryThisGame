@@ -137,7 +137,8 @@ export class MiniStage {
    * Link every program the stage needs before its first frame, against the composer's
    * target as the Grove does (a program linked for the canvas is not the one used).
    */
-  compile(objects: THREE.Object3D[] = [this.scene]): Promise<unknown> {
+  async compile(objects: THREE.Object3D[] = [this.scene]): Promise<unknown> {
+    await this.sky.whenReady();
     const prev = this.renderer.getRenderTarget();
     this.renderer.setRenderTarget(this.composer.readBuffer);
     const done = objects.map((o) => this.renderer.compileAsync(o, this.camera, this.scene));
@@ -154,6 +155,8 @@ export class MiniStage {
     this.bursts.update(nowMs, dt, ground);
     // The Grove's governor runs the shared renderer's scale through races and runs too.
     this.host.governRenderScale(this.composer, interval);
+    // Ensure Grove's cave/strained shadow-map pause doesn't starve minigame shadows.
+    this.renderer.shadowMap.autoUpdate = true;
     // The Grove turns `info.autoReset` off so the debug panel sums every pass; reset per frame.
     this.renderer.info.reset();
     this.composer.render();
@@ -517,6 +520,7 @@ export class MiniStage {
   dispose(): void {
     this.worldMerge.dispose();
     for (const [rig, key] of this.rigs) {
+      this.scene.remove(rig.group);
       rig.group.visible = true;
       this.pool.release(key, rig);
     }

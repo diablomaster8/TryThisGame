@@ -1,6 +1,6 @@
 import type { ChaoPose } from './chao';
 import type { Anchors, CreatureSpec } from './creature';
-import { C } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -179,10 +179,9 @@ function drawOne(
           : v === 'side'
             ? [backX, tTop]
             : [a.headCx - (v === 'quarter' ? 2 : 0), top - 1];
-      pc.disc(x, y, r, c);
+      pc.shadedBlob(x, y, r, r, c, shadeOf(c), lightOf(c));
       pc.line(x - 1, y - r + 1, x - 2, y + r - 2, c2);
       pc.line(x + 2, y - r + 1, x + 2, y + r - 2, c2);
-      pc.px(x - 1, y - r + 1, C.mint);
       break;
     }
     case 'bud': {
@@ -198,7 +197,7 @@ function drawOne(
         pc.tri(x, y + 2, x + d * (r + 5), y + 1, x + d * (r + 3), y + 5, c2);
         pc.tri(x, y + 1, x + d * (r + 4), y - 3, x + d * (r + 1), y + 3, c2);
       }
-      pc.ellipse(x, y - 1, r * 0.8, r, c);
+      pc.shadedBlob(x, y - 1, r * 0.8, r, c, shadeOf(c), lightOf(c));
       pc.tri(x - 2, y - r + 1, x + 2, y - r + 1, x, y - r - 3, c);
       pc.line(x, y - r - 1, x, y + 1, C.rose);
       break;
@@ -225,13 +224,14 @@ function drawOne(
       break;
     }
     case 'backShell': {
+      const shellRy = hasBody ? a.bodyRy : a.headRy * 0.7;
       if (v === 'back') {
-        pc.ellipse(tx, ty, trx + 2, (hasBody ? a.bodyRy : a.headRy * 0.7) + 1, c2);
-        pc.ellipse(tx, ty, trx + 1, hasBody ? a.bodyRy : a.headRy * 0.7, c);
+        pc.ellipse(tx, ty, trx + 2, shellRy + 1, c2);
+        pc.shadedBlob(tx, ty, trx + 1, shellRy, c, shadeOf(c), lightOf(c));
         pc.line(tx, ty - 3, tx, ty + 3, c2);
         pc.line(tx - 3, ty, tx + 3, ty, c2);
       } else if (v === 'side') {
-        pc.ellipse(backX + 1, ty, 3.5 * s, (hasBody ? a.bodyRy : a.headRy * 0.7) + 1, c);
+        pc.shadedBlob(backX + 1, ty, 3.5 * s, shellRy + 1, c, shadeOf(c), lightOf(c));
         pc.line(backX + 3, ty - 4, backX + 3, ty + 4, c2);
       } else {
         // A rim either side of the body.

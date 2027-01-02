@@ -3,6 +3,7 @@
   --hud-fg: #fff1c9;
   --hud-bg: rgba(13, 10, 26, 0.55);
   --hud-border: rgba(255, 241, 201, 0.35);
+  --accent: #f2d34c;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -865,6 +866,7 @@ button,
 .modal {
   position: absolute;
   inset: 0;
+  z-index: 35;
   display: flex;
   align-items: center;
   justify-content: center;

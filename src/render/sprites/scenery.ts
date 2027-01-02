@@ -27,14 +27,14 @@ export type SceneryKind =
 
 const S = SCENERY_SIZE;
 
-/** A canopy lobe: dark base, mid tone, light cap with a highlight cluster. */
+/** A canopy lobe: 4-step volumetric leaf cluster with top-left sunlit crown. */
 function lobe(pc: PixelCanvas, cx: number, cy: number, r: number, light = true): void {
-  pc.ellipse(cx, cy + r * 0.25, r, r * 0.8, C.leafDeep);
-  pc.ellipse(cx, cy, r * 0.95, r * 0.8, C.leaf);
+  pc.ellipse(cx + 0.5, cy + r * 0.28, r, r * 0.82, C.deepGreen);
+  pc.ellipse(cx, cy + r * 0.12, r * 0.96, r * 0.8, C.leafDeep);
+  pc.ellipse(cx - 0.4, cy - 0.2, r * 0.88, r * 0.74, C.leaf);
   if (light) {
-    pc.ellipse(cx - r * 0.25, cy - r * 0.3, r * 0.55, r * 0.42, C.leafLight);
-    pc.dot(cx - r * 0.45, cy - r * 0.55, C.sprout);
-    pc.dot(cx - r * 0.2, cy - r * 0.65, C.sprout);
+    pc.ellipse(cx - r * 0.24, cy - r * 0.28, r * 0.56, r * 0.44, C.leafLight);
+    pc.ellipse(cx - r * 0.34, cy - r * 0.42, Math.max(1, r * 0.24), Math.max(0.8, r * 0.18), C.sprout);
   }
 }
 
@@ -125,7 +125,7 @@ function drawBush(variant: 1 | 2): PixelCanvas {
   return pc;
 }
 
-/** Plaster walls with beams, a tiled roof with rows, a door and windows. */
+/** Plaster walls with beams, eave shadow, a tiled roof with rows, and sunlit left edge. */
 function house(
   pc: PixelCanvas,
   x0: number,
@@ -138,15 +138,17 @@ function house(
   beam: number,
   roofH: number,
 ): void {
-  // Walls.
+  // Walls with subtle right-side shade and eave cast shadow.
   pc.rect(x0, y0 + roofH, w, h - roofH, wall);
+  pc.rect(x0 + w - 4, y0 + roofH, 4, h - roofH, C.sandDeep);
+  pc.rect(x0, y0 + roofH, w, 2, beam);
   pc.rect(x0, y0 + roofH, 1, h - roofH, beam);
   pc.rect(x0 + w - 1, y0 + roofH, 1, h - roofH, beam);
   pc.rect(x0, y0 + h - 1, w, 1, beam);
   for (let x = x0 + 6; x < x0 + w - 4; x += 8) pc.thinLine(x, y0 + roofH, x, y0 + h - 1, beam);
-  pc.rect(x0, y0 + roofH, w, 1, beam);
-  // Roof: a wide trapezoid with tile rows, lighter on the lit side.
+  // Roof: a wide trapezoid with tile rows, lighter on the top-left lit slope.
   pc.tri(x0 - 3, y0 + roofH, x0 + w + 3, y0 + roofH, x0 + w / 2, y0 - 2, roof);
+  pc.tri(x0 + w / 2, y0 - 2, x0 + w + 3, y0 + roofH, x0 + w / 2, y0 + roofH, roofShade);
   pc.rect(x0 - 3, y0 + roofH - 2, w + 6, 3, roofShade);
   for (let y = y0 + 2; y < y0 + roofH; y += 3) {
     const inset = ((y0 + roofH - y) / (roofH + 2)) * (w / 2 + 3);

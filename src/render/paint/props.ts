@@ -38,6 +38,7 @@ export function tree(
   size: number,
   tones = LEAF,
 ): void {
+  groundShadow(r, x + 2, base + 1, 18 * size, 5 * size, 21);
   const tips: Array<[number, number, number]> = [];
   const twigs: Array<[number, number, number, number]> = [];
   const queue: Branch[] = [
@@ -94,58 +95,93 @@ export function tree(
     }
   }
   const cloud = [
-    ...tips.map(([tx, ty]) => [tx, ty, 16 * size] as const),
-    ...twigs.filter((t) => t[3] >= 3).map(([tx, ty]) => [tx, ty, 11 * size] as const),
+    ...tips.map(([tx, ty]) => [tx, ty, 17 * size] as const),
+    ...twigs.filter((t) => t[3] >= 3).map(([tx, ty]) => [tx, ty, 13 * size] as const),
   ];
-  const minY = Math.min(...cloud.map((c) => c[1]));
-  const maxY = Math.max(...cloud.map((c) => c[1]));
-  for (const [cx, cy, rad] of cloud) {
-    const dabs = Math.round(rad * rad * 0.9);
-    for (let i = 0; i < dabs; i++) {
-      const a = rng.float(0, Math.PI * 2);
-      const d = Math.sqrt(rng.float(0, 1)) * rad;
-      const px = cx + Math.cos(a) * d;
-      const py = cy + Math.sin(a) * d * 0.9;
-      if (fbm(px / 9, py / 9, 3, 24) < 0.42 + (d / rad) * 0.25) continue;
-      const height = 1 - (py - minY) / Math.max(1, maxY - minY);
-      const lightness = clamp01(
-        0.25 +
-          height * 0.55 +
-          (fbm(px / 5, py / 5, 2, 25) - 0.5) * 0.9 -
-          (Math.cos(a) * d) / (rad * 4),
-      );
-      const k = Math.min(tones.length - 1, Math.floor(lightness * tones.length));
-      r.ellipse(px, py, 1.4 + rng.float(0, 0.8), 1.1, tones[k]!, 0.9);
+  const minY = Math.min(...cloud.map((c) => c[1] - c[2]));
+  const maxY = Math.max(...cloud.map((c) => c[1] + c[2]));
+  // Lush, overlapping volumetric leaf clusters (no sparse confetti holes):
+  // 1) deep shadow canopy base, 2) mid-green rounded clusters, 3) top-left sunlit leaf crowns.
+  const cluster = (cx: number, cy: number, rad: number, salt: number) => {
+    const rx = rad;
+    const ry = rad * 0.84;
+    for (let yy = Math.floor(-ry - 2); yy <= Math.ceil(ry + 2); yy++) {
+      for (let xx = Math.floor(-rx - 2); xx <= Math.ceil(rx + 2); xx++) {
+        const px = cx + xx;
+        const py = cy + yy;
+        const a = Math.atan2(yy / ry, xx / rx);
+        const edge = (fbm(Math.cos(a) * 2.2 + salt, Math.sin(a) * 2.2, 2, salt) - 0.5) * 0.34;
+        const d = Math.hypot(xx / rx, yy / ry) - edge;
+        if (d > 1) continue;
+        const height = clamp01(1 - (py - minY) / Math.max(1, maxY - minY));
+        const dirLit = clamp01(0.52 - (xx / rx) * 0.28 - (yy / ry) * 0.42);
+        const leafTex = (fbm(px / 5.5, py / 5.5, 2, salt + 3) - 0.5) * 0.38;
+        const lightness = clamp01(0.18 + height * 0.38 + dirLit * 0.42 + leafTex);
+        const k = Math.min(tones.length - 1, Math.floor(lightness * tones.length));
+        r.set(px, py, tones[k]!);
+      }
+    }
+  };
+  // Draw lower/outer clusters first, then upper/central sunlit crowns on top.
+  const sorted = [...cloud].sort((a, b) => b[1] - a[1]);
+  for (let i = 0; i < sorted.length; i++) {
+    const [cx, cy, rad] = sorted[i]!;
+    cluster(cx, cy, rad, 24 + i * 7);
+  }
+  // Crisp sunlit leaf-crown highlights on the upper-left of the top clusters.
+  for (const [cx, cy, rad] of sorted.slice(-Math.max(3, Math.floor(sorted.length / 2)))) {
+    const hx = cx - rad * 0.25;
+    const hy = cy - rad * 0.28;
+    const hr = Math.max(3, rad * 0.42);
+    for (let yy = -hr; yy <= hr; yy++) {
+      for (let xx = -hr; xx <= hr; xx++) {
+        if (Math.hypot(xx, yy) > hr) continue;
+        if (fbm((hx + xx) / 4, (hy + yy) / 4, 2, 29) > 0.46) {
+          const k = tones.length - 1 - (Math.hypot(xx, yy) > hr * 0.6 ? 1 : 0);
+          r.set(hx + xx, hy + yy, tones[Math.max(0, k)]!);
+        }
+      }
     }
   }
 }
 
 export function bush(r: Raster, rng: Rng, x: number, base: number, s = 1, tones = LEAF): void {
-  for (let i = 0; i < 1400 * s; i++) {
-    const a = rng.float(0, Math.PI * 2);
-    const d = Math.sqrt(rng.float(0, 1)) * 22 * s;
-    const px = x + Math.cos(a) * d;
-    const py = base - 11 * s + Math.sin(a) * d * 0.6;
-    if (fbm(px / 8, py / 8, 3, 27) < 0.38 + (d / (22 * s)) * 0.3) continue;
-    const lightness = clamp01(
-      0.35 -
-        (Math.sin(a) * d) / (30 * s) -
-        (Math.cos(a) * d) / (60 * s) +
-        (fbm(px / 4, py / 4, 2, 28) - 0.5) * 0.8,
-    );
-    const k = Math.min(tones.length - 1, Math.floor(lightness * tones.length));
-    r.ellipse(px, py, 1.3 + rng.float(0, 0.6), 1, tones[k]!, 0.9);
+  const lobes: Array<[number, number, number]> = [
+    [x - 10 * s, base - 8 * s, 11 * s],
+    [x + 10 * s, base - 8 * s, 11 * s],
+    [x, base - 12 * s, 13 * s],
+  ];
+  for (let li = 0; li < lobes.length; li++) {
+    const [cx, cy, rad] = lobes[li]!;
+    const rx = rad;
+    const ry = rad * 0.72;
+    for (let yy = Math.floor(-ry - 2); yy <= Math.ceil(ry + 2); yy++) {
+      for (let xx = Math.floor(-rx - 2); xx <= Math.ceil(rx + 2); xx++) {
+        const a = Math.atan2(yy / ry, xx / rx);
+        const edge = (fbm(Math.cos(a) * 2 + li, Math.sin(a) * 2, 2, 27) - 0.5) * 0.3;
+        if (Math.hypot(xx / rx, yy / ry) - edge > 1) continue;
+        const lit = clamp01(
+          0.32 -
+            (yy / ry) * 0.38 -
+            (xx / rx) * 0.24 +
+            (fbm((cx + xx) / 4.5, (cy + yy) / 4.5, 2, 28) - 0.5) * 0.4,
+        );
+        const k = Math.min(tones.length - 1, Math.floor(lit * tones.length));
+        r.set(cx + xx, cy + yy, tones[k]!);
+      }
+    }
   }
   for (let i = 0; i < 6; i++) {
-    const px = x + rng.float(-16, 16) * s;
-    const py = base - 12 * s + rng.float(-8, 4) * s;
+    const px = x + rng.float(-14, 14) * s;
+    const py = base - 11 * s + rng.float(-6, 3) * s;
     r.disc(px, py, 1.5, hex('#e04a6a'));
     r.set(px - 1, py - 1, hex('#ff9ab8'));
   }
 }
 
-/** A rock: a blob displaced by ridged noise, shaded by a guessed normal, mossy below. */
+/** A rock: faceted stone planes with top-left highlight, cool shadow, and moss below. */
 export function rock(r: Raster, x: number, y: number, rx: number, ry: number, salt: number): void {
+  groundShadow(r, x + 1, y + ry * 0.7, rx * 1.05, ry * 0.45, salt + 9);
   for (let yy = -ry - 4; yy <= ry + 4; yy++) {
     for (let xx = -rx - 4; xx <= rx + 4; xx++) {
       const a = Math.atan2(yy / ry, xx / rx);
@@ -153,10 +189,12 @@ export function rock(r: Raster, x: number, y: number, rx: number, ry: number, sa
       const rr = Math.hypot(xx / rx, yy / ry) - disp;
       if (rr > 1) continue;
       const crease = ridged(xx / 5 + salt, yy / 5, 3, salt + 1);
-      const lit = clamp01(0.6 - (xx / rx) * 0.3 - (yy / ry) * 0.45);
-      let c = mix(hex('#4a4a56'), hex('#9c9ca8'), lit);
-      c = mix(c, hex('#2e2e38'), crease * 0.45);
-      if (fbm(xx / 4, yy / 4, 2, salt + 2) > 0.62 && yy > 0) c = mix(c, hex('#5f8a3a'), 0.5);
+      const rawLit = clamp01(0.66 - (xx / rx) * 0.34 - (yy / ry) * 0.5);
+      // Quantize into 4 crisp stone planes for pixel-art readability.
+      const lit = Math.floor(rawLit * 4) / 3;
+      let c = mix(hex('#444656'), hex('#c8c9d6'), lit);
+      c = mix(c, hex('#2a2a36'), crease * 0.36);
+      if (fbm(xx / 4, yy / 4, 2, salt + 2) > 0.62 && yy > 0) c = mix(c, hex('#5f8a3a'), 0.52);
       r.set(x + xx, y + yy, c);
     }
   }
@@ -213,10 +251,11 @@ export function fencePost(r: Raster, rng: Rng, x: number, base: number): void {
 }
 
 export function lanternPost(r: Raster, x: number, base: number, lit: boolean): void {
-  for (let i = 0; i < 32; i++) {
-    const t = i / 32;
-    stamp(r, x + (vnoise(t * 3, 9, 50) - 0.5) * 2, base - i, 1.2, hex('#2a2030'));
-  }
+  // Crisp iron post with top-left specular edge and base footing.
+  r.rect(x - 1, base - 32, 3, 32, hex('#2a2030'));
+  r.rect(x - 1, base - 32, 1, 32, hex('#585468'));
+  r.rect(x - 3, base - 3, 7, 3, hex('#3a3244'));
+  r.rect(x - 3, base - 3, 5, 1, hex('#6a647a'));
   r.rect(x - 5, base - 38, 11, 10, hex('#3a2a30'));
   // Lit: a bright glass with a white core and a flame bead. Out: dull cold glass with a
   // dark wick (H3), so a lamp that has gone out reads as out by shape and brightness.
@@ -228,6 +267,7 @@ export function lanternPost(r: Raster, x: number, base: number, lit: boolean): v
     r.rect(x, base - 36, 1, 5, hex('#3a3646'));
   }
   r.tri(x - 7, base - 38, x + 8, base - 38, x + 0.5, base - 44, hex('#2a2030'));
+  r.line(x - 6, base - 38, x + 0.5, base - 44, hex('#585468'));
 }
 
 export function well(r: Raster, x: number, y: number): void {
@@ -240,14 +280,15 @@ export function well(r: Raster, x: number, y: number): void {
       if (rr > 1) continue;
       const inner = Math.hypot(xx / 10, (yy + 6) / 4);
       if (inner < 1) {
-        r.set(x + xx, y + yy, mix(hex('#121a30'), hex('#2b3f6a'), fbm(xx / 4, yy / 4, 2, 55)));
+        r.set(x + xx, y + yy, mix(hex('#121a30'), hex('#3a5f9e'), fbm(xx / 4, yy / 4, 2, 55)));
         continue;
       }
       const cell = Math.floor((xx + 40) / 6) + Math.floor((yy + 20) / 4) * 13;
       const edge = ridged(xx / 3, yy / 3, 2, 56) > 0.8;
-      let c = mix(hex('#6f6f7a'), hex('#b4b4bf'), vnoise(cell, 4, 57));
+      let c = mix(hex('#6f6f7a'), hex('#c4c4cf'), vnoise(cell, 4, 57));
       if (edge) c = hex('#45454f');
       if (yy > 0) c = shade(c, 0.75);
+      if (yy < -6 && xx < 0) c = shade(c, 1.12);
       r.set(x + xx, y + yy, c);
     }
   }

@@ -291,15 +291,30 @@ export function toonShader(
 
 /** Turn a plain physical material (an eye, a lid, a lip) into a flat toon surface. */
 export function toonMaterial(m: THREE.MeshPhysicalMaterial): THREE.MeshPhysicalMaterial {
-  m.roughness = 1;
-  m.clearcoat = 0;
-  m.sheen = 0;
-  m.specularIntensity = 0;
+  const detail = !!(m.normalMap || m.roughnessMap || m.metalnessMap);
+  if (!detail) {
+    m.roughness = 1;
+    m.clearcoat = 0;
+    m.sheen = 0;
+    m.specularIntensity = 0;
+  } else {
+    m.roughness = Math.max(0.22, m.roughness);
+    m.specularIntensity = Math.min(m.specularIntensity, 0.82);
+  }
   const { rim, sky } = TOON;
-  m.onBeforeCompile = (shader) => toonShader(shader, rim, sky);
+  m.onBeforeCompile = (shader) => {
+    toonShader(shader, rim, sky);
+    if (detail) {
+      shader.fragmentShader = shader.fragmentShader
+        .replace('reflectedLight.directSpecular = vec3( 0.0 );',
+          'reflectedLight.directSpecular = min(reflectedLight.directSpecular, vec3(0.46)) * (1.0 - smoothstep(0.52, 0.94, roughnessFactor));')
+        .replace('#include <roughnessmap_fragment>',
+          '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor, 0.21, 1.0);');
+    }
+  };
   // Every toon patch has the same function text, so three would share one program between
   // rims; the key keeps them apart.
-  m.customProgramCacheKey = () => `toon|${rim}|${sky}`;
+  m.customProgramCacheKey = () => `toon|${rim}|${sky}|${detail ? 1 : 0}`;
   return m;
 }
 

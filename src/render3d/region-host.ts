@@ -1,7 +1,7 @@
 import type { ReadonlyWorld } from '../render/readonly-world';
 import * as THREE from 'three';
 import type { RegionId } from '../config/regions';
-import type { LayoutChunk, RegionLayout } from '../config/region-layout';
+import { terraceHeight, type LayoutChunk, type RegionLayout } from '../config/region-layout';
 import { REGION_BORDER, REGION_CACHE } from '../config/tuning-more/world-region-engine';
 import { WORLD_STREAM } from '../config/tuning-world';
 import { ActiveChunks, ChunkLRU, chunkKey, type ChunkCoord } from '../render/chunks';
@@ -15,6 +15,8 @@ import {
 } from '../sim/region-walk';
 import type { Vec2 } from '../sim/types';
 import { secondKeeperApart, withSecondKeeper } from '../render/coop-chunks';
+import { GroveGlbProps } from './grove-glb-props';
+import { regionGlbPlacements } from './region-glb-props';
 
 /**
  * R11 lane D: the Full 3D region engine (WORLD-09, 15, 25, 39, 56, 68), the twin of the pixel
@@ -83,6 +85,7 @@ interface Live {
   warm: 'no' | 'going' | 'yes';
   /** R0140: the last fill held the second Keeper's ring. */
   coop?: boolean;
+  props?: GroveGlbProps;
 }
 
 export class RegionHost3d {
@@ -136,6 +139,11 @@ export class RegionHost3d {
     const r = mod.createRegion3d(layout);
     r.group.visible = false;
     this.group.add(r.group);
+    const placements = regionGlbPlacements(id);
+    const spec = REGION_SPECS[id];
+    const props = placements.length
+      ? new GroveGlbProps(r.group, (_x, z) => (spec ? terraceHeight(spec, z) : 0), placements)
+      : undefined;
     l = {
       id,
       r,
@@ -144,6 +152,7 @@ export class RegionHost3d {
       cache: new ChunkLRU(REGION_CACHE.lruBytes),
       key: '',
       warm: 'no',
+      ...(props ? { props } : {}),
     };
     this.live.set(id, l);
     return l;
@@ -215,6 +224,7 @@ export class RegionHost3d {
     for (const [id, l] of this.live) {
       if (want.has(id)) continue;
       l.r.group.removeFromParent();
+      l.props?.dispose();
       l.r.dispose();
       l.cache.clear();
       this.live.delete(id);
@@ -246,6 +256,7 @@ export class RegionHost3d {
         this.prewarm(l, w.at);
       }
       l.r.tick(t, still, cam, keeper);
+      l.props?.update(t, 0, l.r.group.visible && !w.off, still);
       l.r.sync?.(world);
     }
     this.placeArches(exits, here);
@@ -300,7 +311,10 @@ export class RegionHost3d {
   }
 
   dispose(): void {
-    for (const l of this.live.values()) l.r.dispose();
+    for (const l of this.live.values()) {
+      l.props?.dispose();
+      l.r.dispose();
+    }
     this.live.clear();
     this.group.removeFromParent();
   }

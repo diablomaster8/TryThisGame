@@ -95,14 +95,18 @@ export function runSystems(
   ctx: StepCtx,
   withRng: (world: World, fn: (rng: Rng) => void) => void,
 ): void {
+  // orderSystems guarantees one contiguous RNG prefix.
+  let cursor = 0;
   withRng(ctx.world, (rng) => {
-    for (const s of sorted) {
-      if (!s.rng) continue;
+    for (; cursor < sorted.length; cursor++) {
+      const s = sorted[cursor]!;
+      if (!s.rng) break;
       const c = due(s, ctx);
       if (c) s.step(c, rng);
     }
   });
-  for (const s of sorted) {
+  for (; cursor < sorted.length; cursor++) {
+    const s = sorted[cursor]!;
     if (s.rng) continue;
     const c = due(s, ctx);
     if (c) s.step(c);

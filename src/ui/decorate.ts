@@ -238,8 +238,8 @@ export class DecorateMenu {
     for (const id of Object.keys(RECIPES) as RecipeId[]) {
       const r = RECIPES[id];
       const cost = [
-        r.wood ? `🪵${r.wood}` : '',
-        r.stone ? `🪨${r.stone}` : '',
+        r.wood ? `🌲${r.wood}` : '',
+        r.stone ? `⛰️${r.stone}` : '',
         r.reeds ? `🌾${r.reeds}` : '',
         r.shells ? `🐚${r.shells}` : '',
       ]

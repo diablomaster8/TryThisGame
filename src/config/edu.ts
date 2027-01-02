@@ -423,7 +423,7 @@ export const PLACES_EDU: ReadonlyArray<{
 }> = [
   { id: 'book', icon: '📔', on: true },
   { id: 'collection', icon: '🥚', on: true },
-  { id: 'decorate', icon: '🪴', on: true },
+  { id: 'decorate', icon: '🌱', on: true },
   { id: 'photo', icon: '📷', on: true },
   { id: 'playFight', icon: '🤸', on: true },
   { id: 'kindergarten', icon: '🏫', on: false },

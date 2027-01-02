@@ -1,0 +1,740 @@
+{
+  "folders": {
+    "root": "179hRtFuGh5AyWwQA35tdYGX0fTH7qHAs",
+    "tide-preservation": "1ECJUldNPW5VZOCSFFRZrIM0uGKRI3aRg",
+    "grovef": "1Ow_nMFB8-XRqG0fXudq69KwSpw-k5FoJ",
+    "grovepocket": "1wUR0xiKs5A3RPm-Z6lT5s9QPE7DARSam",
+    "Tide100-visual": "1N2eYKdRas-B76NCBVj6DgYUDWhImW5S4",
+    "grovedigibatch": "1sCSZOtRyxeUCpvSAf8AYOYMeuhRzIN0M",
+    "hollowfixtures": "13SQpSAn626VAsgsKplYnMrgeAK2vGEmV",
+    "hollowenvironments": "1p9ca1rBZQfBkUsD5gtKOUJU2IPbLfINF",
+    "grovetide": "1L_hKGk8DKVK_NP43c5QlXiJNLbVrzUGB",
+    "grovedigi": "1r2NzuBpBtg6lHZ_CmDyT8Y0Qf50Rey3T",
+    "groveextra": "1bcVHkTzjzalVe7PvyAg1-0wQENNm3Ydg",
+    "grovepelt": "1dzuRX_ft7KBhI1QuqiUkGLkYFhZTY6_a",
+    "grovedino": "1V85RDloRKG-gvmvfcFanbY3BTVBH0kMJ",
+    "grovefrost": "1m42gwmFcSuLqlNoW0jNHYOTgcGT84JuY",
+    "grovehorn": "1cAt-M1NcjrJslXMHIvW56uAAzOo6uOry",
+    "clock-test-92U3jU": "113vWIEhF-VI8sR28x7flvsoc3nmB1E3g",
+    "clock-test-G4tUif": "1ynrMOEPzhzwaIWApvS-9qjrpWQNOGDtT",
+    "clock-test-jLdbfu": "198Elo6KnNgc91tLVfvtij3T66q0vVLM1",
+    "clock-test-JvHTtC": "16GyoMJ8se-ZO-HeTMT2ZfOnbGSTi8RKC",
+    "folio-backup": "1FSs17I3lNetgo37_Guc17JGdIpax5ImD",
+    "grovecast": "1zvyrddVv41DZdCqnH12wNy-gbu1fbe-T",
+    "mira-backup": "1wA-bePhLbFKnqjmiU4Wtatp20KGz_8pY",
+    "original": "13jHvcYpTk9ngbmZU332OXi7kQtDNfdoY",
+    "publish-hEdefH": "1FOy9bJuQ5HlZl3q1doA1_iT0hPFI4cCQ",
+    "studio7-baseline": "1eT6gD753vH4PtSjSYCuuTDOv2iLdnPeY",
+    "sunveil-backup": "1DGzZHaBc_mCVofb5vqYopJJ1NLiF5yzQ",
+    "test-p2qsRM": "1vDVV4S8lFhzYI3m6TdCBEZG3_VyKqvIs",
+    "tide-hub-original": "1ySwkXgHlsCdTXxQ46DKBCPj1Kzsbwd-t",
+    "__pycache__": "10gHWoZyTNEb3hOUae_LLKI9wue9JCe4L"
+  },
+  "files": {
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\grovedune05": {
+      "driveId": "1ToTrrBZLIjpdHqnD821XrJVwR1OuZhik",
+      "name": "tide-preservation_grovedune05.tar",
+      "uploadedAt": "2027-01-01T20:30:29.914Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\grovedune06": {
+      "driveId": "1D86wYBU0l4MfDOWxPYB7n3wryz7pnemW",
+      "name": "tide-preservation_grovedune06.tar",
+      "uploadedAt": "2027-01-01T20:30:59.484Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\grovetide07": {
+      "driveId": "1e-Bcv0LwRaLph-MaHXicHeKHn3hrPydt",
+      "name": "tide-preservation_grovetide07.tar",
+      "uploadedAt": "2027-01-01T20:31:48.650Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\grovetide08": {
+      "driveId": "1rTXDmroct44LQntOcaycOn3nlhYkUYo5",
+      "name": "tide-preservation_grovetide08.tar",
+      "uploadedAt": "2027-01-01T20:32:15.636Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\grovetide100": {
+      "driveId": "1LYsOlNLVoNxn3jShwcvNAMtHsoTXn4Lp",
+      "name": "tide-preservation_grovetide100.tar",
+      "uploadedAt": "2027-01-01T20:35:09.338Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\grovetide950": {
+      "driveId": "1h08wo7SniaZneIK85oUqhJ-0rvsN62Ay",
+      "name": "tide-preservation_grovetide950.tar",
+      "uploadedAt": "2027-01-01T20:35:57.125Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-preservation\\records": {
+      "driveId": "18Qa0PDhoJzzCqsr8kWKQwIbixVlP7iiZ",
+      "name": "tide-preservation_records.tar",
+      "uploadedAt": "2027-01-01T23:18:01.713Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef042": {
+      "driveId": "1w_gAOVpWhhxEMwwmoz4_9pxeJGm6z_38",
+      "name": "grovef_grovef042.tar",
+      "uploadedAt": "2027-01-01T23:19:33.038Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef044": {
+      "driveId": "1FbFMBaFwjth5UkcMJveHRdpgsLiSJnqw",
+      "name": "grovef_grovef044.tar",
+      "uploadedAt": "2027-01-01T23:19:45.762Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef050": {
+      "driveId": "1lesnybmMSMcGGNoMHQj3x4-VteRqWOqW",
+      "name": "grovef_grovef050.tar",
+      "uploadedAt": "2027-01-01T23:19:58.135Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef053": {
+      "driveId": "1hbxvJDFWS-MB29kidRhZj4MygEjsV1Ey",
+      "name": "grovef_grovef053.tar",
+      "uploadedAt": "2027-01-01T23:20:10.672Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef058": {
+      "driveId": "1w2NREzWDy5jQfonUFM1znQdvJjI8PtsI",
+      "name": "grovef_grovef058.tar",
+      "uploadedAt": "2027-01-01T23:20:22.969Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef065": {
+      "driveId": "1B_8saT77UoQMBFrYKs89Fmqo5k_3L6OF",
+      "name": "grovef_grovef065.tar",
+      "uploadedAt": "2027-01-01T23:20:36.267Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef066": {
+      "driveId": "1cVrJfGTgTKl1Af9crAowDZV8PeooSxlL",
+      "name": "grovef_grovef066.tar",
+      "uploadedAt": "2027-01-01T23:20:54.015Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef067": {
+      "driveId": "13DyWNmkqQsIoY9fiZyDs0HyXRan_DFzi",
+      "name": "grovef_grovef067.tar",
+      "uploadedAt": "2027-01-01T23:21:08.035Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef068": {
+      "driveId": "1-fH8lG0MCdua1iAfRQYN9VxMkXPYrEn_",
+      "name": "grovef_grovef068.tar",
+      "uploadedAt": "2027-01-01T23:21:21.898Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef071": {
+      "driveId": "1BYeI0N9wdrwe9E3-FxlMrSvORvo7xWrN",
+      "name": "grovef_grovef071.tar",
+      "uploadedAt": "2027-01-01T23:21:36.163Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef073": {
+      "driveId": "17sGMWx0gvL6p0GmG_b8YYgsyiRon1Lt6",
+      "name": "grovef_grovef073.tar",
+      "uploadedAt": "2027-01-01T23:21:49.206Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef074": {
+      "driveId": "1ySo5OdzlOH7XJf2lCsFwtXDQocQOPn91",
+      "name": "grovef_grovef074.tar",
+      "uploadedAt": "2027-01-01T23:22:04.073Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef077": {
+      "driveId": "1qekHqyexyEvHpsUR-wqSCLyR8nJH9FHU",
+      "name": "grovef_grovef077.tar",
+      "uploadedAt": "2027-01-01T23:22:16.733Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef079": {
+      "driveId": "1Uuf2pevEs2z0aTI2d-qJSuiarDZh0OBd",
+      "name": "grovef_grovef079.tar",
+      "uploadedAt": "2027-01-01T23:22:28.337Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef080": {
+      "driveId": "1jwWTzIvoigAbJ1A4lCHSnANufgZCtVRS",
+      "name": "grovef_grovef080.tar",
+      "uploadedAt": "2027-01-01T23:22:40.477Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef083": {
+      "driveId": "1AJnI1qvDMfnZdigRYMAjzV_8iUiVkMU6",
+      "name": "grovef_grovef083.tar",
+      "uploadedAt": "2027-01-01T23:22:51.383Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef089": {
+      "driveId": "179VzPi82TNYj2GYSG4FzmeKp0lLvbHeS",
+      "name": "grovef_grovef089.tar",
+      "uploadedAt": "2027-01-01T23:23:02.661Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef104": {
+      "driveId": "1AJ7l9y4BL1jFcUkDH-prRMc584IxqbIh",
+      "name": "grovef_grovef104.tar",
+      "uploadedAt": "2027-01-01T23:23:14.226Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef111": {
+      "driveId": "1PRr_VktG60Be2W7Ebm0HIq-fu11VxspJ",
+      "name": "grovef_grovef111.tar",
+      "uploadedAt": "2027-01-01T23:23:25.994Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef112": {
+      "driveId": "1EYeRA5SOD0dzirlgTsY-VIsyRj7-ikju",
+      "name": "grovef_grovef112.tar",
+      "uploadedAt": "2027-01-01T23:23:38.639Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef114": {
+      "driveId": "1JvWmEAkw5bB--QJjKPTM3n4xigfgxtQI",
+      "name": "grovef_grovef114.tar",
+      "uploadedAt": "2027-01-01T23:23:51.546Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef115": {
+      "driveId": "1kLz8QrEhQr-aSa-2bmubCVSb3Q8-f87s",
+      "name": "grovef_grovef115.tar",
+      "uploadedAt": "2027-01-01T23:24:02.671Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef118": {
+      "driveId": "1fx3-zeIxIo5lH_eRxvyzI_HDe-ruqWTT",
+      "name": "grovef_grovef118.tar",
+      "uploadedAt": "2027-01-01T23:24:13.108Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef122": {
+      "driveId": "1v_ukD46RmkJ3E0Q0T-xMkkCVjckZ4eTz",
+      "name": "grovef_grovef122.tar",
+      "uploadedAt": "2027-01-01T23:24:26.697Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef124": {
+      "driveId": "11upqkGSrddxkxCbO0Nz9foxLjWORsZEn",
+      "name": "grovef_grovef124.tar",
+      "uploadedAt": "2027-01-01T23:24:38.933Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef128": {
+      "driveId": "1zTxoHovExh28FrQIvPTciUgWffHT4LnZ",
+      "name": "grovef_grovef128.tar",
+      "uploadedAt": "2027-01-01T23:24:51.491Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef131": {
+      "driveId": "1xfckH0brhXGTMqosN07Tzxl1zE0ErZTt",
+      "name": "grovef_grovef131.tar",
+      "uploadedAt": "2027-01-01T23:25:02.126Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef132": {
+      "driveId": "1u4-usArG6avTyoIDkarGIDKRO81HCO2P",
+      "name": "grovef_grovef132.tar",
+      "uploadedAt": "2027-01-01T23:25:13.853Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef134": {
+      "driveId": "1O9KSYWxDFLV-tJ8YIwgFiQ8QuqPyC4oh",
+      "name": "grovef_grovef134.tar",
+      "uploadedAt": "2027-01-01T23:25:26.630Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef136": {
+      "driveId": "1C6i4bRsFoLsDXtJ8Bt23DcrelMuaIowQ",
+      "name": "grovef_grovef136.tar",
+      "uploadedAt": "2027-01-01T23:25:37.896Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef140": {
+      "driveId": "1VoPCOtXXu1THR_qCTNhH2aziucH_0CV2",
+      "name": "grovef_grovef140.tar",
+      "uploadedAt": "2027-01-01T23:25:50.687Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef143": {
+      "driveId": "1xn_MtutmGpbYZnyZKmuOQ1S9lkv97faI",
+      "name": "grovef_grovef143.tar",
+      "uploadedAt": "2027-01-01T23:26:05.759Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef145": {
+      "driveId": "1WPE-MoO-SoVHEHuziIiqQLeRHh6qcaov",
+      "name": "grovef_grovef145.tar",
+      "uploadedAt": "2027-01-01T23:26:21.928Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef147": {
+      "driveId": "14vEE5VIHo2OTFR1O4ajI-O83mNxwTCER",
+      "name": "grovef_grovef147.tar",
+      "uploadedAt": "2027-01-01T23:26:34.184Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef148": {
+      "driveId": "1FTuH0HmIQjvxo2u_fM2KRKmYlkoznKr1",
+      "name": "grovef_grovef148.tar",
+      "uploadedAt": "2027-01-01T23:26:48.234Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef149": {
+      "driveId": "1MciBfdu1r7EZp6dqo5CgJY5x6D17raia",
+      "name": "grovef_grovef149.tar",
+      "uploadedAt": "2027-01-01T23:27:04.253Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef151": {
+      "driveId": "11ASQfMAYqNvLiNLgme0yN5TowAs4DzUq",
+      "name": "grovef_grovef151.tar",
+      "uploadedAt": "2027-01-01T23:27:17.425Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef152": {
+      "driveId": "1y90UB0xgs4jsdfVX4Iobr2Tnl2dBMMyp",
+      "name": "grovef_grovef152.tar",
+      "uploadedAt": "2027-01-01T23:27:36.244Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef154": {
+      "driveId": "16Z1OAa1-MbbXyhL8-9PLRM42VJFSPqJj",
+      "name": "grovef_grovef154.tar",
+      "uploadedAt": "2027-01-01T23:27:52.285Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef156": {
+      "driveId": "1MdeTvZuR0SkaSoe2MQkaqDrceP6VPho1",
+      "name": "grovef_grovef156.tar",
+      "uploadedAt": "2027-01-01T23:28:05.285Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef159": {
+      "driveId": "1fiqa2icai1kK5RRbzoJBo6-2v6ocmA1Z",
+      "name": "grovef_grovef159.tar",
+      "uploadedAt": "2027-01-01T23:28:19.709Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef164": {
+      "driveId": "1DLu1CE-YUS_ZxfQEJjz3wq4hBPPKDByG",
+      "name": "grovef_grovef164.tar",
+      "uploadedAt": "2027-01-01T23:28:34.445Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef168": {
+      "driveId": "1rYWHvi2y3AFt3DvCrxDT8um0ZEVavDdi",
+      "name": "grovef_grovef168.tar",
+      "uploadedAt": "2027-01-01T23:28:48.705Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef169": {
+      "driveId": "1bJMzvY0i8WtZ-JNCdv-6GBGMC8HdxA1Y",
+      "name": "grovef_grovef169.tar",
+      "uploadedAt": "2027-01-01T23:29:03.148Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef171": {
+      "driveId": "1QvMFMDn0adfvq22MEbD-4YVvZftZJy_q",
+      "name": "grovef_grovef171.tar",
+      "uploadedAt": "2027-01-01T23:29:16.581Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef172": {
+      "driveId": "1d4uEQC2m1Fpj-dFLSClocGXjbPelfd7Y",
+      "name": "grovef_grovef172.tar",
+      "uploadedAt": "2027-01-01T23:29:28.685Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef174": {
+      "driveId": "1AvAFcobW5yNid4lbYn5DClHLDfFnrVcS",
+      "name": "grovef_grovef174.tar",
+      "uploadedAt": "2027-01-01T23:29:44.264Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef176": {
+      "driveId": "1nVOAwn15y4xc75XNGchxEu2Oerm94O72",
+      "name": "grovef_grovef176.tar",
+      "uploadedAt": "2027-01-01T23:30:01.449Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef180": {
+      "driveId": "1_MhZeBX7YycKlSE9QdBzznnYahISZP4H",
+      "name": "grovef_grovef180.tar",
+      "uploadedAt": "2027-01-01T23:30:16.317Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef182": {
+      "driveId": "1wHycafGCw8TVD9yAcm1HiJW0EERavxgI",
+      "name": "grovef_grovef182.tar",
+      "uploadedAt": "2027-01-01T23:30:27.997Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef184": {
+      "driveId": "1h_h57JMEs0wxK0G1N_m8hx1mKYBZj-Qd",
+      "name": "grovef_grovef184.tar",
+      "uploadedAt": "2027-01-01T23:30:45.513Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef185": {
+      "driveId": "1nQaoEDKxar_raW7Kdt_tDr75fgSeqzTl",
+      "name": "grovef_grovef185.tar",
+      "uploadedAt": "2027-01-01T23:31:00.982Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef186": {
+      "driveId": "1BM4Ye7l4ArGD5oy9qqe1BVqP8HgymUfy",
+      "name": "grovef_grovef186.tar",
+      "uploadedAt": "2027-01-01T23:31:15.151Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef189": {
+      "driveId": "1m4lVTwlsk100fFksIsUhy4IusYo7mrhS",
+      "name": "grovef_grovef189.tar",
+      "uploadedAt": "2027-01-01T23:31:30.756Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef191": {
+      "driveId": "1pQIlg2U_DDBIuummEVypmAPSSugwzESP",
+      "name": "grovef_grovef191.tar",
+      "uploadedAt": "2027-01-01T23:31:48.051Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef192": {
+      "driveId": "1ezkuq1dUW-e-V8wF-EPRKEcqQSmKC2PQ",
+      "name": "grovef_grovef192.tar",
+      "uploadedAt": "2027-01-01T23:32:03.240Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef194": {
+      "driveId": "1qse4aR6FuS6eo8yKTg3rwX9ZrzoyP1r5",
+      "name": "grovef_grovef194.tar",
+      "uploadedAt": "2027-01-01T23:32:17.729Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef195": {
+      "driveId": "1KpDQRtu-6BVIndKpW4AHIynhKkk-0WST",
+      "name": "grovef_grovef195.tar",
+      "uploadedAt": "2027-01-01T23:32:30.072Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef196": {
+      "driveId": "1izaxZDZiY3lh2q3BlJP5jp7AJ7lZ1Tmo",
+      "name": "grovef_grovef196.tar",
+      "uploadedAt": "2027-01-01T23:32:42.172Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef198": {
+      "driveId": "1AYO6IV3lnVo590A3K0AwG73LFyKwNaUd",
+      "name": "grovef_grovef198.tar",
+      "uploadedAt": "2027-01-01T23:33:02.958Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef199": {
+      "driveId": "1D4dOMxziS3Yuk2ksz0snjKXTEUCmTEIB",
+      "name": "grovef_grovef199.tar",
+      "uploadedAt": "2027-01-01T23:33:13.953Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef201": {
+      "driveId": "1z2EXFhvBy85v9ZTOIWtI51Lid_P0gzc1",
+      "name": "grovef_grovef201.tar",
+      "uploadedAt": "2027-01-01T23:33:25.306Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef204": {
+      "driveId": "16_I-7MAR5DYXaPSw9EnnEHftiIdz5t8V",
+      "name": "grovef_grovef204.tar",
+      "uploadedAt": "2027-01-01T23:33:36.959Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef205": {
+      "driveId": "1w8qlmZpFM2sis-AbzrKhFRGx7_QCnjF3",
+      "name": "grovef_grovef205.tar",
+      "uploadedAt": "2027-01-01T23:33:49.244Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef206": {
+      "driveId": "1POud_W6uYi7-RurKryGfa1_zvBKnoPn9",
+      "name": "grovef_grovef206.tar",
+      "uploadedAt": "2027-01-01T23:34:00.860Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef207": {
+      "driveId": "1I_-MzbLG8kC4Eeeml_XMgm-dbUFno4V6",
+      "name": "grovef_grovef207.tar",
+      "uploadedAt": "2027-01-01T23:34:12.530Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef208": {
+      "driveId": "18hfMpu8Im02fVCNTDn0HeuQ46D2DkJ6V",
+      "name": "grovef_grovef208.tar",
+      "uploadedAt": "2027-01-01T23:34:27.082Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef209": {
+      "driveId": "1CDZ6K0NHzNPMPBEoLuc8zYYKWpaTNwdo",
+      "name": "grovef_grovef209.tar",
+      "uploadedAt": "2027-01-01T23:34:37.790Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef211": {
+      "driveId": "178b2Fc_0eEJAVRxYY8-r6b_9AZMg7-_q",
+      "name": "grovef_grovef211.tar",
+      "uploadedAt": "2027-01-01T23:34:50.954Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef212": {
+      "driveId": "1DORllHgcyCygAGQ6Twv0nnd_m6YWTroG",
+      "name": "grovef_grovef212.tar",
+      "uploadedAt": "2027-01-01T23:35:04.129Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef213": {
+      "driveId": "1bAb6kiOYmgpxT_OnChfvBc928rlrHhU1",
+      "name": "grovef_grovef213.tar",
+      "uploadedAt": "2027-01-01T23:35:16.999Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef214": {
+      "driveId": "1hJuXpuH3twscguGlc_Ma6B-CF_ZWSTjw",
+      "name": "grovef_grovef214.tar",
+      "uploadedAt": "2027-01-01T23:35:27.983Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef216": {
+      "driveId": "16ehIJBNfALJxQY54qPfUdOTRF15uZc3b",
+      "name": "grovef_grovef216.tar",
+      "uploadedAt": "2027-01-01T23:35:41.348Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef217": {
+      "driveId": "1VT7d2v7l2wv1mSZeXFmiaT5htWRhRBbM",
+      "name": "grovef_grovef217.tar",
+      "uploadedAt": "2027-01-01T23:35:53.189Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef218": {
+      "driveId": "199v-R8ASA_MC4CeVKoxyJd36obw2xoET",
+      "name": "grovef_grovef218.tar",
+      "uploadedAt": "2027-01-01T23:36:04.930Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef220": {
+      "driveId": "1JvvNKnD_8sRzAqVtgS3Vp-63r32f1bGP",
+      "name": "grovef_grovef220.tar",
+      "uploadedAt": "2027-01-01T23:36:16.322Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef221": {
+      "driveId": "1AaOUlkEJmbXwYm4osChKURJT06a-KJr6",
+      "name": "grovef_grovef221.tar",
+      "uploadedAt": "2027-01-01T23:36:29.278Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef222": {
+      "driveId": "1GEsqyfOufSx8QHPQ9RF5x0t8rPYAjf7m",
+      "name": "grovef_grovef222.tar",
+      "uploadedAt": "2027-01-01T23:36:41.741Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef224": {
+      "driveId": "1XTArXHd0D0rvsUajrlcSANogQIlvg6ot",
+      "name": "grovef_grovef224.tar",
+      "uploadedAt": "2027-01-01T23:36:52.222Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef225": {
+      "driveId": "1xwyrucYg6kZa3Ry6RNZW3_t_yw4rKJQ7",
+      "name": "grovef_grovef225.tar",
+      "uploadedAt": "2027-01-01T23:37:05.484Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef228": {
+      "driveId": "1l_gIXV2QGUfa2zTUYM7-jXHCnVWBcCym",
+      "name": "grovef_grovef228.tar",
+      "uploadedAt": "2027-01-01T23:37:16.475Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef229": {
+      "driveId": "1Mdq5F-gsqAK7e0md5fEkJL8YbS8yaZKP",
+      "name": "grovef_grovef229.tar",
+      "uploadedAt": "2027-01-01T23:37:26.279Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef231": {
+      "driveId": "1V7Wizp18A2qbJDAO3HqidC5qWmCaEKwG",
+      "name": "grovef_grovef231.tar",
+      "uploadedAt": "2027-01-01T23:37:35.907Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef232": {
+      "driveId": "1slr6IYLDl6_auYQQZbnJEpypV9DmZ5uC",
+      "name": "grovef_grovef232.tar",
+      "uploadedAt": "2027-01-01T23:37:46.856Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef233": {
+      "driveId": "1aClENNCtHM-eDs6_HJDwyCiftVZd9vR5",
+      "name": "grovef_grovef233.tar",
+      "uploadedAt": "2027-01-01T23:37:57.579Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef234": {
+      "driveId": "1NzFq-TatBKbghc60p9nTes_wcA3wWQqj",
+      "name": "grovef_grovef234.tar",
+      "uploadedAt": "2027-01-01T23:38:08.442Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef237": {
+      "driveId": "1D6AH1oljyq25tWHeAaaaV2j86jzaBI7a",
+      "name": "grovef_grovef237.tar",
+      "uploadedAt": "2027-01-01T23:38:16.661Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef240": {
+      "driveId": "1WuFAMLSF6v04KoZwumxoUfBzxI0BnKyN",
+      "name": "grovef_grovef240.tar",
+      "uploadedAt": "2027-01-01T23:38:25.527Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef241": {
+      "driveId": "1eNeSak6AxK6BFkARmwX8afffgsq98PnL",
+      "name": "grovef_grovef241.tar",
+      "uploadedAt": "2027-01-01T23:38:36.242Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef243": {
+      "driveId": "12kKsD0FsxGUeYGzn7dHjnm_FLoyv_UvX",
+      "name": "grovef_grovef243.tar",
+      "uploadedAt": "2027-01-01T23:38:51.899Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef244": {
+      "driveId": "1yQtEJYNnrDZh12rGfeo2rOoUKKCa4fT-",
+      "name": "grovef_grovef244.tar",
+      "uploadedAt": "2027-01-01T23:38:57.610Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef245": {
+      "driveId": "18T_G-fiDRlkw-x4lXeoNpgitiDTsIU7N",
+      "name": "grovef_grovef245.tar",
+      "uploadedAt": "2027-01-01T23:39:02.594Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef246": {
+      "driveId": "1fzw8vuhusYZw9UhtoIjiEGAooH-QJu_3",
+      "name": "grovef_grovef246.tar",
+      "uploadedAt": "2027-01-01T23:39:06.680Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef247": {
+      "driveId": "1hfpu2mf4WKI6HiuomgCCVsviZMsqMx8L",
+      "name": "grovef_grovef247.tar",
+      "uploadedAt": "2027-01-01T23:39:11.173Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef248": {
+      "driveId": "1vN4rvQR7apgrXr57a0DdvyGfbG7TyLiD",
+      "name": "grovef_grovef248.tar",
+      "uploadedAt": "2027-01-01T23:39:16.000Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef249": {
+      "driveId": "1Xf0PfwdqjHsz0ueSOsRLzwlkteECprin",
+      "name": "grovef_grovef249.tar",
+      "uploadedAt": "2027-01-01T23:39:20.993Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef250": {
+      "driveId": "1QyzmmsL8TJYkuklx3ML05kJkGYCQEjlx",
+      "name": "grovef_grovef250.tar",
+      "uploadedAt": "2027-01-01T23:39:25.254Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef251": {
+      "driveId": "1aGN79MZ74OfPBhR97BlcxQLiRx8roq4y",
+      "name": "grovef_grovef251.tar",
+      "uploadedAt": "2027-01-01T23:39:29.701Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef252": {
+      "driveId": "1-Fun5MjZpkhY8LPv4-_Q3nCLeRJjZs2b",
+      "name": "grovef_grovef252.tar",
+      "uploadedAt": "2027-01-01T23:39:35.519Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovef253": {
+      "driveId": "1yY7_dJZ5B7PfisMAaWUQqFBPYoRABcW9",
+      "name": "grovef_grovef253.tar",
+      "uploadedAt": "2027-01-01T23:39:40.378Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovepocket": {
+      "driveId": "1JiG313SSCOlhC1yTLQKlGsZ0li2Ep-zR",
+      "name": "grovepocket_grovepocket.tar",
+      "uploadedAt": "2027-01-01T23:41:41.197Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\Tide100-visual": {
+      "driveId": "1Uir8AmVq2Dg8koAmqu7gYJz9wx3t4rDT",
+      "name": "Tide100-visual_Tide100-visual.tar",
+      "uploadedAt": "2027-01-01T23:42:27.377Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovedigibatch": {
+      "driveId": "1uuom7WtFi3o1NuUbydg-AxlAwr1QfWuj",
+      "name": "grovedigibatch_grovedigibatch.tar",
+      "uploadedAt": "2027-01-01T23:43:12.669Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowfixtures000252": {
+      "driveId": "16K6VKFIUJiEvlIbjtRyAbi3J5U2RfBrb",
+      "name": "hollowfixtures_hollowfixtures000252.tar",
+      "uploadedAt": "2027-01-01T23:43:22.229Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowfixtures000253": {
+      "driveId": "1m-Ir9WkICxttVTUdJRuuz1A-4WXA_B_C",
+      "name": "hollowfixtures_hollowfixtures000253.tar",
+      "uploadedAt": "2027-01-01T23:43:32.426Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowfixtures000254": {
+      "driveId": "1dUismWIrrEAji2HCJBvr8qT6WLiYAwFM",
+      "name": "hollowfixtures_hollowfixtures000254.tar",
+      "uploadedAt": "2027-01-01T23:43:44.938Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowfixtures000255": {
+      "driveId": "1kIWv_UIxaQL-RcPfkTRGHcP6gyyZIJOy",
+      "name": "hollowfixtures_hollowfixtures000255.tar",
+      "uploadedAt": "2027-01-01T23:44:08.581Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowfixtures000256": {
+      "driveId": "1tH16Qa4c4s4jKDrw83QriUXQy1v3yty2",
+      "name": "hollowfixtures_hollowfixtures000256.tar",
+      "uploadedAt": "2027-01-01T23:44:18.884Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowenvironments000217": {
+      "driveId": "1q74EAlXDaJV2ObwpdpKEv4zLDKTHbhb0",
+      "name": "hollowenvironments_hollowenvironments000217.tar",
+      "uploadedAt": "2027-01-01T23:44:28.384Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowenvironments000218": {
+      "driveId": "1e6Rdzr3qpF-WVWED8BVJXCjRNW8T_yP7",
+      "name": "hollowenvironments_hollowenvironments000218.tar",
+      "uploadedAt": "2027-01-01T23:44:39.880Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowenvironments000219": {
+      "driveId": "12_CyRTFSMDO7-n6lwXQGTTCRWdhe8JXZ",
+      "name": "hollowenvironments_hollowenvironments000219.tar",
+      "uploadedAt": "2027-01-01T23:45:03.038Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowenvironments000220": {
+      "driveId": "1KCbftkUJePfLF3h6ioSfUH0NS9saE2IP",
+      "name": "hollowenvironments_hollowenvironments000220.tar",
+      "uploadedAt": "2027-01-01T23:45:14.205Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\hollowenvironments000221": {
+      "driveId": "11EoOgq4Ilo507NtB4EuF2s0kJx1Rm7ZE",
+      "name": "hollowenvironments_hollowenvironments000221.tar",
+      "uploadedAt": "2027-01-01T23:45:25.180Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovetide950": {
+      "driveId": "1vFiSNl9WMN4pa8r9K378b_qNWN0jh3L4",
+      "name": "grovetide_grovetide950.tar",
+      "uploadedAt": "2027-01-01T23:45:51.143Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovedigi16": {
+      "driveId": "1c2U-FhP-L21caZxzcvj2v-C0B5VFSI1u",
+      "name": "grovedigi_grovedigi16.tar",
+      "uploadedAt": "2027-01-01T23:46:20.647Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\groveextra01": {
+      "driveId": "1HlM8acWz8pmVuItbFpP9H94OZFVYdRUg",
+      "name": "groveextra_groveextra01.tar",
+      "uploadedAt": "2027-01-01T23:46:33.725Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovepelt01": {
+      "driveId": "1YoeGzv2mqkixrkL4rPDRKc6OSanretCN",
+      "name": "grovepelt_grovepelt01.tar",
+      "uploadedAt": "2027-01-01T23:46:44.586Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovedino01": {
+      "driveId": "1mUImrfQrkdR8i_ey2kfa_Z-tn-SDlGEh",
+      "name": "grovedino_grovedino01.tar",
+      "uploadedAt": "2027-01-01T23:46:56.147Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovefrost01": {
+      "driveId": "1wRWdfG8kWBDqxwiDx5pYKzYnEfC8uYPs",
+      "name": "grovefrost_grovefrost01.tar",
+      "uploadedAt": "2027-01-01T23:47:08.772Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovehorn01": {
+      "driveId": "1u2Y0UMCqybdRFN5VlXNTVNT6P45EzF4A",
+      "name": "grovehorn_grovehorn01.tar",
+      "uploadedAt": "2027-01-01T23:47:19.870Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\clock-test-92U3jU": {
+      "driveId": "1yoGawxLKZJxecRHJD2vlwt1pGCfZMp0I",
+      "name": "clock-test-92U3jU_clock-test-92U3jU.tar",
+      "uploadedAt": "2027-01-01T23:47:29.774Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\clock-test-G4tUif": {
+      "driveId": "1Ey_xCoL24VOD3Z_iLDm3GzjCUwmH5l9c",
+      "name": "clock-test-G4tUif_clock-test-G4tUif.tar",
+      "uploadedAt": "2027-01-01T23:47:38.509Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\clock-test-jLdbfu": {
+      "driveId": "15RQxf7LEIH4mS3WrJDNK34iOuOccRUGN",
+      "name": "clock-test-jLdbfu_clock-test-jLdbfu.tar",
+      "uploadedAt": "2027-01-01T23:47:47.570Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\clock-test-JvHTtC": {
+      "driveId": "10zp55Areh4PQjLTco3LIAL_g8CyDmr9O",
+      "name": "clock-test-JvHTtC_clock-test-JvHTtC.tar",
+      "uploadedAt": "2027-01-01T23:48:04.668Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\folio-backup": {
+      "driveId": "1bgKsKi-rhVxwvf4vfQVWSbuzDwYki_td",
+      "name": "folio-backup_folio-backup.tar",
+      "uploadedAt": "2027-01-01T23:48:15.815Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\grovecast06": {
+      "driveId": "1KKuUi4c6ZZduKuTU9VKEn7Q2mfv0sr0x",
+      "name": "grovecast_grovecast06.tar",
+      "uploadedAt": "2027-01-01T23:48:25.735Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\mira-backup": {
+      "driveId": "1qd9KHUqMAG-myKXy1ZkOM5TQFQ2IL1v8",
+      "name": "mira-backup_mira-backup.tar",
+      "uploadedAt": "2027-01-01T23:48:35.465Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\original": {
+      "driveId": "1n3vHBPkCWYI6zRmnHzCE4e-AfDM3xmCE",
+      "name": "original_original.tar",
+      "uploadedAt": "2027-01-01T23:48:45.266Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\publish-hEdefH": {
+      "driveId": "1IB7pLvwpG9piAOLEhqbM45abtA7OlGPG",
+      "name": "publish-hEdefH_publish-hEdefH.tar",
+      "uploadedAt": "2027-01-01T23:48:58.195Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\studio7-baseline": {
+      "driveId": "1cqZ2dCIpfXTagNIwYc6-ZP8bHGcJx0ZR",
+      "name": "studio7-baseline_studio7-baseline.tar",
+      "uploadedAt": "2027-01-01T23:49:08.455Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\sunveil-backup": {
+      "driveId": "19U_6vApqo-y2Sre9vWfYd3R4gVv2uKBm",
+      "name": "sunveil-backup_sunveil-backup.tar",
+      "uploadedAt": "2027-01-01T23:49:17.105Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\test-p2qsRM": {
+      "driveId": "1GfgCPSIdy6_1YAqCMq9hDWD0krw1QIlw",
+      "name": "test-p2qsRM_test-p2qsRM.tar",
+      "uploadedAt": "2027-01-01T23:49:26.252Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\tide-hub-original": {
+      "driveId": "1_dBjnAvj_75UzwkdItApEbIKeGrV-tSD",
+      "name": "tide-hub-original_tide-hub-original.tar",
+      "uploadedAt": "2027-01-01T23:49:37.407Z"
+    },
+    "C:\\Users\\Port-o-screen\\Documents\\ChatGPT\\Local LLM\\Director\\__pycache__": {
+      "driveId": "1xX3Zfw6Hc2JWTyZS8MpxXenXNBVOy882",
+      "name": "__pycache_____pycache__.tar",
+      "uploadedAt": "2027-01-01T23:49:46.801Z"
+    }
+  }
+}

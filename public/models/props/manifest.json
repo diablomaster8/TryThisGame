@@ -459,6 +459,206 @@
       "id": "hollow_ember_altar",
       "file": "hollow_ember_altar.glb",
       "category": "props"
+    },
+    {
+      "id": "hollow_cloister_canopy",
+      "category": "hollow_cloister",
+      "file": "hollow_cloister_canopy.glb"
+    },
+    {
+      "id": "hollow_cloister_cliff",
+      "category": "hollow_cloister",
+      "file": "hollow_cloister_cliff.glb"
+    },
+    {
+      "id": "hollow_cloister_outcrop",
+      "category": "hollow_cloister",
+      "file": "hollow_cloister_outcrop.glb"
+    },
+    {
+      "id": "hollow_cloister_spring",
+      "category": "hollow_cloister",
+      "file": "hollow_cloister_spring.glb"
+    },
+    {
+      "id": "hollow_cloister_craft",
+      "category": "hollow_town_cloister",
+      "file": "hollow_cloister_craft.glb"
+    },
+    {
+      "id": "hollow_cloister_hire",
+      "category": "hollow_town_cloister",
+      "file": "hollow_cloister_hire.glb"
+    },
+    {
+      "id": "hollow_cloister_quest",
+      "category": "hollow_town_cloister",
+      "file": "hollow_cloister_quest.glb"
+    },
+    {
+      "id": "hollow_cloister_vendor",
+      "category": "hollow_town_cloister",
+      "file": "hollow_cloister_vendor.glb"
+    },
+    {
+      "id": "hollow_frostbell_canopy",
+      "category": "hollow_frostbell",
+      "file": "hollow_frostbell_canopy.glb"
+    },
+    {
+      "id": "hollow_frostbell_cliff",
+      "category": "hollow_frostbell",
+      "file": "hollow_frostbell_cliff.glb"
+    },
+    {
+      "id": "hollow_frostbell_outcrop",
+      "category": "hollow_frostbell",
+      "file": "hollow_frostbell_outcrop.glb"
+    },
+    {
+      "id": "hollow_frostbell_spring",
+      "category": "hollow_frostbell",
+      "file": "hollow_frostbell_spring.glb"
+    },
+    {
+      "id": "hollow_frostbell_craft",
+      "category": "hollow_town_frostbell",
+      "file": "hollow_frostbell_craft.glb"
+    },
+    {
+      "id": "hollow_frostbell_hire",
+      "category": "hollow_town_frostbell",
+      "file": "hollow_frostbell_hire.glb"
+    },
+    {
+      "id": "hollow_frostbell_quest",
+      "category": "hollow_town_frostbell",
+      "file": "hollow_frostbell_quest.glb"
+    },
+    {
+      "id": "hollow_frostbell_vendor",
+      "category": "hollow_town_frostbell",
+      "file": "hollow_frostbell_vendor.glb"
+    },
+    {
+      "id": "hollow_gloom_canopy",
+      "category": "hollow_gloom",
+      "file": "hollow_gloom_canopy.glb"
+    },
+    {
+      "id": "hollow_gloom_cliff",
+      "category": "hollow_gloom",
+      "file": "hollow_gloom_cliff.glb"
+    },
+    {
+      "id": "hollow_gloom_outcrop",
+      "category": "hollow_gloom",
+      "file": "hollow_gloom_outcrop.glb"
+    },
+    {
+      "id": "hollow_gloom_spring",
+      "category": "hollow_gloom",
+      "file": "hollow_gloom_spring.glb"
+    },
+    {
+      "id": "hollow_gloom_craft",
+      "category": "hollow_town_gloom",
+      "file": "hollow_gloom_craft.glb"
+    },
+    {
+      "id": "hollow_gloom_hire",
+      "category": "hollow_town_gloom",
+      "file": "hollow_gloom_hire.glb"
+    },
+    {
+      "id": "hollow_gloom_quest",
+      "category": "hollow_town_gloom",
+      "file": "hollow_gloom_quest.glb"
+    },
+    {
+      "id": "hollow_gloom_vendor",
+      "category": "hollow_town_gloom",
+      "file": "hollow_gloom_vendor.glb"
+    },
+    {
+      "id": "hollow_rootways_canopy",
+      "category": "hollow_rootways",
+      "file": "hollow_rootways_canopy.glb"
+    },
+    {
+      "id": "hollow_rootways_cliff",
+      "category": "hollow_rootways",
+      "file": "hollow_rootways_cliff.glb"
+    },
+    {
+      "id": "hollow_rootways_outcrop",
+      "category": "hollow_rootways",
+      "file": "hollow_rootways_outcrop.glb"
+    },
+    {
+      "id": "hollow_rootways_spring",
+      "category": "hollow_rootways",
+      "file": "hollow_rootways_spring.glb"
+    },
+    {
+      "id": "hollow_rootways_craft",
+      "category": "hollow_town_rootways",
+      "file": "hollow_rootways_craft.glb"
+    },
+    {
+      "id": "hollow_rootways_hire",
+      "category": "hollow_town_rootways",
+      "file": "hollow_rootways_hire.glb"
+    },
+    {
+      "id": "hollow_rootways_quest",
+      "category": "hollow_town_rootways",
+      "file": "hollow_rootways_quest.glb"
+    },
+    {
+      "id": "hollow_rootways_vendor",
+      "category": "hollow_town_rootways",
+      "file": "hollow_rootways_vendor.glb"
+    },
+    {
+      "id": "hollow_sandglass_canopy",
+      "category": "hollow_sandglass",
+      "file": "hollow_sandglass_canopy.glb"
+    },
+    {
+      "id": "hollow_sandglass_cliff",
+      "category": "hollow_sandglass",
+      "file": "hollow_sandglass_cliff.glb"
+    },
+    {
+      "id": "hollow_sandglass_outcrop",
+      "category": "hollow_sandglass",
+      "file": "hollow_sandglass_outcrop.glb"
+    },
+    {
+      "id": "hollow_sandglass_spring",
+      "category": "hollow_sandglass",
+      "file": "hollow_sandglass_spring.glb"
+    },
+    {
+      "id": "hollow_sandglass_craft",
+      "category": "hollow_town_sandglass",
+      "file": "hollow_sandglass_craft.glb"
+    },
+    {
+      "id": "hollow_sandglass_hire",
+      "category": "hollow_town_sandglass",
+      "file": "hollow_sandglass_hire.glb"
+    },
+    {
+      "id": "hollow_sandglass_quest",
+      "category": "hollow_town_sandglass",
+      "file": "hollow_sandglass_quest.glb"
+    },
+    {
+      "id": "hollow_sandglass_vendor",
+      "category": "hollow_town_sandglass",
+      "file": "hollow_sandglass_vendor.glb"
     }
   ]
 }

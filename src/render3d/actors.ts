@@ -26,6 +26,7 @@ import { gaitOf } from '../sim/soul-gait';
 import { Glances } from '../render/glances';
 import type { Interaction, Location, Nubbin, Vec2, World } from '../sim/types';
 import { keeperLook, openingLooks, takePool, type Look } from './creature-pool';
+import { keeperLoadoutFromGear, nubbinLoadoutFromGear } from './armor-slots';
 import { LookCache } from './look-cache';
 import { Crowd, crowdFor, type CrowdOptions, type Figure } from './crowd';
 import { vectorEmotes } from './emote-vector';
@@ -984,6 +985,7 @@ export class Actors {
 
   private ensureKeeper(world: World): Rigged | null {
     this.keeper = this.fitKeeper(this.keeper, keeperLook(world.keeper, world.trainer));
+    this.keeper.rig?.setEquipment?.(keeperLoadoutFromGear(world.gear));
     return this.keeper.rig;
   }
 
@@ -1248,6 +1250,7 @@ export class Actors {
         a.rig.glide = fly?.phase === 'glide';
         // R0570 (lane A r11): the walk's roll by personality (a march barely rolls).
         a.rig.waddleScale = gaitOf(n).waddle;
+        a.rig.setEquipment?.(nubbinLoadoutFromGear(n, world.gear));
         if (pose !== a.pose) {
           a.pose = pose;
           a.rig.setPose(pose);
@@ -1352,7 +1355,7 @@ export class Actors {
             o.scale.x *= 2 - wob.squash;
             o.scale.z *= 2 - wob.squash;
           }
-          updateCracks(a.shell, crackLevel(n));
+          updateCracks(a.shell, crackLevel(n), n.id, nowMs, this.calm);
         } else {
           updateCracks(a.shell, 0);
           updateEggFoot(a.shell, false);

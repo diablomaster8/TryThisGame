@@ -1536,7 +1536,7 @@ function drawFeet(
   }
   const y = L.feetY;
   const foot = (cx: number, dy = 0) => {
-    pc.ellipse(cx, y + dy, 2.5, 1.5, col.body);
+    pc.shadedBlob(cx, y + dy, 2.5, 1.5, col.body, col.shade, lightOf(col.body));
     pc.px(cx + 1, y + dy, col.tip);
     pc.px(cx + 2, y + dy, col.tip);
     pc.px(cx + 1, y + dy - 1, col.tip);
@@ -1643,7 +1643,8 @@ function drawArms(
     pc.line(sx, shoulderY, x, y, col.shade);
     // A fist over the face needs its own rim, or it melts into the head.
     if (onFace) pc.disc(x, y, 2.4 + look.shape.handBonus, col.shade);
-    pc.disc(x, y, 1.6 + look.shape.handBonus, col.body);
+    const hr = 1.6 + look.shape.handBonus;
+    pc.shadedBlob(x, y, hr, hr, col.body, col.shade, lightOf(col.body));
     pc.px(x, y + 1, col.tip);
     pc.px(x + 1, y, col.tip);
   };
@@ -1970,9 +1971,7 @@ export function drawChao(angle: DrawnAngle, pose: ChaoPose, look: ChaoLook): Pix
   // Legs and body.
   drawLegs(pc, angle, pose, L, tellType === 'run' ? { ...col, shade: tell } : col);
   if (!pose.waterline) {
-    pc.ellipse(L.bodyCx, L.bodyCy, L.bodyRx, L.bodyRy, col.body);
-    pc.ellipse(L.bodyCx + 1, L.bodyCy + 1, L.bodyRx - 1, L.bodyRy - 1, col.shade);
-    pc.ellipse(L.bodyCx, L.bodyCy, L.bodyRx - 1, L.bodyRy - 1, col.body);
+    pc.shadedBlob(L.bodyCx, L.bodyCy, L.bodyRx, L.bodyRy, col.body, col.shade, lightOf(col.body));
     // A belly patch only where a look asks for one: the two-tone eggs' signature. A Chao's
     // belly is its body colour (LOOK-12).
     if (col.bellyPatch !== undefined && (angle === 'front' || angle === 'frontQuarter')) {
@@ -2004,19 +2003,7 @@ export function drawChao(angle: DrawnAngle, pose: ChaoPose, look: ChaoLook): Pix
     tellType === 'swim' ? { ...col, shade: tell } : col,
     look.shape.headFins,
   );
-  pc.ellipse(L.headCx, L.headCy, L.headRx, L.headRy, col.body);
-  pc.ellipse(L.headCx + 1, L.headCy + 2, L.headRx - 1, L.headRy - 1, col.shade);
-  pc.ellipse(L.headCx, L.headCy, L.headRx - 1, L.headRy - 1, col.body);
-  pc.ellipse(
-    L.headCx - 2,
-    L.headCy - 2,
-    Math.max(1, L.headRx - 4),
-    Math.max(1, L.headRy - 4),
-    col.belly,
-  );
-  pc.ellipse(L.headCx, L.headCy, L.headRx - 1, L.headRy - 1, col.body);
-  pc.px(L.headCx - 3, L.headCy - 4, col.belly);
-  pc.px(L.headCx - 4, L.headCy - 3, col.belly);
+  pc.shadedBlob(L.headCx, L.headCy, L.headRx, L.headRy, col.body, col.shade, col.belly);
   if (col.rim !== undefined && angle !== 'back') {
     // Just inside the outline, from the brow round to the crown's foot.
     for (let a = 2.8; a <= 4.5; a += 0.22) {

@@ -387,6 +387,9 @@ html .hollow-bar {
     calc(var(--safe-top) + 90px)
   );
 }
+.hollow-map:has(.hollow-map-canvas[hidden]) .hollow-map-legend {
+  display: none;
+}
 html.hollow-phone .hollow-map {
   position: fixed;
   top: calc(var(--topbar-bottom, calc(var(--safe-top) + 52px)) + 8px);

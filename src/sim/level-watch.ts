@@ -16,13 +16,20 @@ export function stepLevelWatch(world: World, events: SimEvent[], offline: boolea
   if (!map) seen.set(world, (map = new Map()));
   for (const n of world.nubbins) {
     if (n.stage === 'egg' || n.stage === 'cocoon') continue;
-    const now = STAT_KEYS.map((k) => levelOf(n.stats[k].points));
     const before = map.get(n.id);
-    map.set(n.id, now);
-    if (!before || offline) continue;
+    if (!before) {
+      map.set(
+        n.id,
+        STAT_KEYS.map((k) => levelOf(n.stats[k].points)),
+      );
+      continue;
+    }
     for (let i = 0; i < STAT_KEYS.length; i++) {
-      if (now[i]! > before[i]!)
-        events.push({ kind: 'levelUp', nubbinId: n.id, stat: STAT_KEYS[i]!, level: now[i]! });
+      const stat = STAT_KEYS[i]!;
+      const level = levelOf(n.stats[stat].points);
+      if (!offline && level > before[i]!)
+        events.push({ kind: 'levelUp', nubbinId: n.id, stat, level });
+      before[i] = level;
     }
   }
 }

@@ -1,3 +1,4 @@
+import { streamTier } from './glb-stream';
 import * as THREE from 'three';
 import { CAVE_MOUTH } from '../config/grove-layout';
 import { GROVE, GROVE3D } from '../config/tuning';
@@ -232,6 +233,19 @@ export function groveGlbPlacements(): GlbPropPlacement[] {
       scale: 1.15,
       nightGlow: true,
     },
+
+    // Seasonal trees, paths, pond crossing & Hollow threshold (10)
+    { id: 'lantern_post', x: cottage.x + 1.4, z: cottage.z + 4.4, yaw: 0.1, scale: 1.05, nightGlow: true },
+    { id: 'lantern_post', x: school.x - 1.2, z: school.z + 4.1, yaw: -0.2, scale: 1.05, nightGlow: true },
+    { id: 'market_stall_canopy', x: school.x - 4.6, z: school.z + 3.6, yaw: 0.45, scale: 1.1 },
+    { id: 'stone_bridge_arch', x: pond.x + 3.6, z: pond.z + 0.4, yaw: 0.35, scale: 1.0 },
+    { id: 'rain_puddle_stepping_stones', x: pond.x - 2.8, z: pond.z + 3.6, yaw: 0.2, scale: 1.05 },
+    { id: 'autumn_maple_tree', x: GROVE.hills[0].x - 4.2, z: GROVE.hills[0].z + 3.8, yaw: 0.6, scale: 1.15 },
+    { id: 'cherry_blossom_tree', x: GROVE.hills[2].x + 5.2, z: GROVE.hills[2].z + 4.4, yaw: -0.5, scale: 1.15 },
+    { id: 'frost_pine_tree', x: GROVE.hills[1].x + 4.5, z: GROVE.hills[1].z - 3.4, yaw: 0.3, scale: 1.15 },
+    { id: 'moss_boulder', x: GROVE.hills[3].x + 3.8, z: GROVE.hills[3].z - 2.6, yaw: 1.1, scale: 1.1 },
+    { id: 'stalagmite_spire', x: CAVE_MOUTH.x - 2.8, z: CAVE_MOUTH.z - 1.8, yaw: 0.2, scale: 1.0 },
+    { id: 'treasure_chest_gold', x: CAVE_MOUTH.x - 2.2, z: CAVE_MOUTH.z + 2.6, yaw: -0.4, scale: 0.95 },
   ];
 }
 
@@ -274,7 +288,16 @@ export class GroveGlbProps {
     return this.glows;
   }
 
-  update(timeSec: number, darkness: number, visible: boolean, reduceMotion: boolean): void {
+  private readonly streamed = new Map<THREE.Object3D, THREE.Sphere>();
+  update(
+    timeSec: number,
+    darkness: number,
+    visible: boolean,
+    reduceMotion: boolean,
+    camera?: THREE.PerspectiveCamera,
+    height = 720,
+    pressure = 0,
+  ): void {
     this.group.visible = visible;
     if (!visible) return;
 
@@ -296,6 +319,14 @@ export class GroveGlbProps {
       mountedThisFrame = true;
     }
 
+    if (camera && this.streamed.size) {
+      const focal = height * camera.projectionMatrix.elements[5]!;
+      for (const [obj, sphere] of this.streamed) {
+        const px =
+          (sphere.radius * focal) / Math.max(0.1, camera.position.distanceTo(sphere.center));
+        streamTier(obj, px, pressure, false);
+      }
+    }
     // Update night-glow emissive intensity when darkness shifts or a new prop arrives.
     if (mountedThisFrame || Math.abs(darkness - this.lastDarkness) > 0.01) {
       this.lastDarkness = darkness;
@@ -352,6 +383,11 @@ export class GroveGlbProps {
     if (GROVE3D.toon.on && !p.water) addOutlines(obj);
     if (p.water) this.floats.push({ obj, baseY, phase: p.bobPhase ?? 0 });
     this.group.add(obj);
+    if (streamTier(obj, Infinity, -1, false))
+      this.streamed.set(
+        obj,
+        new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere()),
+      );
   }
 
   dispose(): void {
@@ -362,6 +398,7 @@ export class GroveGlbProps {
       const mats = Array.isArray(m.material) ? m.material : [m.material];
       for (const mat of mats) mat.dispose();
     });
+    this.streamed.clear();
     this.group.clear();
     this.glows.length = 0;
     this.floats.length = 0;

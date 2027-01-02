@@ -1,5 +1,6 @@
 import type { PixelCanvas } from './pixel-canvas';
 import type { Anchors, CreatureSpec } from './creature';
+import { lightOf } from './palette';
 
 /**
  * The serpent body plan (LOOK-05): a long body of overlapping discs along an S-curve,
@@ -159,8 +160,7 @@ export function drawSerpentBody(
       pc.rect(d.x - w + 1, d.y - h + 1, w * 2 - 2, 1, col.belly);
       if (d.r >= 3) pc.px(d.x, d.y, col.belly);
     } else {
-      pc.disc(d.x, d.y, d.r, col.shade);
-      pc.disc(d.x - 0.4, d.y - 0.5, Math.max(1, d.r - 0.8), col.body);
+      pc.shadedBlob(d.x, d.y, d.r, d.r, col.body, col.shade, lightOf(col.body));
     }
     if (o.belly && !a.back) pc.ellipse(d.x, d.y + d.r * 0.62, d.r * 0.65, d.r * 0.22, col.belly);
   };

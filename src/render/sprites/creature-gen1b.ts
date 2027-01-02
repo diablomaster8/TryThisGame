@@ -1,6 +1,6 @@
 import type { ChaoPose } from './chao';
 import type { Anchors, CreatureSpec } from './creature';
-import { C, shadeOf } from './palette';
+import { C, lightOf, shadeOf } from './palette';
 import type { PixelCanvas } from './pixel-canvas';
 
 /**
@@ -368,7 +368,7 @@ export function drawGen1b(
         pc.ellipse(cx, cy, rx, 3, col.belly);
         if (part === 'pouchBaby') {
           // The baby peeks out 1.3x bigger than a bead, so it reads at a glance (LOOK-39).
-          pc.disc(cx, cy - 3, 3.1, col.body);
+          pc.shadedBlob(cx, cy - 3, 3.1, 3.1, col.body, col.shade, lightOf(col.body));
           pc.px(cx - 1, cy - 3, col.eye);
           pc.px(cx + 1, cy - 3, col.eye);
         } else {

@@ -7,6 +7,9 @@ import { PALETTE } from '../render/sprites/palette';
 import { cellTop } from './hollow-dress-path';
 import { disposeObjects, mat, type HollowCtx, type HollowModule } from './hollow-ctx';
 import { plate } from './hollow-plates';
+import { clonePropArt, propArtFor } from './prop-art';
+import { glbFor, glbRig } from './glb-art';
+import type { Rigged } from './art/species';
 
 /**
  * Act camps and fields in Full 3D (R0152, R0147): each camp service's stall, table, board or
@@ -37,6 +40,9 @@ export class HollowTown implements HollowModule {
   private readonly rock = mat('#7a7060');
   private readonly hole = mat('#141018', { roughness: 1 });
   private readonly cloth = new Map<string, THREE.MeshStandardMaterial>();
+  private readonly pendingProps: Array<{ id: string; host: THREE.Group }> = [];
+  private readonly pendingPeople: Array<{ key: string; host: THREE.Group }> = [];
+  private readonly rigs: Rigged[] = [];
 
   private tint(hex: string): THREE.MeshStandardMaterial {
     let m = this.cloth.get(hex);
@@ -138,11 +144,18 @@ export class HollowTown implements HollowModule {
       g.name = `hollow-town-${s.kind}`;
       g.position.set(at.x, y, at.z - 0.35);
       this.prop(g, s.kind);
+      const glbRole = s.kind === 'gamble' ? 'vendor' : s.kind;
+      this.pendingProps.push({ id: `hollow_${act}_${glbRole}`, host: g });
       ctx.group.add(g);
       this.objs.push(g);
       const who = new THREE.Group();
       who.position.set(at.x - 0.6, y, at.z + 0.25);
       this.person(who, s, act);
+      const npcKey =
+        s.keeper === 'local'
+          ? `keeper-sun~npc:${act === 'rootways' ? 'l-root' : act === 'cloister' ? 'l-warden' : 'l-juno'}`
+          : `keeper-sun~npc:${trainerOf(s.keeper).id}`;
+      this.pendingPeople.push({ key: npcKey, host: who });
       const name =
         s.keeper === 'local' ? (HOLLOW_LOCALS[act] ?? '') : (TRAINER_LABELS[s.keeper]?.name ?? '');
       const label = plate(`${name} · ${HOLLOW_ZONE_TEXT.services[s.kind] ?? ''}`, '#fff4d8');
@@ -151,6 +164,15 @@ export class HollowTown implements HollowModule {
       this.sprites.push(label);
       ctx.group.add(who);
       this.objs.push(who);
+    }
+    if (f.mouths && f.mouths.length > 0) {
+      const m0 = cellCentre(f, f.mouths[0]!);
+      const accent = new THREE.Group();
+      accent.name = `hollow-biome-${act}-outcrop`;
+      accent.position.set(m0.x + 1.8, cellTop(f, f.mouths[0]!), m0.z - 0.6);
+      this.pendingProps.push({ id: `hollow_${act}_outcrop`, host: accent });
+      ctx.group.add(accent);
+      this.objs.push(accent);
     }
     for (const m of f.mouths ?? []) {
       const at = cellCentre(f, m);
@@ -168,7 +190,42 @@ export class HollowTown implements HollowModule {
     }
   }
 
+  update(t: number): void {
+    for (let i = this.pendingProps.length - 1; i >= 0; i--) {
+      const p = this.pendingProps[i]!;
+      const art = propArtFor(p.id);
+      if (art === 'pending') continue;
+      if (art !== 'none') {
+        const keep = p.host.children.filter((c) => c instanceof THREE.Sprite);
+        p.host.clear();
+        for (const s of keep) p.host.add(s);
+        const obj = clonePropArt(art, p.id);
+        p.host.add(obj);
+      }
+      this.pendingProps.splice(i, 1);
+    }
+    for (let i = this.pendingPeople.length - 1; i >= 0; i--) {
+      const p = this.pendingPeople[i]!;
+      const art = glbFor(p.key);
+      if (art === 'pending') continue;
+      if (art !== 'none') {
+        const keep = p.host.children.filter((c) => c instanceof THREE.Sprite);
+        p.host.clear();
+        for (const s of keep) p.host.add(s);
+        const rig = glbRig(art, p.key);
+        rig.group.scale.setScalar(1.3);
+        p.host.add(rig.group);
+        this.rigs.push(rig);
+      }
+      this.pendingPeople.splice(i, 1);
+    }
+    for (const r of this.rigs) r.animate(t);
+  }
+
   dispose(): void {
+    this.pendingProps.length = 0;
+    this.pendingPeople.length = 0;
+    this.rigs.length = 0;
     for (const s of this.sprites) {
       s.material.map?.dispose();
       s.material.dispose();

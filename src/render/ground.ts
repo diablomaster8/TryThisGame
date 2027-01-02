@@ -243,9 +243,9 @@ export function paintGround(
   const grassA = hex('#4d9440');
   const grassB = hex('#8fcf62');
   const dry = hex('#b8c06a');
-  const pathDark = hex('#9a8358');
-  const pathLight = hex('#d9c08f');
-  const stone = hex('#7f7f88');
+  const pathDark = hex('#7e5c36');
+  const pathLight = hex('#cca26a');
+  const stone = hex('#888692');
   const sandWet = hex('#8c7b55');
   const sandDry = hex('#c9b784');
   const bankEdge = hex('#8f9a62');
@@ -324,15 +324,18 @@ export function paintGround(
         const widthW =
           (bestW / 2) * wide * (1 + (fbm(bestT * 9 + x * 0.1, z * 0.1, 3, 7) - 0.5) * 0.7);
         const edgeW = widthW * (0.75 + 0.5 * fbm(px / 14, py / 14, 3, 8));
-        if (best < edgeW + 0.3) {
+        if (best < edgeW + 0.34) {
           const wear = fbm(px / 7, py / 7, 3, 9);
           if (best > edgeW) {
-            c = mix(c, hex('#5a6a33'), 0.5 * (1 - (best - edgeW) / 0.3));
+            // Bold scalloped dark-green grass overhang rim at the dirt border.
+            const rimT = 1 - (best - edgeW) / 0.34;
+            c = mix(c, hex('#244a1c'), 0.78 * rimT);
           } else {
             const centre = clamp01(1 - best / edgeW);
-            let p = mix(pathDark, pathLight, centre * 0.7 + wear * 0.3 - wearK * 0.18);
-            if (wear > 0.68) p = mix(p, stone, 0.6);
-            if (wear < 0.3) p = shade(p, 0.86);
+            let p = mix(pathDark, pathLight, centre * 0.74 + wear * 0.26 - wearK * 0.18);
+            if (best > edgeW - 0.16) p = shade(p, 0.76);
+            if (wear > 0.72) p = mix(p, stone, 0.65);
+            if (wear < 0.28) p = shade(p, 0.84);
             c = p;
           }
         }
@@ -373,30 +376,38 @@ export function paintGround(
     }
   }
 
-  // Blades where a finer field is high; flowers in drifts. Paths and sand are skipped.
+  // Blades in crisp 3-tip tufts where a finer field is high; flowers in drifts. Paths and sand are skipped.
   const rng = new Rng(seed);
   const isGrass = (c: RGB) => c[1] > c[0];
-  const blades = Math.round(size * size * 0.05);
+  const blades = Math.round(size * size * 0.025);
   for (let i = 0; i < blades; i++) {
-    const px = rng.int(0, size - 1);
-    const py = rng.int(0, size - 1);
+    const px = rng.int(1, size - 2);
+    const py = rng.int(2, size - 2);
     const n = fbm(px / 22, py / 22, 3, 4);
-    if (rng.next() > n * 1.3) continue;
+    if (rng.next() > n * 1.25) continue;
     const base = r.get(px, py);
     if (!isGrass(base)) continue;
-    const len = 1 + Math.round(n * 2);
-    r.line(px, py, px + rng.float(-1, 1), py - len, shade(base, 1.22), 0.9);
-    r.set(px, py + 1, shade(base, 0.8), 0.5);
+    const lit = shade(base, 1.26);
+    const dark = shade(base, 0.72);
+    r.set(px, py + 1, dark, 0.65);
+    r.set(px, py, lit, 0.9);
+    r.set(px, py - 1, lit, 0.95);
+    if (n > 0.48) {
+      r.set(px - 1, py - 1, lit, 0.85);
+      r.set(px + 1, py - 1, shade(base, 1.15), 0.85);
+    }
   }
-  for (let i = 0; i < Math.round(size * 0.8); i++) {
-    const px = rng.int(0, size - 1);
-    const py = rng.int(0, size - 1);
+  for (let i = 0; i < Math.round(size * 0.7); i++) {
+    const px = rng.int(1, size - 2);
+    const py = rng.int(1, size - 2);
     if (fbm(px / 40 + 3, py / 40, 3, 5) < 0.6) continue;
     if (!isGrass(r.get(px, py))) continue;
     const c = [hex('#ff8ab0'), hex('#ffe066'), hex('#ffffff'), hex('#c9a0ff')][rng.int(0, 3)]!;
-    r.set(px, py, c);
-    r.set(px + 1, py, shade(c, 0.85), 0.8);
-    r.set(px, py + 1, hex('#2f6f32'), 0.6);
+    r.set(px, py, hex('#ffe066'));
+    r.set(px - 1, py, c, 0.9);
+    r.set(px + 1, py, c, 0.9);
+    r.set(px, py - 1, c, 0.9);
+    r.set(px, py + 1, hex('#2f6f32'), 0.75);
   }
 
   // Stone pads under the buildings and the well.
@@ -418,26 +429,42 @@ export function paintGround(
     }
   }
 
-  // A crop plot by the cottage: dark soil rows with sprouts.
+  // A framed farm crop plot by the cottage: timber border, furrowed soil ridges, lush leafy rosettes.
   {
     const px0 = toPx(BUILDINGS.cottage!.x - 3);
     const py0 = toPx(BUILDINGS.cottage!.z + 3);
     const w = 4 * ppu;
     const h = 3 * ppu;
     const rowH = ppu * 0.75;
-    for (let y = -1; y < h + 1; y++) {
-      for (let x = -1; x < w + 1; x++) {
-        const edge = x < 0 || y < 0 || x >= w || y >= h;
-        const row = Math.floor(y / rowH);
-        const fy = (y % rowH) / rowH;
-        let c = mix(hex('#3a2616'), hex('#6e4a2a'), fbm(x / 5, y / 5, 2, 41));
-        if (fy < 0.35) c = shade(c, 1.25);
-        if (edge) c = hex('#2f4d26');
-        r.set(px0 + x, py0 + y, c);
-        if (!edge && fy > 0.4 && fy < 0.6 && (x + row * 3) % 5 === 0) {
-          r.set(px0 + x, py0 + y - 1, hex('#8fd262'));
-          r.set(px0 + x, py0 + y - 2, hex('#b9e884'));
+    for (let y = -2; y < h + 2; y++) {
+      for (let x = -2; x < w + 2; x++) {
+        const outer = x === -2 || y === -2 || x === w + 1 || y === h + 1;
+        const border = x < 0 || y < 0 || x >= w || y >= h;
+        if (outer) {
+          r.set(px0 + x, py0 + y, hex('#2e1a0e'));
+          continue;
         }
+        if (border) {
+          const lit = y === -1 || x === -1;
+          r.set(px0 + x, py0 + y, lit ? hex('#c49256') : hex('#7a4c28'));
+          continue;
+        }
+        const fy = (y % rowH) / rowH;
+        let c = mix(hex('#3a2312'), hex('#744926'), fbm(x / 5, y / 5, 2, 41));
+        if (fy < 0.38) c = shade(c, 1.24);
+        else if (fy > 0.75) c = shade(c, 0.75);
+        r.set(px0 + x, py0 + y, c);
+      }
+    }
+    for (let row = 0; row < Math.floor(h / rowH); row++) {
+      const cy = Math.round(row * rowH + rowH * 0.48);
+      for (let x = 4; x < w - 3; x += 6) {
+        r.set(px0 + x, py0 + cy + 1, hex('#2c4f22'));
+        r.set(px0 + x - 1, py0 + cy, hex('#4f9c3f'));
+        r.set(px0 + x + 1, py0 + cy, hex('#4f9c3f'));
+        r.set(px0 + x, py0 + cy, hex('#86c94a'));
+        r.set(px0 + x, py0 + cy - 1, hex('#c6ec6a'));
+        if ((x + row * 7) % 12 === 4) r.set(px0 + x + 1, py0 + cy - 1, hex('#f29c2e'));
       }
     }
   }
