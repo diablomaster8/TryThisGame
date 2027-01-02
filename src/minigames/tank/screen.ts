@@ -2,6 +2,7 @@ import { TEN_TEXT, UI_TEXT } from '../../config/strings';
 import { SIM, TANK } from '../../config/tuning';
 import { createTank, steer, stepTank, type TankState, type TankThing } from '../../sim/tank';
 import { button, dialogFocus, el } from '../../ui/dom';
+import { isControlTarget } from '../../input/keys';
 import { minigameFrameMs, resetMinigameTime } from '../frame-time';
 
 /**
@@ -29,6 +30,8 @@ export class TankScreen {
   private readonly hud: HTMLDivElement;
   private readonly results: HTMLDivElement;
   private readonly resultsBody: HTMLDivElement;
+  private readonly quitBtn: HTMLButtonElement;
+  private readonly closeBtn: HTMLButtonElement;
   private state: TankState | null = null;
   private rafId = 0;
   private lastMs = 0;
@@ -53,16 +56,15 @@ export class TankScreen {
     const quit = button('✕', () => this.finish(), 'btn btn-icon quit');
     quit.setAttribute('aria-label', UI_TEXT.quitMinigame);
     quit.title = UI_TEXT.quitMinigame;
+    this.quitBtn = quit;
     this.results = el('div', 'modal');
     this.results.hidden = true;
     const card = el('div', 'modal-card');
     const heading = el('h2', undefined, TEN_TEXT.tank);
     card.appendChild(heading);
     this.resultsBody = el('div');
-    card.append(
-      this.resultsBody,
-      button(UI_TEXT.close, () => this.closeResults(), 'btn btn-primary'),
-    );
+    this.closeBtn = button(UI_TEXT.close, () => this.closeResults(), 'btn btn-primary');
+    card.append(this.resultsBody, this.closeBtn);
     this.results.appendChild(card);
     this.resultsFocus = dialogFocus(this.results, card, heading, () => this.closeResults());
     // The results card joins the DOM only when shown: no hidden duplicate "Close".
@@ -86,17 +88,36 @@ export class TankScreen {
         if (!this.state || this.root.hidden) return;
         // Escape leaves the run (keeping the cargo, like ✕), then closes the results.
         if (e.key === 'Escape' && !e.repeat) {
+          e.preventDefault();
           if (this.results.hidden) this.finish();
           else this.closeResults();
           return;
         }
-        if (!this.results.hidden || e.repeat) return;
+        if (!this.results.hidden) {
+          if (
+            !e.repeat &&
+            (e.key === 'Enter' || e.key === ' ') &&
+            !isControlTarget(e.target) &&
+            (e.target as HTMLElement | null)?.closest('button') !== this.quitBtn
+          ) {
+            e.preventDefault();
+            this.closeResults();
+          }
+          return;
+        }
+        if (e.repeat || isControlTarget(e.target)) return;
         if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
           e.preventDefault();
           steer(this.state, -1);
         } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
           e.preventDefault();
           steer(this.state, 1);
+        } else if (e.key >= '1' && e.key <= '3') {
+          const target = Number(e.key) - 1;
+          if (target !== this.state.lane) {
+            e.preventDefault();
+            steer(this.state, target > this.state.lane ? 1 : -1);
+          }
         }
       },
       { signal },
@@ -281,6 +302,7 @@ export class TankScreen {
     this.root.appendChild(this.results);
     this.results.hidden = false;
     this.resultsFocus.opened();
+    this.closeBtn.focus({ preventScroll: true });
   }
 
   private closeResults(): void {

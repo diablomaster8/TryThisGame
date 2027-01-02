@@ -20,6 +20,7 @@ import {
   type MicroKind,
 } from '../../sim/micro';
 import { button, dialogFocus, el } from '../../ui/dom';
+import { isControlTarget } from '../../input/keys';
 import '../../fun.css';
 
 const HUNT_ICONS: Record<string, string> = {
@@ -45,6 +46,7 @@ export class MicroScreen {
   private raf = 0;
   private done: (() => void) | null = null;
   private reduce = false;
+  private keyAction: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(parent: HTMLElement) {
     this.root = el('div', 'modal micro');
@@ -59,6 +61,10 @@ export class MicroScreen {
     this.card.append(this.title, this.help, this.stage, this.status, this.row);
     this.root.append(this.card);
     this.focus = dialogFocus(this.root, this.card, this.title, () => this.finish());
+    this.root.addEventListener('keydown', (e) => {
+      if (this.root.hidden || !this.keyAction || isControlTarget(e.target)) return;
+      this.keyAction(e);
+    });
     parent.append(this.root);
   }
 
@@ -76,6 +82,7 @@ export class MicroScreen {
   ): void {
     this.done = onDone;
     this.reduce = reduceMotion;
+    this.keyAction = null;
     this.stage.textContent = '';
     this.stage.onkeydown = null;
     this.stage.onpointerdown = null;
@@ -101,6 +108,7 @@ export class MicroScreen {
 
   private win(text: string): void {
     cancelAnimationFrame(this.raf);
+    this.keyAction = null;
     playSound('win');
     this.status.textContent = text;
     const doneBtn = button(MICRO_TEXT.finish, () => this.finish(), 'btn btn-primary micro-go');
@@ -110,6 +118,7 @@ export class MicroScreen {
 
   private finish(): void {
     cancelAnimationFrame(this.raf);
+    this.keyAction = null;
     if (this.root.hidden) return;
     this.root.hidden = true;
     this.focus.closed();
@@ -154,9 +163,15 @@ export class MicroScreen {
     this.stage.onpointerup = () => (dragX = null);
     this.stage.onpointercancel = () => (dragX = null);
     this.stage.tabIndex = 0;
-    this.stage.onkeydown = (e) => {
-      if (e.key === 'ArrowLeft') push -= 0.15;
-      if (e.key === 'ArrowRight') push += 0.15;
+    this.keyAction = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'a') {
+        e.preventDefault();
+        push -= 0.15;
+      } else if (k === 'arrowright' || k === 'd') {
+        e.preventDefault();
+        push += 0.15;
+      }
     };
     let rng = seed * 9301 + 49297;
     const frame = (now: number): void => {
@@ -260,14 +275,19 @@ export class MicroScreen {
       basket.style.left = `${basketLane * 33.3 + 16.6}%`;
     };
     this.stage.tabIndex = 0;
-    this.stage.onkeydown = (e) => {
-      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+    this.keyAction = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'a') {
         e.preventDefault();
         basketLane = Math.max(0, basketLane - 1);
         place();
-      } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      } else if (k === 'arrowright' || k === 'd') {
         e.preventDefault();
         basketLane = Math.min(2, basketLane + 1);
+        place();
+      } else if (e.key >= '1' && e.key <= '3') {
+        e.preventDefault();
+        basketLane = Number(e.key) - 1;
         place();
       }
     };
@@ -343,6 +363,12 @@ export class MicroScreen {
     );
     call.disabled = true;
     this.stage.append(path, bar, call);
+    this.keyAction = (e) => {
+      if ((e.key === ' ' || e.key === 'Enter') && !call.disabled) {
+        e.preventDefault();
+        call.click();
+      }
+    };
     const speed = this.reduce ? 0.07 : 0.09;
     const frame = (now: number): void => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -417,6 +443,15 @@ export class MicroScreen {
       'btn btn-primary micro-call',
     );
     this.stage.append(wall, ring, tap);
+    this.keyAction = (e) => {
+      if (
+        !e.repeat &&
+        (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp' || e.key.toLowerCase() === 'w')
+      ) {
+        e.preventDefault();
+        tap.click();
+      }
+    };
     place();
     const frame = (now: number): void => {
       ring.classList.toggle('micro-ring-on', inWindow(now));
@@ -529,6 +564,24 @@ export class MicroScreen {
       );
     });
     this.stage.append(ring, guards);
+    const guardBtns = Array.from(guards.querySelectorAll<HTMLButtonElement>('button'));
+    this.keyAction = (e) => {
+      const k = e.key.toLowerCase();
+      const idx =
+        e.key >= '1' && e.key <= '3'
+          ? Number(e.key) - 1
+          : k === 'arrowleft' || k === 'a'
+            ? 0
+            : k === 'arrowup' || k === 'w'
+              ? 1
+              : k === 'arrowright' || k === 'd'
+                ? 2
+                : -1;
+      if (idx >= 0 && guardBtns[idx]) {
+        e.preventDefault();
+        guardBtns[idx]!.click();
+      }
+    };
     show();
   }
 
@@ -584,6 +637,16 @@ export class MicroScreen {
       grid.append(c);
     }
     this.stage.append(grid);
+    this.keyAction = (e) => {
+      const k = e.key.toLowerCase();
+      const dx = k === 'arrowleft' || k === 'a' ? -1 : k === 'arrowright' || k === 'd' ? 1 : 0;
+      const dy = k === 'arrowup' || k === 'w' ? -1 : k === 'arrowdown' || k === 's' ? 1 : 0;
+      if (dx === 0 && dy === 0) return;
+      e.preventDefault();
+      const nx = at[0] + dx;
+      const ny = at[1] + dy;
+      if (nx >= 0 && nx < 5 && ny >= 0 && ny < 5) cells[ny * 5 + nx]?.click();
+    };
     draw();
   }
 }
