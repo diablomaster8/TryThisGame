@@ -604,26 +604,46 @@ function treeStage(stage: number): Raster {
 
 function cropStage(stage: number): Raster {
   const r = begin(PPU, PPU);
+  // Timber border frame around the crop bed.
+  r.rect(2, 21, 28, 9, hex('#4a2e18'));
+  r.rect(2, 21, 28, 1, hex('#b4864c'));
+  r.rect(2, 29, 28, 1, hex('#2e1b0d'));
+  // Deeply furrowed soil ridges inside the timber frame.
   for (let y = 22; y < 29; y++) {
+    const ridge = (y - 22) % 3 === 1;
+    const trough = (y - 22) % 3 === 0;
     for (let x = 3; x < 29; x++) {
-      r.set(x, y, mix(hex('#3a2616'), hex('#6e4a2a'), fbm(x / 4, y / 4, 2, 80)));
+      let c = mix(hex('#3a2616'), hex('#6e4a2a'), fbm(x / 4, y / 4, 2, 80));
+      if (ridge) c = mix(c, hex('#8a5e36'), 0.45);
+      if (trough) c = shade(c, 0.72);
+      r.set(x, y, c);
     }
   }
-  r.rect(3, 22, 26, 1, hex('#8a6a40'));
   for (const x of [8, 16, 24]) {
     if (stage === 0) {
       r.set(x, 23, hex('#e3c48b'));
+      r.set(x + 1, 24, hex('#c49e5e'));
       continue;
     }
     const h = 4 + stage * 4;
+    // Grounded 3 px leafy sprout rosette at the stem base.
+    r.set(x - 1, 23, hex('#357f36'));
+    r.set(x + 1, 23, hex('#357f36'));
+    r.set(x, 22, hex('#68b94f'));
     r.line(x, 23, x, 23 - h, hex('#4a9c42'));
+    if (stage === 1) {
+      r.set(x - 1, 23 - h, hex('#8fd262'));
+      r.set(x + 1, 23 - h, hex('#68b94f'));
+    }
     if (stage >= 2) {
       r.ellipse(x - 2.5, 23 - h * 0.5, 2.5, 1.4, hex('#8fd262'));
       r.ellipse(x + 2.5, 23 - h * 0.7, 2.5, 1.4, hex('#68b94f'));
+      r.set(x - 2, 22 - h * 0.5, hex('#b9e884'));
     }
     if (stage === 3) {
-      r.disc(x, 22 - h, 2.4, hex('#ff9a3a'));
-      r.set(x - 1, 21 - h, hex('#ffd0a0'));
+      r.disc(x, 22 - h, 2.5, hex('#ff9a3a'));
+      r.set(x - 1, 21 - h, hex('#fff1b8'));
+      r.set(x, 20 - h, hex('#4a9c42'));
     }
   }
   return finish(r);

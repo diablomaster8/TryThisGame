@@ -292,6 +292,11 @@ function paintDojo(lit = false): Raster {
     r.rect(ex + 16 - sw / 2, sy + 2, sw, 1, hex('#45454f'));
   }
   for (const lx of [ex - 10, ex + 42]) {
+    if (lit) {
+      r.tracking = false;
+      r.disc(lx, base - 39, 8, hex('#ffaa44'), 0.22);
+      r.tracking = true;
+    }
     r.rect(lx - 4, base - 44, 8, 11, hex('#e04a3a'));
     r.rect(lx - 3, base - 43, 6, 9, hex('#ff8a5a'));
     r.rect(lx - 2, base - 41, 4, 2, hex('#ffd0a0'));
@@ -373,7 +378,17 @@ function paintWorkshop(): Raster {
   r.rect(bx + 18, base - 44, 7, 4, hex('#c6c6d0'));
   r.rect(bx + 40, base - 36, 10, 10, hex('#6e4525'));
   r.rect(bx + 40, base - 36, 10, 2, hex('#9a6a3c'));
+  r.rect(bx + 41, base - 36, 8, 1, hex('#c99456'));
   r.ellipse(bx + 50, base - 29, 2.5, 2.5, hex('#5f5f6a'));
+  // Wood shavings on the workshop floor.
+  for (const [sx, sy] of [
+    [bx + 14, base - 3],
+    [bx + 26, base - 5],
+    [bx + 48, base - 2],
+  ] as const) {
+    r.rect(sx, sy, 3, 1, hex('#d9a76a'));
+    r.set(sx + 1, sy - 1, hex('#f3d088'));
+  }
   plankDoor(r, bx - 12, base - 58, 12, 58, 33, false);
   plankDoor(r, bx + 74, base - 58, 12, 58, 34, false);
   for (let y = base - 18; y < base; y++) {
@@ -447,6 +462,11 @@ function paintBathhouse(): Raster {
   }
   r.ellipse(tx, base - 16, 11, 3.5, hex('#4a3018'));
   r.ellipse(tx, base - 16, 9, 2.5, hex('#8ad0f0'));
+  r.set(tx - 3, base - 16, hex('#dff4ff'));
+  // Rising steam wisps above the outdoor soaking tub.
+  r.disc(tx - 3, base - 23, 2.2, hex('#eef6fc'), 0.65);
+  r.disc(tx + 2, base - 27, 2.6, hex('#eef6fc'), 0.55);
+  r.disc(tx - 1, base - 32, 1.8, hex('#ffffff'), 0.45);
   return finish(r);
 }
 
@@ -477,6 +497,10 @@ function paintNursery(lit = false): Raster {
   );
   eaveShadow(r, x0, base - 50, w, 8);
   plankDoor(r, x0 + w / 2 - 9, base - 28, 18, 28, 67);
+  if (lit) {
+    r.rect(x0 + w / 2 + 12, base - 24, 3, 4, hex('#ffdb7a'));
+    r.set(x0 + w / 2 + 13, base - 23, hex('#fffbe6'));
+  }
   stoneStep(r, x0 + w / 2 - 12, base, 24);
   windowPane(r, x0 + 8, base - 36, 16, 14, 68, lit);
   flowerBox(r, rng, x0 + 7, base - 20, 18);
@@ -542,6 +566,10 @@ function paintWindmill(lit = false): Raster {
   r.disc(hx, hy, 1.5, hex('#e0b84a'));
   r.set(hx - 0.5, hy - 0.5, hex('#fffbe6'));
   plankDoor(r, cx - 8, base - 26, 16, 26, 57);
+  if (lit) {
+    r.rect(cx + 11, base - 23, 3, 4, hex('#ffdb7a'));
+    r.set(cx + 12, base - 22, hex('#fffbe6'));
+  }
   stoneStep(r, cx - 10, base, 20);
   windowPane(r, cx - 6, base - 60, 12, 10, 58, lit);
   flowerBox(r, rng, cx - 40, base - 2, 24);

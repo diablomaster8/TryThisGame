@@ -4,7 +4,7 @@ import { hushPresence, lanternLights } from '../../src/render/dress-e';
 import { pondIceWanted } from '../../src/render/dress-w';
 import { paintGround } from '../../src/render/ground';
 import { HushTrail } from '../../src/render/hush-trail';
-import { bush, log, tree, well } from '../../src/render/paint/props';
+import { bush, fencePost, log, tree, well } from '../../src/render/paint/props';
 import { Raster } from '../../src/render/paint/raster';
 import { paintSnowCrown } from '../../src/render/paint/scenery';
 import { paintShoreFoam } from '../../src/render/textures';
@@ -174,5 +174,17 @@ describe('package w: winter paint', () => {
 
     const snowy = paintGround(7, {}, 2, 'winter', 2);
     expect(snowy.rgba.length).toBeGreaterThan(0);
+  });
+
+  it('paints grounded fence posts with sunlit top cap (px4)', () => {
+    const fr = new Raster(18, 26, null);
+    fr.tracking = true;
+    fencePost(fr, new Rng(5), 9, 24);
+    fr.tracking = false;
+    let opaque = 0;
+    for (let i = 0; i < fr.mask.length; i++) if (fr.mask[i] === 1) opaque++;
+    expect(opaque).toBeGreaterThan(100);
+    // Grounded base shadow at y = 24, x = 9.
+    expect(fr.data[(24 * fr.w + 9) * 3 + 1]).toBeGreaterThan(0);
   });
 });
