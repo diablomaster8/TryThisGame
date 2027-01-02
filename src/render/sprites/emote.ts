@@ -102,8 +102,9 @@ export function drawEmote(
       break;
     }
     case 'spiral': {
-      pc.disc(cx, cy, 3.2, bc?.fill ?? tint);
+      const fill = bc?.fill ?? tint;
       const sw = bc?.deep ?? C.darkPlum;
+      shadedBlob(pc, cx, cy, 3.2, 3.2, fill, shadeOf(fill), lightOf(fill), sw);
       pc.px(cx, cy, sw);
       pc.px(cx + 1, cy, sw);
       pc.px(cx + 1, cy + 1, sw);
@@ -143,7 +144,7 @@ export function drawEmote(
       break;
     case 'spiky':
       // A deep purple core with eight red-tipped spikes (LOOK-17).
-      pc.disc(cx, cy, 2.4, C.darkPlum);
+      shadedBlob(pc, cx, cy, 2.4, 2.4, C.plum, C.darkPlum, C.violet, C.darkPlum);
       for (const [dx, dy] of [
         [0, -4],
         [4, 0],

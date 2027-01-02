@@ -222,11 +222,15 @@ export function drawGen1b(
         for (let i = 0; i < 9; i++) {
           const t = (i / 9) * Math.PI * 2 + 0.3;
           const r = i % 2 ? 2.2 : 1.6;
-          pc.disc(
+          shadedBlob(
+            pc,
             a.headCx + Math.cos(t) * (a.headRx + 2),
             a.headCy + Math.sin(t) * (a.headRy + 2),
             r,
+            r,
             col.accent,
+            shadeOf(col.accent),
+            lightOf(col.accent),
           );
         }
         break;
@@ -306,7 +310,17 @@ export function drawGen1b(
           lightOf(col.accent),
           shadeOf(shadeOf(col.accent)),
         );
-        for (const dx of [-4, 0, 4]) pc.disc(a.bodyCx + dx, cy - 3, 1.3, col.accent2);
+        for (const dx of [-4, 0, 4])
+          shadedBlob(
+            pc,
+            a.bodyCx + dx,
+            cy - 3,
+            1.3,
+            1.3,
+            col.accent2,
+            shadeOf(col.accent2),
+            lightOf(col.accent2),
+          );
         break;
       }
       case 'fishTail': {
@@ -367,7 +381,7 @@ export function drawGen1b(
         if (layer !== 'mid') break;
         const y = a.headCy + a.headRy - 1;
         const c = part === 'ruff' ? col.belly : col.body;
-        pc.ellipse(a.headCx, y, a.headRx - 1, 2.5, c);
+        shadedBlob(pc, a.headCx, y, a.headRx - 1, 2.5, c, shadeOf(c), lightOf(c));
         const n = part === 'ruff' ? 5 : 4;
         for (let i = 0; i < n; i++) {
           const x = a.headCx - a.headRx + 2 + (i * (a.headRx * 2 - 4)) / (n - 1);
@@ -392,7 +406,7 @@ export function drawGen1b(
         const cx = a.bodyRx > 0 ? a.bodyCx : a.headCx;
         const cy = a.bodyRx > 0 ? a.bodyCy + 2 : a.headCy + a.headRy - 1;
         const rx = a.bodyRx > 0 ? Math.max(3, a.bodyRx - 2) : 4;
-        pc.ellipse(cx, cy, rx, 3, col.belly);
+        shadedBlob(pc, cx, cy, rx, 3, col.belly, col.shade, lightOf(col.belly));
         if (part === 'pouchBaby') {
           // The baby peeks out 1.3x bigger than a bead, so it reads at a glance (LOOK-39).
           shadedBlob(pc, cx, cy - 3, 3.1, 3.1, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
@@ -485,10 +499,11 @@ export function drawGen1b(
         if (layer !== 'front') break;
         const [hx, hy] = handAt(a);
         pc.rect(hx, hy - 6, 1.5, 9, C.cream);
-        pc.disc(hx, hy - 6, 1.3, C.cream);
-        pc.disc(hx + 1.5, hy - 6, 1.3, C.cream);
-        pc.disc(hx, hy + 3, 1.3, C.cream);
-        pc.disc(hx + 1.5, hy + 3, 1.3, C.cream);
+        pc.px(hx, hy - 5, C.white);
+        shadedBlob(pc, hx, hy - 6, 1.3, 1.3, C.cream, C.sand, C.white);
+        shadedBlob(pc, hx + 1.5, hy - 6, 1.3, 1.3, C.cream, C.sand, C.white);
+        shadedBlob(pc, hx, hy + 3, 1.3, 1.3, C.cream, C.sand, C.white);
+        shadedBlob(pc, hx + 1.5, hy + 3, 1.3, 1.3, C.cream, C.sand, C.white);
         break;
       }
       case 'staff': {
@@ -496,8 +511,8 @@ export function drawGen1b(
         if (layer !== 'front') break;
         const [hx, hy] = handAt(a);
         pc.rect(hx, hy - 11, 1, 18, C.sunYellow);
-        pc.disc(hx, hy - 11, 1.2, C.lilacGrey);
-        pc.disc(hx, hy + 7, 1.2, C.lilacGrey);
+        shadedBlob(pc, hx, hy - 11, 1.2, 1.2, C.lilacGrey, C.dusk, C.white);
+        shadedBlob(pc, hx, hy + 7, 1.2, 1.2, C.lilacGrey, C.dusk, C.white);
         break;
       }
       case 'mic': {
@@ -505,7 +520,7 @@ export function drawGen1b(
         if (layer !== 'front') break;
         const [hx, hy] = handAt(a);
         pc.line(hx, hy + 1, hx - 1, hy - 3, C.ink);
-        pc.disc(hx - 1, hy - 4, 1.5, C.lilacGrey);
+        shadedBlob(pc, hx - 1, hy - 4, 1.5, 1.5, C.lilacGrey, C.dusk, C.white);
         break;
       }
       case 'leek': {
@@ -521,7 +536,7 @@ export function drawGen1b(
         const [hx, hy] = handAt(a);
         const swing = pose.arms === 'swingA' ? -1 : pose.arms === 'swingB' ? 1 : 0;
         pc.thinLine(hx, hy, hx + 1 + swing, hy + 5, C.lilacGrey);
-        pc.disc(hx + 1 + swing, hy + 6, 1.6, C.sunLight);
+        shadedBlob(pc, hx + 1 + swing, hy + 6, 1.6, 1.6, C.sunLight, C.sunYellow, C.white);
         break;
       }
       case 'pincers':
@@ -540,7 +555,16 @@ export function drawGen1b(
             lightOf(col.accent),
             shadeOf(shadeOf(col.accent)),
           );
-          pc.disc(x + d, y + 2 * big, 1.8 * big, col.accent);
+          shadedBlob(
+            pc,
+            x + d,
+            y + 2 * big,
+            1.8 * big,
+            1.8 * big,
+            col.accent,
+            shadeOf(col.accent),
+            lightOf(col.accent),
+          );
           pc.line(x, y + 0.5 * big, x + d * 3 * big, y + 0.5 * big, col.outline);
         }
         break;
@@ -552,7 +576,17 @@ export function drawGen1b(
       case 'floatHands':
         if (layer !== 'front') break;
         for (const [x, y, d] of handsAt(a)) {
-          pc.disc(x + d * 2, y, 2.2, col.body);
+          shadedBlob(
+            pc,
+            x + d * 2,
+            y,
+            2.2,
+            2.2,
+            col.body,
+            col.shade,
+            lightOf(col.body),
+            shadeOf(col.shade),
+          );
           pc.px(x + d * 4, y - 1, col.body);
           pc.px(x + d * 4, y + 1, col.body);
         }
@@ -577,8 +611,9 @@ export function drawGen1b(
             lightOf(col.body),
             shadeOf(col.shade),
           );
-          for (const fy of [-1.7, 0.2, 2]) pc.disc(x + d * 2.5, hy + fy, 1.05, col.body);
-          pc.disc(x - d * 0.6, hy - 3, 1, col.body);
+          for (const fy of [-1.7, 0.2, 2])
+            shadedBlob(pc, x + d * 2.5, hy + fy, 1.05, 1.05, col.body, col.shade, lightOf(col.body));
+          shadedBlob(pc, x - d * 0.6, hy - 3, 1, 1, col.body, col.shade, lightOf(col.body));
         }
         break;
       case 'palm':
@@ -667,7 +702,7 @@ export function drawGen1b(
           pc.rect(a.headCx + a.headRx - 2, ey + 2, 4, 2, col.body);
           pc.px(a.headCx + a.headRx + 2, ey + 2.5, col.shade);
         } else {
-          pc.ellipse(mx, ey + 3.5, 1.6, 2.4, col.body);
+          shadedBlob(pc, mx, ey + 3.5, 1.6, 2.4, col.body, col.shade, lightOf(col.body));
           pc.px(mx, ey + 5, col.shade);
         }
         break;

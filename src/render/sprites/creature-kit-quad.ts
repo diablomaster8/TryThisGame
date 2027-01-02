@@ -170,12 +170,15 @@ export function drawKitBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pos
     if (!a.back) flukes();
     blob(pc, spec, a.headCx, a.headCy, a.headRx, a.headRy);
     if (!a.back)
-      pc.ellipse(
+      shadedBlob(
+        pc,
         a.headCx + (side ? 1 : 0),
         a.headCy + Math.round(a.headRy * 0.5),
         a.headRx - 2,
         Math.max(1, Math.round(a.headRy * 0.4)),
         col.belly,
+        col.shade,
+        lightOf(col.belly),
       );
     // Pectoral fins at the bottom.
     const fy = a.headCy + a.headRy - 2;
@@ -210,12 +213,24 @@ export function drawKitBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pos
   const thick = q.stance === 'toad' ? 3 : 2;
   const leg = (x: number, dy: number, near: boolean) => {
     if (pose.waterline || q.stance === 'seal') return;
-    pc.rect(x, legTop, thick, a.feetY - legTop + dy, near ? col.body : col.shade);
+    const h = a.feetY - legTop + dy;
+    pc.rect(x, legTop, thick, h, near ? col.body : col.shade);
+    if (h > 1) pc.rect(x, legTop, 1, h - 1, near ? lightOf(col.body) : col.body);
     pc.rect(x - 1, a.feetY + dy - 1, thick + 2, 2, col.shade);
+    pc.rect(x - 1, a.feetY + dy - 1, thick + 1, 1, near ? col.body : shadeOf(col.shade));
   };
   // A seated quad's hind legs fold into a haunch on the ground.
   const haunch = (x: number, near: boolean) =>
-    pc.ellipse(x, a.feetY - 2, 3, 2, near ? col.body : col.shade);
+    shadedBlob(
+      pc,
+      x,
+      a.feetY - 2,
+      3,
+      2,
+      near ? col.body : col.shade,
+      near ? col.shade : shadeOf(col.shade),
+      near ? lightOf(col.body) : col.body,
+    );
   const side = a.face >= 1;
   const sit = q.stance === 'sit';
   const rear = (x: number, dy: number, near: boolean) => (sit ? haunch(x, near) : leg(x, dy, near));
@@ -232,13 +247,26 @@ export function drawKitBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pos
     // The muzzle: out in front from the side, a pale oval under the eyes from the front.
     const sx = side ? a.headCx + a.headRx - 1 : a.headCx;
     const rx = side ? 1.5 + q.snout * 7 : a.headRx * 0.5;
-    pc.ellipse(sx, a.headCy + 2, rx, Math.max(1.5, a.headRy * 0.45), col.body);
-    pc.ellipse(
+    shadedBlob(
+      pc,
+      sx,
+      a.headCy + 2,
+      rx,
+      Math.max(1.5, a.headRy * 0.45),
+      col.body,
+      col.shade,
+      lightOf(col.body),
+      shadeOf(col.shade),
+    );
+    shadedBlob(
+      pc,
       sx + (side ? 0.5 : 0),
       a.headCy + 2.6,
       rx - 0.8,
       Math.max(1, a.headRy * 0.3),
       col.belly,
+      col.shade,
+      lightOf(col.belly),
     );
     if (side) pc.px(Math.round(sx + rx - 1), a.headCy + 1, col.outline);
   };
@@ -247,7 +275,17 @@ export function drawKitBody(pc: PixelCanvas, a: Anchors, spec: CreatureSpec, pos
     if (q.neck <= 0.15) return;
     const nx = side ? (a.bodyCx + a.bodyRx * 0.6 + a.headCx) / 2 : a.headCx;
     const ny = (a.bodyCy - a.bodyRy + a.headCy) / 2 + 1;
-    pc.ellipse(nx, ny, side ? 2.5 : 3, Math.abs(a.bodyCy - a.headCy) / 2, col.body);
+    shadedBlob(
+      pc,
+      nx,
+      ny,
+      side ? 2.5 : 3,
+      Math.abs(a.bodyCy - a.headCy) / 2,
+      col.body,
+      col.shade,
+      lightOf(col.body),
+      shadeOf(col.shade),
+    );
   };
   if (a.back) head();
   if (a.back) neck();
@@ -319,11 +357,20 @@ export function drawKitExtras(
         // Greymon's long muzzle (LOOK-08): out front from the side, a pale jaw from the front.
         if (behind || a.back) break;
         if (side) {
-          pc.ellipse(fx - 1, ey + 2, 3.5, 2.4, col.body);
+          shadedBlob(pc, fx - 1, ey + 2, 3.5, 2.4, col.body, col.shade, lightOf(col.body), shadeOf(col.shade));
           pc.line(fx - 3, ey + 3, fx + 2, ey + 3, col.shade);
           pc.px(fx + 1, ey + 1, col.outline);
         } else {
-          pc.ellipse(a.headCx + (a.face > 0 ? 2 : 0), ey + 3, a.headRx * 0.55, 2.2, col.belly);
+          shadedBlob(
+            pc,
+            a.headCx + (a.face > 0 ? 2 : 0),
+            ey + 3,
+            a.headRx * 0.55,
+            2.2,
+            col.belly,
+            col.shade,
+            lightOf(col.belly),
+          );
           pc.line(a.headCx - 2, ey + 3, a.headCx + 2, ey + 3, col.shade);
         }
         break;
@@ -333,7 +380,16 @@ export function drawKitExtras(
         if (behind) break;
         const bark = C.bark;
         const horn = C.cream;
-        pc.ellipse(a.headCx - (side ? 1 : 0), top + 2.5, a.headRx + 0.5, 3, bark);
+        shadedBlob(
+          pc,
+          a.headCx - (side ? 1 : 0),
+          top + 2.5,
+          a.headRx + 0.5,
+          3,
+          bark,
+          C.darkBark,
+          C.wood,
+        );
         pc.line(a.headCx - a.headRx + 1, top + 4, a.headCx + a.headRx - 1, top + 4, C.darkBark);
         if (side) {
           pc.tri(a.headCx - 3, top + 1, a.headCx, top + 1, a.headCx - 5 * kk, top - 5 * kk, horn);
@@ -370,10 +426,39 @@ export function drawKitExtras(
         // A ring of mane behind the head from the front, over it from the back.
         if (behind === a.back) break;
         if (a.back) {
-          pc.ellipse(a.headCx, a.headCy, a.headRx + 1, a.headRy + 1, col.accent);
-          pc.ellipse(a.headCx, a.headCy + 1, a.headRx - 1, a.headRy - 1, col.accent2);
+          shadedBlob(
+            pc,
+            a.headCx,
+            a.headCy,
+            a.headRx + 1,
+            a.headRy + 1,
+            col.accent,
+            shadeOf(col.accent),
+            lightOf(col.accent),
+            shadeOf(shadeOf(col.accent)),
+          );
+          shadedBlob(
+            pc,
+            a.headCx,
+            a.headCy + 1,
+            a.headRx - 1,
+            a.headRy - 1,
+            col.accent2,
+            shadeOf(col.accent2),
+            lightOf(col.accent2),
+          );
         } else {
-          pc.ellipse(a.headCx - (side ? 2 : 0), a.headCy, a.headRx + 4, a.headRy + 4, col.accent);
+          shadedBlob(
+            pc,
+            a.headCx - (side ? 2 : 0),
+            a.headCy,
+            a.headRx + 4,
+            a.headRy + 4,
+            col.accent,
+            shadeOf(col.accent),
+            lightOf(col.accent),
+            shadeOf(shadeOf(col.accent)),
+          );
           for (const [dx, dy] of [
             [-1, -1],
             [1, -1],
@@ -457,7 +542,17 @@ export function drawKitExtras(
           pc.px(fx + 1, ey + 3, col.outline);
         } else {
           const dx = a.face > 0 ? 3 : 0;
-          pc.disc(a.headCx + dx, ey + 3, 2.6, col.accent2);
+          shadedBlob(
+            pc,
+            a.headCx + dx,
+            ey + 3,
+            2.6,
+            2.6,
+            col.accent2,
+            shadeOf(col.accent2),
+            lightOf(col.accent2),
+            shadeOf(shadeOf(col.accent2)),
+          );
           pc.px(a.headCx + dx, ey + 3, col.outline);
           pc.px(a.headCx + dx + 1, ey + 2, col.outline);
         }
@@ -473,8 +568,7 @@ export function drawKitExtras(
         if (behind) break;
         // Two small heads on the arms, each with an eye and a snout.
         const head = (hx: number, hy: number, c: number) => {
-          pc.disc(hx, hy, 3, c);
-          pc.px(hx - 1, hy + 2, col.shade);
+          shadedBlob(pc, hx, hy, 3, 3, c, shadeOf(c), lightOf(c), shadeOf(shadeOf(c)));
           if (!a.back) pc.px(hx, hy - 1, col.eye);
         };
         const hy = a.bodyCy - Math.round(a.bodyRy * 0.3);
