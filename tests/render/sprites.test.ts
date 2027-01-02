@@ -285,4 +285,29 @@ describe('emotes & particles', () => {
       expect(colours.size, `${hat} should have rich multi-tone shading`).toBeGreaterThanOrEqual(5);
     }
   });
+
+  it('px4: quad stances, spiral/spiky emotes, and gen1b/r11 forms render with multi-tone shading', () => {
+    for (const id of ['blazepup', 'blazesteed', 'fluffkit', 'floeglide', 'eggheart', 'shearwing']) {
+      const spec = speciesArt(id);
+      expect(spec, `missing speciesArt(${id})`).toBeDefined();
+      const pc = drawCreature('side', poseFor('walk', 0), spec!);
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${id} should have rich multi-tone shading`).toBeGreaterThanOrEqual(5);
+    }
+    for (const shape of ['spiral', 'spiky'] as const) {
+      const pc = drawEmote(shape, 0, C.sunYellow);
+      const colours = new Set<number>();
+      for (let i = 0; i < pc.data.length; i += 4) {
+        if (pc.data[i + 3]! > 0) {
+          colours.add((pc.data[i]! << 16) | (pc.data[i + 1]! << 8) | pc.data[i + 2]!);
+        }
+      }
+      expect(colours.size, `${shape} should have multi-tone shading`).toBeGreaterThanOrEqual(4);
+    }
+  });
 });

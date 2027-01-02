@@ -410,13 +410,13 @@ function drawOne(
       const y = a.headCy + a.headRy - 2 - raise;
       const wing = (x: number, d: number) => {
         if (e.kind === 'butterflyWings') {
-          pc.ellipse(x + d * 5, y - 4, 5 * s, 4 * s, c);
-          pc.ellipse(x + d * 4, y + 3, 3.5 * s, 3 * s, c);
-          pc.ellipse(x + d * 6, y - 5, 2 * s, 1.6 * s, c2);
+          shadedBlob(pc, x + d * 5, y - 4, 5 * s, 4 * s, c, shadeOf(c), lightOf(c), shadeOf(c));
+          shadedBlob(pc, x + d * 4, y + 3, 3.5 * s, 3 * s, c, shadeOf(c), lightOf(c), shadeOf(c));
+          shadedBlob(pc, x + d * 6, y - 5, 2 * s, 1.6 * s, c2, shadeOf(c2), lightOf(c2));
           pc.px(Math.round(x + d * 4), Math.round(y + 3), c2);
         } else if (e.kind === 'insectWings') {
-          pc.ellipse(x + d * 4, y - 4, 3.5 * s, 2 * s, c);
-          pc.ellipse(x + d * 3, y - 1, 2.5 * s, 1.5 * s, c);
+          shadedBlob(pc, x + d * 4, y - 4, 3.5 * s, 2 * s, c, shadeOf(c), lightOf(c));
+          shadedBlob(pc, x + d * 3, y - 1, 2.5 * s, 1.5 * s, c, shadeOf(c), lightOf(c));
           pc.thinLine(x, y - 2, x + d * 6, y - 5, c2);
         } else {
           // The lower pair of a four-winged flier.
@@ -476,7 +476,17 @@ function drawOne(
         for (const x of v === 'side' ? [tx + 1] : [tx - half, tx + half]) {
           const d = v === 'side' ? 1 : sideSign(x);
           pc.line(x, sy, x + d * reach, sy + 3, col.body);
-          pc.disc(x + d * reach, sy + 3, 1.7, col.body);
+          shadedBlob(
+            pc,
+            x + d * reach,
+            sy + 3,
+            1.7,
+            1.7,
+            col.body,
+            col.shade,
+            lightOf(col.body),
+            shadeOf(col.shade),
+          );
         }
       }
       break;
@@ -514,15 +524,26 @@ function drawOne(
     }
     case 'bill': {
       if (v === 'back') break;
-      if (v === 'side') pc.ellipse(a.headCx + a.headRx, ey + 3, 3, 1.5, c);
-      else pc.ellipse(mx, my - 1, v === 'quarter' ? 3 : 3.5, 1.8, c);
+      if (v === 'side')
+        shadedBlob(pc, a.headCx + a.headRx, ey + 3, 3, 1.5, c, shadeOf(c), lightOf(c));
+      else
+        shadedBlob(pc, mx, my - 1, v === 'quarter' ? 3 : 3.5, 1.8, c, shadeOf(c), lightOf(c));
       break;
     }
     case 'nose':
     case 'snout': {
       if (v === 'back') break;
       const x = v === 'side' ? a.headCx + a.headRx - 1 : mx;
-      pc.ellipse(x, my - 1.5, e.kind === 'snout' ? 2.4 : 1.6, e.kind === 'snout' ? 1.6 : 1.2, c);
+      shadedBlob(
+        pc,
+        x,
+        my - 1.5,
+        e.kind === 'snout' ? 2.4 : 1.6,
+        e.kind === 'snout' ? 1.6 : 1.2,
+        c,
+        shadeOf(c),
+        lightOf(c),
+      );
       if (e.kind === 'snout') {
         pc.dot(x - 0.7, my - 1.5, c2);
         pc.dot(x + 0.7, my - 1.5, c2);
@@ -579,7 +600,7 @@ function drawOne(
       pc.rect(a.headCx - w, Math.max(0, top - 2), w * 2, 5, c);
       pc.rect(a.headCx - w + 1, Math.max(0, top - 2), Math.max(1, w - 1), 3, lightOf(c));
       pc.rect(a.headCx - w, top + 1, w * 2, 2, c2);
-      pc.ellipse(a.headCx, top + 3, a.headRx + 1, 1.3, c);
+      shadedBlob(pc, a.headCx, top + 3, a.headRx + 1, 1.3, c, shadeOf(c), lightOf(c));
       break;
     }
     case 'cap': {
@@ -603,8 +624,9 @@ function drawOne(
         const len = 7 * s;
         const x2 = a.headCx + Math.cos(t) * len;
         const y2 = top + 1 + Math.sin(t) * len;
-        pc.tri(a.headCx - 1, top + 2, a.headCx + 1, top + 2, x2, y2, i % 2 ? c2 : c);
-        pc.disc((a.headCx + x2) / 2, (top + 1 + y2) / 2, 1.5, i % 2 ? c2 : c);
+        const lc = i % 2 ? c2 : c;
+        pc.tri(a.headCx - 1, top + 2, a.headCx + 1, top + 2, x2, y2, lc);
+        shadedBlob(pc, (a.headCx + x2) / 2, (top + 1 + y2) / 2, 1.5, 1.5, lc, shadeOf(lc), lightOf(lc));
       }
       break;
     }
@@ -624,7 +646,7 @@ function drawOne(
       for (const d of v === 'side' ? [-1] : [-1, 1]) {
         const x = a.headCx + d * (a.headRx - 3);
         pc.line(a.headCx, top + 1, x, top - 3, C.leaf);
-        pc.disc(x, top - 3, 2.2, c);
+        shadedBlob(pc, x, top - 3, 2.2, 2.2, c, shadeOf(c), lightOf(c));
         pc.px(x, top - 3, c2);
       }
       break;
@@ -662,21 +684,24 @@ function drawOne(
       for (const d of v === 'side' ? [1] : [-1, 1]) {
         const x = a.headCx + d * 2;
         pc.line(x, top + 1, x + d * 3, top - 5, c);
-        pc.disc(x + d * 3, top - 5, 1, c2);
+        shadedBlob(pc, x + d * 3, top - 5, 1.2, 1.2, c2, shadeOf(c2), lightOf(c2));
       }
       break;
     case 'mane':
       // A cream ruff under the chin and a tuft on the crown.
       if (v !== 'back')
-        pc.ellipse(
+        shadedBlob(
+          pc,
           a.headCx + (a.face > 0 ? 1 : 0),
           a.headCy + a.headRy - 1,
           a.headRx * 0.65,
           2.6,
           c,
+          shadeOf(c),
+          lightOf(c),
         );
-      pc.disc(a.headCx + (v === 'side' ? -2 : 0), top + 1, 2.3, c);
-      pc.px(a.headCx + (v === 'side' ? -4 : 2), top - 1, c);
+      shadedBlob(pc, a.headCx + (v === 'side' ? -2 : 0), top + 1, 2.3, 2.3, c, shadeOf(c), lightOf(c));
+      pc.px(a.headCx + (v === 'side' ? -4 : 2), top - 1, lightOf(c));
       break;
     case 'swirl': {
       if (v === 'back') break;
@@ -713,8 +738,8 @@ function drawOne(
       // A heart on the chest (Monzaemon, LOOK-41), seen from the front and the quarter.
       if (v === 'front' || v === 'quarter') {
         const hx = tx + (v === 'quarter' ? 1 : 0);
-        pc.disc(hx - 1.2, ty - 1, 1.5, c);
-        pc.disc(hx + 1.2, ty - 1, 1.5, c);
+        shadedBlob(pc, hx - 1.2, ty - 1, 1.5, 1.5, c, shadeOf(c), lightOf(c));
+        shadedBlob(pc, hx + 1.2, ty - 1, 1.5, 1.5, c, shadeOf(c), lightOf(c));
         pc.tri(hx - 2.6, ty - 0.6, hx + 2.6, ty - 0.6, hx, ty + 2.4, c);
       }
       break;
@@ -788,7 +813,7 @@ function drawOne(
       if (v !== 'back') {
         for (const x of v === 'side' ? [tx + 3] : [tx - trx - 2, tx + trx + 2]) {
           pc.line(x, ty + 2, x, ty - 3, c);
-          pc.ellipse(x, ty - 4, 1.2, 1.6, c);
+          shadedBlob(pc, x, ty - 4, 1.2, 1.6, c, shadeOf(c), lightOf(c));
         }
       }
       break;
