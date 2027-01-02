@@ -93,8 +93,11 @@ function paintFortuneTent(): Raster {
   // The little table and its crystal ball, out front.
   r.rect(cx + 14, base - 10, 14, 2, WOOD);
   r.rect(cx + 20, base - 8, 2, 8, DARK);
+  r.disc(cx + 21, base - 14, 5.5, hex('#8fd6f0'), 0.28);
   r.disc(cx + 21, base - 14, 4, hex('#b8e4ff'));
   r.set(cx + 20, base - 16, CREAM);
+  // Gold trim dots along the tent valance.
+  for (let x = cx - 24; x <= cx + 24; x += 6) r.set(x, base - 3, hex('#f2c84a'));
   return finish(r);
 }
 
@@ -122,11 +125,15 @@ function paintFountain(): Raster {
   r.rect(cx - 3, base - 38, 6, 26, STONE);
   r.ellipse(cx, base - 38, 11, 4, DSTONE);
   r.ellipse(cx, base - 40, 10, 3, WATER);
-  // The spout's arc of water.
-  for (const s of [-1, 1])
+  // The spout's arc of water and basin splash droplets.
+  for (const s of [-1, 1]) {
     for (let i = 0; i < 12; i++)
       r.set(cx + s * i * 1.4, base - 44 + (i * i) / 6, shade(WATER, 1.15));
+    r.set(cx + s * 16, base - 14, hex('#ffffff'));
+    r.set(cx + s * 14, base - 13, shade(WATER, 1.25));
+  }
   r.disc(cx, base - 45, 3, shade(WATER, 1.2));
+  r.set(cx - 1, base - 46, hex('#ffffff'));
   return finish(r);
 }
 

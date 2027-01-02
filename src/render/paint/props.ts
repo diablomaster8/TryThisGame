@@ -236,6 +236,9 @@ export function fencePost(r: Raster, rng: Rng, x: number, base: number): void {
       mix(hex('#6a4525'), hex('#d9a76a'), g * 0.8 - i / 60),
     );
   }
+  // Crisp sunlit top cap and grounded base shadow on the fence post.
+  r.rect(Math.round(x + lean) - 1, base - 23, 3, 1, hex('#f0cc8e'));
+  r.ellipse(x, base, 3, 1, hex('#24481f'), 0.45);
   // A short rail stub each side, so posts in a row read as a fence.
   for (const ry of [base - 15, base - 7]) {
     for (let xx = -7; xx <= 7; xx++) {

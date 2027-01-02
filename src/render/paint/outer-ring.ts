@@ -108,6 +108,10 @@ function signpost(): Raster {
   board(17, -1);
   r.rect(25, 9, 3, 3, hex('#3f8a3a'));
   r.rect(8, 18, 3, 3, hex('#3f8a3a'));
+  // Iron nail heads and a grounded mossy grass tuft at the post base.
+  r.set(18, 10, hex('#2b2440'));
+  r.set(18, 19, hex('#2b2440'));
+  r.ellipse(18, 45, 4, 1.2, hex('#3f6e2a'), 0.75);
   return finish(r);
 }
 
@@ -122,6 +126,7 @@ function toadstools(): Raster {
 /** Fern fronds fanning out of one crown. */
 function fern(): Raster {
   const r = canvas(38, 28);
+  r.ellipse(19, 26.5, 6, 1.5, hex('#1d3d18'), 0.6);
   const rng = new Rng(631);
   for (let i = 0; i < 9; i++) {
     const a = Math.PI * (0.12 + (i / 8) * 0.76);
@@ -137,6 +142,11 @@ function fern(): Raster {
       }
     }
   }
+  // Two young curled fiddleheads at the crown center.
+  r.line(18, 26, 17, 21, hex('#68b94f'));
+  r.set(18, 20, hex('#9ee070'));
+  r.line(20, 26, 21, 22, hex('#68b94f'));
+  r.set(20, 21, hex('#9ee070'));
   return finish(r);
 }
 
