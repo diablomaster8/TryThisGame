@@ -205,6 +205,11 @@ export const SONGS: Record<SongName, Song> = {
           'B3:0.5 F#4:0.5 B4:0.5 F#4:0.5 '.repeat(2),
       ),
       seq(
+        'celesta',
+        0.16,
+        'r:6 B5:0.5 E6:0.5 r:7 G5:0.5 B5:0.5 r:7 D6:0.5 G6:0.5 r:5 E6:0.5 B5:0.5 E5:1',
+      ),
+      seq(
         'bass',
         0.52,
         'E2:0.5 E2:0.5 E3:0.5 E2:0.5 '.repeat(4) +
@@ -314,6 +319,11 @@ export const SONGS: Record<SongName, Song> = {
         'r:3 F#5:1 r:3 E5:1 r:3 C#5:1 r:3 D5:1 r:3 B4:1 r:3 F#5:1 r:3 E5:1 r:3 C#5:1',
       ),
       seq('celesta', 0.18, 'r:5 D6:0.5 F#6:0.5 r:6 C#6:0.5 E6:0.5 r:6 B5:0.5 D6:0.5 r:6 A5:0.5 C#6:0.5 r:2'),
+      seq(
+        'woodwind',
+        0.16,
+        'r:8 D4:2 E4:2 F#4:4 r:8 C#4:2 D4:2 B3:4',
+      ),
       seq('pluck', 0.12, 'B3:0.5 r:3.5 F#3:0.5 r:3.5 '.repeat(4)),
       seq('sub', 0.44, 'B2:8 G2:8 A2:8 F#2:8'),
       seq('choir', 0.22, 'B3+D4+F#4:8 G3+B3+D4:8 A3+C#4+E4:8 F#3+A3+C#4:8'),
@@ -329,6 +339,11 @@ export const SONGS: Record<SongName, Song> = {
         'lead',
         0.3,
         'A4:0.5 A4:0.5 C5:1 r:1 E5:0.5 D5:0.5 C5:1 r:1 A4:0.5 C5:0.5 D5:1 r:1 E5:1 G5:1 r:2',
+      ),
+      seq(
+        'pizz',
+        0.18,
+        'A3:0.5 E4:0.5 A4:0.5 E4:0.5 '.repeat(2) + 'G3:0.5 D4:0.5 G4:0.5 D4:0.5 '.repeat(2),
       ),
       seq(
         'bass',

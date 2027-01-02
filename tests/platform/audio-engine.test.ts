@@ -602,6 +602,25 @@ describe('offline renders', () => {
       .all('Oscillator')
       .filter((o) => Math.abs((o.param('frequency').value ?? 0) - 0.18) < 0.01);
     expect(lfos.length).toBeGreaterThan(0);
+    // Choir pads in hollow attach an airy breath BufferSource that starts and stops cleanly.
+    const choirBreath = ctx
+      .all('BufferSource')
+      .filter((b) => b.started.length === 1 && b.stopped.length === 1);
+    expect(choirBreath.length).toBeGreaterThan(0);
+    audio.stopMusic();
+    timers.flush();
+  });
+
+  it('rolls multi-note celesta/pizz chords gently across voices in grove', async () => {
+    const { audio, ctx } = await boot();
+    audio.playSong('grove');
+    for (let i = 0; i < 16; i++) {
+      ctx.currentTime += 0.25;
+      timers.tick();
+    }
+    // Pizzicato/pad chords have slightly staggered start times rather than identical timestamps.
+    const starts = new Set(ctx.all('Oscillator').map((o) => o.started[0]!.toFixed(4)));
+    expect(starts.size).toBeGreaterThan(6);
     audio.stopMusic();
     timers.flush();
   });

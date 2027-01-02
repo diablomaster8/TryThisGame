@@ -604,11 +604,22 @@ function play(track: Track, n: Note, t0: number, dur: number, out: GainNode): vo
       break;
   }
   const count = n.p.length;
+  const isRolled = kind === 'celesta' || kind === 'pizz' || kind === 'bell' || kind === 'pluck';
+  const swingSec = isRolled && n.t % 1 !== 0 ? 0.005 : 0;
   for (let idx = 0; idx < count; idx++) {
     const pitch = n.p[idx]!;
     const panOffset = count > 1 ? (idx / (count - 1) - 0.5) * 0.36 : 0;
     const chordBalance = count > 2 && idx > 0 && idx < count - 1 ? 0.86 : 1;
-    voice(kind, mtof(pitch), t0, dur, gVal * chordBalance, out, panOffset);
+    const rollSec = isRolled && count > 1 ? idx * 0.007 : 0;
+    voice(
+      kind,
+      mtof(pitch),
+      t0 + swingSec + rollSec,
+      dur,
+      gVal * chordBalance,
+      out,
+      panOffset,
+    );
   }
 }
 
@@ -653,6 +664,7 @@ function voice(
   let hall = 0.4;
   let pan = 0;
   let useChoirFormants = false;
+  const bright = Math.max(0.85, Math.min(1.2, 0.85 + gain * 0.85));
 
   switch (inst) {
     case 'lead':
@@ -694,9 +706,9 @@ function voice(
       const o1 = add('triangle', 1, -2, 0.58);
       const o2 = add('sawtooth', 1, 3, 0.16);
       add('sine', 3, 0, 0.06);
-      f.frequency.setValueAtTime(1100, t0);
-      f.frequency.linearRampToValueAtTime(2200, t0 + 0.08);
-      f.frequency.setTargetAtTime(1600, t0 + 0.1, 0.15);
+      f.frequency.setValueAtTime(1100 * bright, t0);
+      f.frequency.linearRampToValueAtTime(2200 * bright, t0 + 0.08);
+      f.frequency.setTargetAtTime(1600 * bright, t0 + 0.1, 0.15);
       if (dur >= 0.35) {
         const vib = ac.createOscillator();
         vib.frequency.value = 5.2;
@@ -719,7 +731,7 @@ function voice(
       // Bouncy Elfman pizzicato strings: woody pluck with fast filter close and stereo spread.
       add('triangle', 1, 0, 0.56);
       add('sawtooth', 1, -4, 0.28);
-      f.frequency.setValueAtTime(2200, t0);
+      f.frequency.setValueAtTime(2200 * bright, t0);
       f.frequency.exponentialRampToValueAtTime(360, t0 + 0.14);
       attack = 0.004;
       release = 0.18;
@@ -732,7 +744,7 @@ function voice(
     case 'pluck':
       add('sawtooth', 1, 0, 0.35);
       add('triangle', 2, 0, 0.15);
-      f.frequency.setValueAtTime(3200, t0);
+      f.frequency.setValueAtTime(3200 * bright, t0);
       f.frequency.exponentialRampToValueAtTime(600, t0 + 0.25);
       attack = 0.004;
       release = 0.25;
@@ -844,8 +856,10 @@ function voice(
   g.gain.exponentialRampToValueAtTime(0.0001, end + release);
 
   let tailOut: AudioNode = g;
+  let breathSrc: AudioBufferSourceNode | null = null;
   if (useChoirFormants) {
-    // Route raw voices through warm lowpass + two vowel bandpass formants that morph "ah" -> "oo".
+    // Route raw voices through warm lowpass + two vowel bandpass formants that morph "ah" -> "oo",
+    // plus a whisper-soft airy breath layer for Dune-like vocal presence.
     const f1 = ac.createBiquadFilter();
     f1.type = 'bandpass';
     f1.frequency.setValueAtTime(720, t0);
@@ -858,6 +872,18 @@ function voice(
       f1.frequency.linearRampToValueAtTime(540, t0 + dur);
       f2.frequency.linearRampToValueAtTime(920, t0 + dur);
     }
+    const breath = ac.createBufferSource();
+    breath.buffer = noise(ac);
+    breath.loop = true;
+    const bbp = ac.createBiquadFilter();
+    bbp.type = 'bandpass';
+    bbp.frequency.value = 1650;
+    bbp.Q.value = 1.6;
+    const bg = ac.createGain();
+    bg.gain.value = 0.028;
+    breath.connect(bbp).connect(bg).connect(g);
+    breathSrc = breath;
+
     const mix = ac.createGain();
     mix.gain.value = 0.7;
     g.connect(f).connect(mix);
@@ -889,6 +915,10 @@ function voice(
   for (const o of oscs) {
     o.start(t0);
     o.stop(end + release + 0.05);
+  }
+  if (breathSrc) {
+    breathSrc.start(t0);
+    breathSrc.stop(end + release + 0.05);
   }
 }
 

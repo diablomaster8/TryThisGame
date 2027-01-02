@@ -87,6 +87,9 @@ const VARIED_PITCH_SAMPLES = new Set<SoundName>([
   'swish',
   'whoosh',
   'splash',
+  'pet',
+  'chirp',
+  'eggHey',
 ]);
 
 /** Maps Hollow encounter/discovery cues to layered WAV samples. */
