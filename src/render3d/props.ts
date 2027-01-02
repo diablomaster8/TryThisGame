@@ -242,7 +242,9 @@ export function buildGroveProps(
     // The sails: a spar, a cloth to one side, three cross bars; merged into one turning mesh.
     const sails = new Buckets();
     sails.material('plank', buildingMaterial(tex.wood, { color: '#a8784a', normal: 0.4 }));
-    sails.material('sail', buildingMaterial(tex.plaster, { color: '#f4eadb', normal: 0.2 }));
+    const sailMat = buildingMaterial(tex.plaster, { color: '#f4eadb', normal: 0.2 });
+    sailMat.side = THREE.DoubleSide;
+    sails.material('sail', sailMat);
     const m4 = new THREE.Matrix4();
     for (let i = 0; i < 4; i++) {
       m4.makeRotationZ((i / 4) * Math.PI * 2);

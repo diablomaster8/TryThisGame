@@ -21,7 +21,7 @@ import { button, el, modal } from './dom';
 const CELL: Readonly<Record<string, string>> = {
   '#': '🧱',
   '~': '🌊',
-  B: '🪨',
+  B: '⛰️',
   X: '🚪',
   '1': '🔔',
   '2': '🔔',
@@ -125,9 +125,9 @@ export class TrialsMenu {
       [...row].forEach((ch, x) => {
         const k = `${x},${y}`;
         let icon = CELL[ch] ?? '';
-        if (ch === '~' && s.bridges.includes(k)) icon = '🪵';
+        if (ch === '~' && s.bridges.includes(k)) icon = '➖';
         if (ch === 'B') icon = '';
-        if (s.boulders.includes(k)) icon = '🪨';
+        if (s.boulders.includes(k)) icon = '⛰️';
         if (ch === 'L' && s.lit.includes(k)) icon = '🔥';
         if (s.x === x && s.y === y) icon = '🐣';
         const cell = el(

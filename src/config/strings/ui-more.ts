@@ -181,7 +181,7 @@ export const UI_TEXT_MORE = {
   workshopHelp:
     'Wood from shaken trees, stone from the rocks, reeds from the stream bank. Build the workshop first for everything but a fence.',
   materials: (wood: number, stone: number, reeds: number) =>
-    `🪵 ${wood} · 🪨 ${stone} · 🌾 ${reeds}`,
+    `🌲 ${wood} · ⛰️ ${stone} · 🌾 ${reeds}`,
   craftBtn: 'Make',
   needsWorkshop: 'Build the workshop first.',
   needsMaterials: 'Not enough materials.',
