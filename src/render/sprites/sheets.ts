@@ -121,7 +121,8 @@ function isPlainNeutralChildChao(n: Nubbin): boolean {
   if (n.species !== 'chao' || n.stage !== 'child') return false;
   if (n.eggColor !== 'plain' || n.shiny || n.heirloom || n.tone || n.shadow || n.finish)
     return false;
-  if (n.hat || n.scarf || n.glasses || n.hatDye || wornExtras(n).length > 0) return false;
+  if (n.hat || n.scarf || n.glasses || n.hatDye || (n.wear && wornExtras(n).length > 0))
+    return false;
   if (n.rebirths > 0 || beltOf(n) > 0 || birthmarkKey(birthmarkOf(n))) return false;
   if (ALL_PART_SLOTS.some((s) => Boolean(n.parts[s]))) return false;
   return childLean(n.alignment).band === 'neutral';
@@ -334,10 +335,15 @@ export class SheetCache {
     }
     const parts = hasParts ? SheetCache.partsKey(n) : EMPTY_PARTS;
     const hat = n.hat ?? '-';
-    const extras = wornExtras(n);
-    const wear = extras.length === 0 ? '-' : extras.length === 1 ? extras[0]! : extras.join('+');
+    const extras = n.wear ? wornExtras(n) : null;
+    const wear =
+      !extras || extras.length === 0 ? '-' : extras.length === 1 ? extras[0]! : extras.join('+');
     // R0427: the rainbow dye's token carries the ring step, so the sheet re-bakes as it drifts.
-    const rs = rainbowStep();
+    const hasRainbow =
+      n.scarf === 'rainbow' ||
+      n.hatDye === 'rainbow' ||
+      (n.stage === 'adult' && (n.wingDye === 'rainbow' || n.crownDye === 'rainbow'));
+    const rs = hasRainbow ? rainbowStep() : 0;
     const acc = `${wear}:${dyeKey(n.scarf, rs)}:${n.glasses ? 'g' : '-'}:${dyeKey(n.hatDye, rs)}:${n.stage === 'adult' ? `${dyeKey(n.wingDye, rs)}.${dyeKey(n.crownDye, rs)}` : '-'}`;
     const shiny = n.shiny || n.heirloom;
     const variant = `${n.eggColor}:${shiny ? 's' : '-'}:${n.tone ?? '-'}:${sh}:${acc}:${n.finish ?? '-'}:r${Math.min(4, n.rebirths)}:m${birthmarkKey(birthmarkOf(n))}:b${beltOf(n)}`;
@@ -362,12 +368,14 @@ export class SheetCache {
       last &&
       last.key !== key &&
       !this.has(key) &&
-      FRAME_WORK.bakes >= FRAME_LOG.bakesPerFrame &&
-      this.sheets.has(last.key)
+      FRAME_WORK.bakes >= FRAME_LOG.bakesPerFrame
     ) {
-      // Keep the last sheet alive (fresh for eviction) until the new one is baked.
-      this.get(last.key, () => last.sheet);
-      return last.sheet;
+      const hit = this.sheets.get(last.key);
+      if (hit) {
+        // Keep the last sheet alive (fresh for eviction) until the new one is baked.
+        hit.usedMs = this.now();
+        return last.sheet;
+      }
     }
     const sheet = this.nubbinSheet(n, key);
     if (sheet !== emptySheet && (!last || last.key !== key || last.sheet !== sheet)) {
@@ -399,6 +407,13 @@ export class SheetCache {
           if (hand) return hand;
         }
       }
+    }
+    const override = this.overrides.get(key);
+    if (override) return override;
+    const hit = this.sheets.get(key);
+    if (hit) {
+      hit.usedMs = this.now();
+      return hit.sheet;
     }
     return this.get(key, () => {
       // A jewel Nubbin wears the gem finish, unless a Shadow's grey or a character look covers it.

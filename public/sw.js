@@ -34,11 +34,20 @@ const ANY = { ignoreVary: true };
 const BUILD_FILES = /*__GROVE_BUILD_FILES__*/ null;
 /** How long a navigation waits on the network before a held copy of the page answers. */
 const NAV_WAIT_MS = 2500;
+let cachePromise = null;
+function getCache() {
+  if (!cachePromise) {
+    cachePromise = caches.open(CACHE).catch((err) => {
+      cachePromise = null;
+      throw err;
+    });
+  }
+  return cachePromise;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE)
+    getCache()
       .then((cache) =>
         cache
           .addAll(SHELL.map((url) => new Request(url, { cache: 'reload' })))
@@ -83,7 +92,7 @@ self.addEventListener('message', (event) => {
 
 /** For each asked URL or stem, whether this worker's cache holds it. */
 async function hasUrls(urls) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const keys = (await cache.keys()).map((r) => r.url);
   const keySet = new Set(keys);
   const hashedKeys = keys.filter((k) => HASHED.test(new URL(k).pathname));
@@ -108,7 +117,7 @@ const KEEPABLE = (u) =>
  * now holds.
  */
 async function cacheUrls(urls) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const list = urls.slice(0, 600);
   let held = 0;
   let next = 0;
@@ -139,7 +148,7 @@ async function cacheUrls(urls) {
 
 /** Forget the files of a pack the player unticked (only kinds a pack can hold). */
 async function dropUrls(urls) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   for (const url of urls.slice(0, 600)) {
     try {
       const u = new URL(url);
@@ -168,7 +177,7 @@ self.addEventListener('activate', (event) => {
  * offline play keeps them; chunks a deploy replaced are left behind with the old cache.
  */
 async function carryOver(oldNames) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const current = Array.isArray(BUILD_FILES) ? new Set(BUILD_FILES) : null;
   const inBuild = (path) =>
     !current ||
@@ -218,7 +227,7 @@ self.addEventListener('fetch', (event) => {
 
 /** A 206 cut from a cached whole response, or the network when nothing is cached. */
 async function rangeFromCache(req) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const hit = await cache.match(req.url, ANY);
   if (!hit) return fetch(req);
   const blob = await hit.blob();
@@ -250,7 +259,7 @@ async function rangeFromCache(req) {
  * is slower than NAV_WAIT_MS. A late answer is still stored, so the next load is current.
  */
 async function navigate(event, req) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const held = async () => (await cache.match(req)) ?? (await cache.match('./index.html'));
   const network = fetch(req).then((res) => {
     store(event, cache, req, res);
@@ -283,7 +292,7 @@ async function navigate(event, req) {
 
 /** A hashed chunk's content never changes, so the cached copy is always right. */
 async function cacheFirst(event, req) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const cached = await cache.match(req, ANY);
   if (cached) return cached;
   try {
@@ -296,7 +305,7 @@ async function cacheFirst(event, req) {
 }
 
 async function staleWhileRevalidate(event, req) {
-  const cache = await caches.open(CACHE);
+  const cache = await getCache();
   const cached = await cache.match(req);
   const network = fetch(req)
     .then((res) => {

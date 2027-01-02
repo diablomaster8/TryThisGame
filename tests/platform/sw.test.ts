@@ -303,4 +303,49 @@ describe('service worker (TECH-43)', () => {
     expect(nextCache.store.has(`${ORIGIN}/plain.txt`)).toBe(false);
     expect(sw.caches.has('grove-old')).toBe(false);
   });
+
+  it('reuses the opened cache handle across repeated fetch events', async () => {
+    const caches = new Map<string, FakeCache>();
+    const cache = new FakeCache();
+    await cache.put(HASHED_URL, new Response('cached'));
+    caches.set('grove-new', cache);
+    const open = vi.fn((n: string) => {
+      if (!caches.has(n)) caches.set(n, new FakeCache());
+      return Promise.resolve(caches.get(n)!);
+    });
+    const listeners = new Map<string, (e: unknown) => void>();
+    const self = {
+      location: { origin: ORIGIN },
+      registration: { active: null },
+      skipWaiting: vi.fn(() => Promise.resolve()),
+      clients: { claim: vi.fn(() => Promise.resolve()) },
+      addEventListener: (type: string, fn: (e: unknown) => void) => listeners.set(type, fn),
+    };
+    const fetch = vi.fn(() => Promise.resolve(new Response('net')));
+    class ScopedRequest extends Request {
+      constructor(url: string, init?: RequestInit) {
+        super(new URL(url, `${ORIGIN}/`).href, init);
+      }
+    }
+    new Function('self', 'caches', 'fetch', 'Request', SRC)(
+      self,
+      {
+        open,
+        keys: () => Promise.resolve([...caches.keys()]),
+        delete: (n: string) => Promise.resolve(caches.delete(n)),
+      },
+      fetch,
+      ScopedRequest,
+    );
+    for (let i = 0; i < 5; i++) {
+      let response: Promise<Response> | undefined;
+      listeners.get('fetch')!({
+        request: new Request(HASHED_URL),
+        waitUntil: () => undefined,
+        respondWith: (p: Promise<Response>) => (response = p),
+      });
+      await response;
+    }
+    expect(open).toHaveBeenCalledTimes(1);
+  });
 });
