@@ -131,7 +131,7 @@ export const PLACES_TEXT = {
       .join(' · ') || 'Nothing hidden here. Probably.',
   art: {
     bridge: '🌉',
-    well: '🪣',
+    well: '⛲',
     falls: '💧',
     cottage: '🏡',
     dojo: '🥋',
@@ -141,7 +141,7 @@ export const PLACES_TEXT = {
     westHill: '⛰️',
     northWood: '🌲',
     eastRidge: '🗻',
-    southMarsh: '🪷',
+    southMarsh: '🌺',
     westMeadow: '🌾',
     farOrchard: '🍎',
   },

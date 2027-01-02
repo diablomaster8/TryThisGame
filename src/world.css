@@ -21,7 +21,7 @@
 .wm-view {
   position: relative;
   width: 100%;
-  max-width: min(100%, 340px);
+  max-width: min(100%, 280px, 38vh);
   margin: 0 auto;
   aspect-ratio: 1;
   overflow: hidden;

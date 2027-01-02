@@ -261,9 +261,14 @@ export function buildWildGround(group: THREE.Object3D, tex: Tex): void {
     roughness: 0.9,
     flatShading: true,
   });
-  const logMat = pbr(tex.bark, { color: '#fff2e0', scale: 0.6 });
-  logMat.emissive.set('#2b1b0e');
-  logMat.emissiveIntensity = 0.65;
+  const logMat = new THREE.MeshStandardMaterial({
+    map: tex.bark.map,
+    color: '#fff5e6',
+    roughness: 0.88,
+    metalness: 0,
+    emissive: '#5a3a1e',
+    emissiveIntensity: 0.4,
+  });
   const rockMat = pbr(tex.rock, { scale: 0.6 });
   bushMesh = instanced(blob, bushMat, bushes, 'wild-bushes');
   bushShakes.clear();
